@@ -14,6 +14,23 @@ build = "doit"
 
 [dataframes]
 
+[dataframes.clean_option_pairs]
+name = "Clean option pairs"
+description = "SPX and DJX end-of-day quotes, as matched call-put pairs, after filters F1-F6"
+sources = ["OptionMetrics IvyDB US (WRDS)"]
+pull_method = "src/pull_optionmetrics.py; cleaned by src/clean_options.py"
+tags = ["Options", "SPX", "DJX", "Box spreads"]
+date_col = "date"
+path = "./_data/clean_option_pairs.parquet"
+docs = """
+One row per date x index x expiry x strike: the bid, ask and mid of the call and
+the put. Standard, AM-settled contracts only (no SPXW), with 30 to 1278 days to
+settlement (`days`, calendar days; `ttm = days / 365`), both legs quoted with a
+positive bid and an ask at most 1.5 times it, and at least 5 strikes per date and
+expiry. The filter funnel is in `option_filter_funnel.parquet`, and each filter's
+rationale is in the `src/clean_options.py` docstring.
+"""
+
 
 [charts]
 

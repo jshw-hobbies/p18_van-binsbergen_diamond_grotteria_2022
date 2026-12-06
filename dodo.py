@@ -38,6 +38,7 @@ DOIT_CONFIG = {
     "default_tasks": [
         "config",
         "pull_optionmetrics",
+        "clean_options",
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",
@@ -224,7 +225,8 @@ def task_clean_options():
     """Filter the raw option quotes into matched call-put pairs"""
     return {
         "actions": ["python ./src/clean_options.py"],
-        "file_dep": ["./src/clean_options.py", *OPPRCD],
+        # pull_optionmetrics.py too: clean_options reads the raw files' metadata with it.
+        "file_dep": ["./src/clean_options.py", "./src/pull_optionmetrics.py", *OPPRCD],
         "targets": [CLEAN_OPTION_PAIRS, FILTER_FUNNEL],
         "clean": True,
     }
