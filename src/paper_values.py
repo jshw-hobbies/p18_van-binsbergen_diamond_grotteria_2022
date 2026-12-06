@@ -42,7 +42,7 @@ another table, follow the same layout and add it to ``TABLES``.
 TABLE_1 = {
     "title": "Summary Statistics of SPX Option Implied Interest Rates 2004-2018",
     "pages": "PDF p. 13 (printed p. 11)",
-    "units": None,  # as printed: "decimal", "percent" or "bp"
+    "units": "decimal",  # as printed: "decimal", "percent" or "bp"
     "stats": ("mean", "std"),  # the columns: Mean, St. Dev.
     "rows": {
         # Zero Coupon Yields: 6 month maturity
@@ -74,7 +74,7 @@ TABLE_1 = {
 TABLE_3 = {
     "title": "Summary Statistics of DJX Option Implied Interest Rates 2004-2018",
     "pages": "PDF p. 34 (printed p. 32)",
-    "units": None,  # as printed: "decimal", "percent" or "bp"
+    "units": "decimal",  # as printed: "decimal", "percent" or "bp"
     "stats": ("mean", "std"),  # the columns: Mean, St. Dev.
     "rows": {
         # Zero Coupon Yields: 6 month maturity
@@ -95,7 +95,7 @@ TABLE_3 = {
 TABLE_4 = {
     "title": "Difference between DJX and SPX Option Implied Interest Rates 2004-2018",
     "pages": "PDF p. 35 (printed p. 33)",
-    "units": None,  # of the Mean and Stdev lines, as printed (AR(1) has none)
+    "units": "decimal",  # of the Mean and Stdev lines, as printed (AR(1) has none)
     "row": "box_djx_minus_box_spx",
     "tenors_m": (6, 12, 18),  # the columns: 6-month, 12-month, 18-month
     "rows": {
