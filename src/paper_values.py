@@ -46,28 +46,28 @@ TABLE_1 = {
     "stats": ("mean", "std"),  # the columns: Mean, St. Dev.
     "rows": {
         # Zero Coupon Yields: 6 month maturity
-        ("box_spx", 6): (None, None),  # Option Implied SPX
-        ("libor", 6): (None, None),  # LIBOR Implied
-        ("gsw", 6): (None, None),  # Government Bond
-        ("ois", 6): (None, None),  # OIS
-        ("libor_minus_box_spx", 6): (None, None),  # LIBOR Implied - Option Implied SPX
-        ("box_spx_minus_gsw", 6): (None, None),  # Option Implied SPX - Government Bond
-        ("box_spx_minus_ois", 6): (None, None),  # Option Implied SPX - OIS
+        ("box_spx", 6): (0.0178, 0.0174),  # Option Implied SPX
+        ("libor", 6): (0.0185, 0.0173),  # LIBOR Implied
+        ("gsw", 6): (0.0142, 0.0167),  # Government Bond
+        ("ois", 6): (0.0143, 0.0178),  # OIS
+        ("libor_minus_box_spx", 6): (0.0007, 0.0021),  # LIBOR Implied - Option Implied SPX
+        ("box_spx_minus_gsw", 6): (0.0035, 0.0022),  # Option Implied SPX - Government Bond
+        ("box_spx_minus_ois", 6): (0.0035, 0.0023),  # Option Implied SPX - OIS
         # Zero Coupon Yields: 12 month maturity
-        ("box_spx", 12): (None, None),  # Option Implied SPX
-        ("libor", 12): (None, None),  # LIBOR Implied
-        ("gsw", 12): (None, None),  # Government Bond
-        ("ois", 12): (None, None),  # OIS
-        ("libor_minus_box_spx", 12): (None, None),  # LIBOR Implied - Option Implied SPX
-        ("box_spx_minus_gsw", 12): (None, None),  # Option Implied SPX - Government Bond
-        ("box_spx_minus_ois", 12): (None, None),  # Option Implied SPX - OIS
+        ("box_spx", 12): (0.0185, 0.0171),  # Option Implied SPX
+        ("libor", 12): (0.0210, 0.0160),  # LIBOR Implied
+        ("gsw", 12): (0.0148, 0.0164),  # Government Bond
+        ("ois", 12): (0.0148, 0.0177),  # OIS
+        ("libor_minus_box_spx", 12): (0.0024, 0.0026),  # LIBOR Implied - Option Implied SPX
+        ("box_spx_minus_gsw", 12): (0.0037, 0.0021),  # Option Implied SPX - Government Bond
+        ("box_spx_minus_ois", 12): (0.0036, 0.0020),  # Option Implied SPX - OIS
         # Zero Coupon Yields: 18 month maturity. No LIBOR lines. These four lines
         # are as read from the PDF's text layer, which shows no OIS line:
         # check them against the printed table, and add or remove lines to match.
-        ("box_spx", 18): (None, None),  # Option Implied SPX
-        ("gsw", 18): (None, None),  # Government Bond
-        ("box_spx_minus_gsw", 18): (None, None),  # Option Implied SPX - Government Bond
-        ("box_spx_minus_ois", 18): (None, None),  # Option Implied SPX - OIS
+        ("box_spx", 18): (0.0194, 0.0167),  # Option Implied SPX
+        ("gsw", 18): (0.0157, 0.0159),  # Government Bond
+        ("box_spx_minus_gsw", 18): (0.0037, 0.0021),  # Option Implied SPX - Government Bond
+        ("box_spx_minus_ois", 18): (0.0037, 0.0017),  # Option Implied SPX - OIS
     },
 }
 
@@ -78,17 +78,17 @@ TABLE_3 = {
     "stats": ("mean", "std"),  # the columns: Mean, St. Dev.
     "rows": {
         # Zero Coupon Yields: 6 month maturity
-        ("box_djx", 6): (None, None),  # Option Implied DJX
-        ("gsw", 6): (None, None),  # Government Bond
-        ("box_djx_minus_gsw", 6): (None, None),  # Option Implied DJX - Government Bond
+        ("box_djx", 6): (0.0184, 0.0171),  # Option Implied DJX
+        ("gsw", 6): (0.0144, 0.0166),  # Government Bond
+        ("box_djx_minus_gsw", 6): (0.0040, 0.0029),  # Option Implied DJX - Government Bond
         # Zero Coupon Yields: 12 month maturity
-        ("box_djx", 12): (None, None),  # Option Implied DJX
-        ("gsw", 12): (None, None),  # Government Bond
-        ("box_djx_minus_gsw", 12): (None, None),  # Option Implied DJX - Government Bond
+        ("box_djx", 12): (0.0190, 0.0168),  # Option Implied DJX
+        ("gsw", 12): (0.0150, 0.0163),  # Government Bond
+        ("box_djx_minus_gsw", 12): (0.0040, 0.0023),  # Option Implied DJX - Government Bond
         # Zero Coupon Yields: 18 month maturity
-        ("box_djx", 18): (None, None),  # Option Implied DJX
-        ("gsw", 18): (None, None),  # Government Bond
-        ("box_djx_minus_gsw", 18): (None, None),  # Option Implied DJX - Government Bond
+        ("box_djx", 18): (0.0197, 0.0164),  # Option Implied DJX
+        ("gsw", 18): (0.0159, 0.0158),  # Government Bond
+        ("box_djx_minus_gsw", 18): (0.0039, 0.0021),  # Option Implied DJX - Government Bond
     },
 }
 
@@ -99,9 +99,9 @@ TABLE_4 = {
     "row": "box_djx_minus_box_spx",
     "tenors_m": (6, 12, 18),  # the columns: 6-month, 12-month, 18-month
     "rows": {
-        "mean": (None, None, None),  # Mean
-        "std": (None, None, None),  # Stdev
-        "ar1": (None, None, None),  # AR(1) (daily)
+        "mean": (0.00046, 0.00023, 0.00021),  # Mean
+        "std": (0.00224, 0.00121, 0.00103),  # Stdev
+        "ar1": (0.4302, 0.49587, 0.5710),  # AR(1) (daily)
     },
 }
 
