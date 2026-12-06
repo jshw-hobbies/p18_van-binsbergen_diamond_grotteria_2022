@@ -13,7 +13,7 @@ Outputs
   strike. Columns: ``date, index, secid, root, settlement, exdate, days, ttm,
   strike, call_bid, call_ask, put_bid, put_ask, call_mid, put_mid``.
 - ``DATA_DIR/option_filter_funnel.parquet``. Grain: index x filter. Columns:
-  ``index, filter, rows_in, rows_out``: F0, then F1 to F6 in order, summed over
+  ``index, filter, rows_in, rows_out``: F0, then F1 to F5 in order, summed over
   the years.
 
 Filters
@@ -28,8 +28,26 @@ are option quotes throughout, so a matched call-put pair counts as two.
 - F2 valid quotes: a positive bid below the ask.
 - F3 maturity: ``MIN_DAYS <= days <= MAX_DAYS``.
 - F4 pairs: a call and a put on the same date, expiry and strike.
-- F5 spread cap: each leg's ask at most ``MAX_ASK_TO_BID`` times its bid.
-- F6 depth: at least ``MIN_STRIKES`` strike pairs per date and expiry.
+- F5 depth: at least ``MIN_STRIKES`` strike pairs per date and expiry.
+
+The paper and these filters
+---------------------------
+The paper describes its SPX and DJX data in one paragraph (WP section 2.3):
+every CBOE quote, the mids of the puts and calls "of all strike prices with a
+particular maturity", and a daily median of minute-level estimates. So:
+
+- F4 follows from the estimator itself, which needs P - C at each strike.
+- F3's 30-day minimum is the paper's (WP footnote 7); the maximum is ours.
+- F1, F2 and F5 are ours. F2 and F5 are the least a mid price and a
+  cross-sectional regression need. F1 is a sample choice: the paper doesn't
+  say how it treated PM-settled SPXW. AM-settled options carry 82-100% of SPX
+  volume at 4 to 20 months through 2018, so the tenors of Tables 1, 3 and 4
+  barely depend on it (see the README's deviations).
+- There is no spread filter. The paper uses every midpoint and then tests
+  whether bid-ask spreads bias the rates (WP section 7, Table 7); filtering on
+  spreads would pre-empt that test. ``calc_box_rates`` reports the paper's
+  Nikkei quote rule (ask at most 1.5 times the bid, WP p. 28-29) as a
+  robustness check, chosen before any box rate was computed.
 
 Maturity
 --------
@@ -63,7 +81,6 @@ MIN_DAYS = 30  # the paper drops maturities under 30 days (WP footnote 7)
 ## expiries that bracket a tenor (365 days, calc_box_rates): the longest expiry
 ## any fixed tenor can use.
 MAX_DAYS = 1278
-MAX_ASK_TO_BID = 1.5  # the paper's quote filter (WP p. 28-29)
 MIN_STRIKES = 5  # strike pairs per date and expiry
 
 PAIR_KEY = ["secid", "date", "exdate", "strike"]
@@ -164,22 +181,8 @@ def f4_pairs(quotes):
     return pairs.assign(days=pairs["days"].astype("int64"))
 
 
-def f5_spread_cap(pairs):
-    """F5: drop a pair if either leg's ask exceeds ``MAX_ASK_TO_BID`` times its bid.
-
-    A wide quote's mid is a poor estimate of its value. The paper keeps only
-    quotes whose ask is at most 1.5 times the bid (its filter for Nikkei
-    options, WP p. 28-29); this is the same rule, applied to both legs. It
-    implies a relative spread, (ask - bid) / mid, of at most 40%.
-    """
-    ok = (pairs["call_ask"] <= MAX_ASK_TO_BID * pairs["call_bid"]) & (
-        pairs["put_ask"] <= MAX_ASK_TO_BID * pairs["put_bid"]
-    )
-    return pairs[ok]
-
-
-def f6_depth(pairs):
-    """F6: keep a date and expiry only if it has at least ``MIN_STRIKES`` pairs.
+def f5_depth(pairs):
+    """F5: keep a date and expiry only if it has at least ``MIN_STRIKES`` pairs.
 
     The box-rate estimators regress P - C on the strike across strikes: with
     only a few strikes, one bad quote moves the estimate, and the regression's
@@ -194,8 +197,7 @@ FILTERS = (
     ("F2 valid quotes", f2_valid_quotes),
     ("F3 maturity", f3_maturity),
     ("F4 pairs", f4_pairs),
-    ("F5 spread cap", f5_spread_cap),
-    ("F6 depth", f6_depth),
+    ("F5 depth", f5_depth),
 )
 
 
@@ -205,7 +207,7 @@ def n_quotes(df):
 
 
 def clean_quotes(raw, index):
-    """Apply F1 to F6 to one raw file. Returns the pairs and the funnel rows."""
+    """Apply F1 to F5 to one raw file. Returns the pairs and the funnel rows."""
     funnel = []
     df = raw
     for name, apply_filter in FILTERS:

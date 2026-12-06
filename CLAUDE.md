@@ -102,7 +102,7 @@ real data exists.
 | Dataframe | Grain | Columns |
 |---|---|---|
 | `clean_option_pairs` | date × index × exdate × strike | `date, index, secid, root, settlement, exdate, days, ttm, strike, call_bid, call_ask, put_bid, put_ask, call_mid, put_mid` |
-| `option_filter_funnel` | index × filter | `filter, rows_in, rows_out` in option quotes (a pair counts as two): F0, the SQL maturity window in `pull_optionmetrics`, then F1–F6, in order |
+| `option_filter_funnel` | index × filter | `filter, rows_in, rows_out` in option quotes (a pair counts as two): F0, the SQL maturity window in `pull_optionmetrics`, then F1–F5, in order |
 | `box_rates_by_expiry` | date × index × exdate | `rate_ts, rate_ols, r2_ols, se_ols, n_strikes, n_pairs, days, ttm` |
 | `box_rates_fixed_tenor` | date × index × tenor_m | `rate` |
 | `benchmark_rates` (long) | date × source × tenor_m | `rate`; `source` ∈ {gsw, libor_om, ois_bbg, tbill, gc_repo, sofr, zq_implied, sofr_fut_implied, ge_implied, …} |

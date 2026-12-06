@@ -138,25 +138,23 @@ def test_f4_matches_calls_with_puts_and_drops_ambiguous_strikes():
     assert pairs["call_bid"].dtype == "float64" and pairs["days"].dtype == "int64"
 
 
-def _pairs(call=(10.0, 11.0), put=(4.0, 5.0), n=1):
+def test_wide_quotes_are_kept():
+    """No spread filter: a cheap leg quoted 0.05 / 0.30 (ask 6x bid) survives.
+
+    The paper uses every midpoint and tests spreads separately (WP section 7);
+    the 1.5x quote rule is a robustness check in calc_box_rates, not a filter.
+    """
     rows = []
-    for i in range(n):
+    for i in range(co.MIN_STRIKES):
         rows += [
-            quote(strike=2000 + 25 * i, cp="C", bid=call[0], ask=call[1]),
-            quote(strike=2000 + 25 * i, cp="P", bid=put[0], ask=put[1]),
+            quote(strike=2000 + 25 * i, cp="C", bid=50.0, ask=51.0),
+            quote(strike=2000 + 25 * i, cp="P", bid=0.05, ask=0.30),
         ]
-    return co.f4_pairs(co.f3_maturity(co.f1_universe(frame(rows))))
+    pairs, _ = co.clean_quotes(frame(rows), "SPX")
+    assert len(pairs) == co.MIN_STRIKES
 
 
-def test_f5_caps_each_legs_ask_at_one_and_a_half_times_its_bid():
-    edge = _pairs(call=(10.0, 15.0), put=(4.0, 6.0))  # exactly 1.5x: keep
-    wide_call = _pairs(call=(10.0, 15.1))
-    wide_put = _pairs(put=(4.0, 6.1))
-    assert len(co.f5_spread_cap(edge)) == 1
-    assert co.f5_spread_cap(wide_call).empty and co.f5_spread_cap(wide_put).empty
-
-
-def test_f6_keeps_expiries_with_enough_strikes():
+def test_f5_keeps_expiries_with_enough_strikes():
     pairs = co.f4_pairs(
         co.f3_maturity(
             co.f1_universe(
@@ -167,7 +165,7 @@ def test_f6_keeps_expiries_with_enough_strikes():
             )
         )
     )
-    out = co.f6_depth(pairs)
+    out = co.f5_depth(pairs)
     assert set(out["exdate"]) == {pd.Timestamp("2016-09-16")}
     assert len(out) == co.MIN_STRIKES
 
@@ -180,7 +178,7 @@ def _write_raw(tmp_path, index, year, rows, rows_universe):
 
 def test_clean_all_writes_the_contract_and_a_consistent_funnel(tmp_path):
     spx = chain(6) + [quote(am_settlement=0.0), quote(bid=0.0)]  # 2 quotes F1/F2 drop
-    djx = chain(5, secid=DJX) + chain(3, secid=DJX, exdate="2016-12-16")  # F6 drops 3
+    djx = chain(5, secid=DJX) + chain(3, secid=DJX, exdate="2016-12-16")  # F5 drops 3
     _write_raw(tmp_path, "SPX", 2016, spx, rows_universe=100)
     _write_raw(tmp_path, "DJX", 2016, djx, rows_universe=50)
 
