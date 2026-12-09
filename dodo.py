@@ -374,8 +374,24 @@ def task_calc_tables():
 
 
 ## Notebooks to run, keyed by file name, each with "path", "file_dep" and
-## "targets". Empty until the P18 notebooks exist.
-notebook_tasks = {}
+## "targets".
+notebook_tasks = {
+    "01_pipeline_tour.ipynb.py": {
+        "path": "./src/01_pipeline_tour.ipynb.py",
+        "file_dep": [
+            "./src/calc_box_rates.py",
+            "./src/calc_tables.py",
+            FILTER_FUNNEL,
+            CLEAN_OPTION_PAIRS,
+            BOX_RATES_BY_EXPIRY,
+            BOX_RATES_FIXED_TENOR,
+            BENCHMARK_RATES,
+            BIDASK_DAILY,
+            BOX_EXECUTABLE,
+        ],
+        "targets": [],
+    },
+}
 
 
 # fmt: off

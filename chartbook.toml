@@ -11,6 +11,10 @@ build = "doit"
 
 [notebooks]
 
+[notebooks.pipeline_tour]
+description = "A tour of the pipeline: from option quotes to box rates, the convenience yield, Table 7 and the extension"
+path = "./_output/01_pipeline_tour.ipynb"
+
 
 [dataframes]
 
