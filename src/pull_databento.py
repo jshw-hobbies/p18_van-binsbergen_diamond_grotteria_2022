@@ -30,7 +30,13 @@ Outputs
   2019. ``contract_month`` resolves it from the bar's date. Do not group by
   ``symbol`` alone across years.
 - ``DATA_DIR/zq_event_trades.parquet``: ``event_id, ts_utc, ts_et, symbol,
-  price, size``, for the announcement windows only.
+  price, size``, for the announcement windows only. ``event_id`` is the
+  announcement's date (``YYYY-MM-DD``, as in the calendar), ``ts_utc`` and
+  ``ts_et`` are the same instant in UTC and in US Eastern, and only outright
+  ``ZQ`` contracts are kept. A window runs ``FOMC_WINDOW_MINUTES`` either side
+  of the announcement. Only the announcements from 2010-06-06 on can have
+  trades: an event with none (the Sunday 2020-03-15 announcement comes before
+  Globex reopens at 6 pm ET) has no rows.
 
 Why only ``ohlcv-1d`` for the daily bars: the ``statistics`` schema (settlement
 prices) has about 84 million records for these four families and ``definition``
@@ -58,9 +64,16 @@ from pathlib import Path
 
 import pandas as pd
 
-from settings import DATABENTO_DATASET, END_DATE, START_DATE, config
+from settings import (
+    DATABENTO_DATASET,
+    END_DATE,
+    FOMC_WINDOW_MINUTES,
+    START_DATE,
+    config,
+)
 
 DATA_DIR = config("DATA_DIR")
+MANUAL_DATA_DIR = config("MANUAL_DATA_DIR")
 # cast=str: settings.config() passes cast=None through to decouple otherwise,
 # and then fails when there is no .env (as in CI).
 DATABENTO_API_KEY = config("DATABENTO_API_KEY", default="", cast=str)
@@ -68,6 +81,13 @@ DATABENTO_API_KEY = config("DATABENTO_API_KEY", default="", cast=str)
 STYPE_IN = "parent"  # a parent symbol such as ZQ.FUT expands to every contract
 DAILY_SCHEMA = "ohlcv-1d"  # one open-high-low-close-volume bar per trading day
 DAILY_FILE = "futures_daily.parquet"
+EVENT_TRADES_FILE = "zq_event_trades.parquet"
+CALENDAR_FILE = "fomc_announcements.csv"
+TRADES_SCHEMA = "trades"  # every trade, for the event windows only
+EASTERN = "America/New_York"
+# One window of ZQ trades is a few thousand records. The limit was set before the
+# first pull, so a request above it is a wrong query, not data.
+MAX_EVENT_RECORDS = 500_000
 
 ## The four contract families, as Databento parent symbols.
 PARENTS = {
@@ -234,6 +254,124 @@ def load_futures_daily(data_dir=DATA_DIR):
     return pd.read_parquet(Path(data_dir) / DAILY_FILE)
 
 
+def announcement_utc(date, time_et):
+    """The announcement as a UTC ``Timestamp``.
+
+    ``time_et`` is the US Eastern clock time on ``date`` (EST or EDT, as in
+    force that day), as in ``fomc_announcements.csv``.
+    """
+    return pd.Timestamp(f"{date} {time_et}").tz_localize(EASTERN).tz_convert("UTC")
+
+
+def load_events(path=None, window_minutes=FOMC_WINDOW_MINUTES):
+    """Every announcement in the calendar, with its request window in UTC.
+
+    Columns: ``event_id`` (the announcement date, ``YYYY-MM-DD``),
+    ``announce_utc``, and the window ``start`` and ``end``, which are
+    ``window_minutes`` before and after the announcement.
+    """
+    path = Path(path) if path else MANUAL_DATA_DIR / CALENDAR_FILE
+    calendar = pd.read_csv(path, dtype={"date": str, "time_et": str})
+    announce = [
+        announcement_utc(d, t) for d, t in zip(calendar["date"], calendar["time_et"])
+    ]
+    events = pd.DataFrame({"event_id": calendar["date"], "announce_utc": announce})
+    window = pd.Timedelta(minutes=window_minutes)
+    events["start"] = events["announce_utc"] - window
+    events["end"] = events["announce_utc"] + window
+    return events
+
+
+def select_events(events, first, last):
+    """The events whose whole window lies inside ``[first, last]`` (UTC dates).
+
+    The CME data starts on 2010-06-06, so the earlier announcements need
+    Bloomberg and are left out here.
+    """
+    first, last = pd.Timestamp(first, tz="UTC"), pd.Timestamp(last, tz="UTC")
+    keep = (events["start"] >= first) & (events["end"] <= last)
+    print(f"FOMC events: {len(events)} in the calendar, {keep.sum()} inside the data")
+    return events[keep].reset_index(drop=True)
+
+
+def window_query(event):
+    """The ``trades`` query for one event: the same dict for cost, count and pull.
+
+    ``start`` and ``end`` are UTC timestamps without a zone, which Databento
+    reads as UTC. ``end`` is exclusive.
+    """
+    fmt = "%Y-%m-%dT%H:%M:%S"
+    return build_query(
+        TRADES_SCHEMA,
+        event["start"].strftime(fmt),
+        event["end"].strftime(fmt),
+        parents={"ZQ": PARENTS["ZQ"]},
+    )
+
+
+def assert_window_is_small(n_records, event_id, limit=MAX_EVENT_RECORDS):
+    """Abort if one event's window holds more than ``limit`` trades.
+
+    The limit was set before the first pull. A window of a few hours of ZQ
+    trades is far below it, so exceeding it means the query is wrong.
+    """
+    if n_records > limit:
+        raise SystemExit(
+            f"ABORTING: the window of {event_id} holds {n_records:,} records, "
+            f"above the limit of {limit:,}. Nothing was downloaded."
+        )
+
+
+def tidy_event_trades(trades, event_id):
+    """One event's trades from ``get_range(...).to_df().reset_index()``.
+
+    Keeps the outright ``ZQ`` contracts (the parent also returns calendar
+    spreads) and adds ``event_id``, ``ts_utc`` and ``ts_et``, the same instant
+    in US Eastern time. Sorted by time.
+    """
+    columns = ["event_id", "ts_utc", "ts_et", "symbol", "price", "size"]
+    if trades.empty:
+        return pd.DataFrame(columns=columns)
+    out = trades[trades["symbol"].map(parent_of) == "ZQ"].copy()
+    out["ts_utc"] = out["ts_event"].dt.tz_convert("UTC")
+    out["ts_et"] = out["ts_utc"].dt.tz_convert(EASTERN)
+    out["event_id"] = event_id
+    out = out[columns].sort_values("ts_utc", kind="stable")
+    return out.reset_index(drop=True)
+
+
+def pull_zq_event_trades(start_date=START_DATE, end_date=END_DATE):
+    """Pull every ``ZQ`` trade within the window of each FOMC announcement.
+
+    One request per event, each priced with ``get_cost`` and sized with
+    ``get_record_count`` first, and stopped unless the cost is $0.00 and the
+    window is small.
+    """
+    import databento as db
+
+    client = db.Historical(key=DATABENTO_API_KEY)
+    first, last = clamp_dates(client, start_date, end_date)
+    events = select_events(load_events(), first, last)
+    frames = []
+    for _, event in events.iterrows():
+        query = window_query(event)
+        assert_query_is_free(client.metadata.get_cost(**query))
+        n_records = client.metadata.get_record_count(**query)
+        assert_window_is_small(n_records, event["event_id"])
+        trades = client.timeseries.get_range(**query).to_df().reset_index()
+        frames.append(tidy_event_trades(trades, event["event_id"]))
+    out = pd.concat(frames, ignore_index=True)
+    empty = sorted(set(events["event_id"]) - set(out["event_id"]))
+    print(f"Event trades: {len(out):,} trades in {events.shape[0]} windows")
+    print(f"Windows with no ZQ trade at all: {empty}")
+    return out
+
+
+def load_event_trades(data_dir=DATA_DIR):
+    """Load ``zq_event_trades.parquet`` from ``data_dir``."""
+    return pd.read_parquet(Path(data_dir) / EVENT_TRADES_FILE)
+
+
 if __name__ == "__main__":
     if not DATABENTO_API_KEY:
         raise SystemExit(
@@ -248,3 +386,6 @@ if __name__ == "__main__":
         f"({daily['date'].min():%Y-%m-%d} to {daily['date'].max():%Y-%m-%d}) "
         f"to {DATA_DIR / DAILY_FILE}"
     )
+    event_trades = pull_zq_event_trades()
+    event_trades.to_parquet(DATA_DIR / EVENT_TRADES_FILE, index=False)
+    print(f"Saved {len(event_trades):,} trades to {DATA_DIR / EVENT_TRADES_FILE}")
