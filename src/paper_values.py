@@ -35,8 +35,9 @@ named ``a_minus_b``, for a minus b: ``box_spx_minus_gsw``. Statistics:
 ``mean``, ``std`` and ``ar1`` (the daily AR(1) coefficient). ``tenor_m`` is the
 maturity in months.
 
-Tables 1, 3 and 4 are here (domain A; Table 1 is shared with domain B). To add
-another table, follow the same layout and add it to ``TABLES``.
+Tables 1, 3 and 4 are here (domain A; Table 1 is shared with domain B), and
+Table 7 (domain D). To add another table, follow the same layout and add it to
+``TABLES``.
 """
 
 TABLE_1 = {
@@ -105,7 +106,33 @@ TABLE_4 = {
     },
 }
 
-TABLES = {1: TABLE_1, 3: TABLE_3, 4: TABLE_4}
+## Table 7: the 12-month DJX - SPX box-rate spread regressed on the logs of the
+## four daily median relative bid-ask spreads (Section 7). One column, so the
+## by-statistic layout of Table 4 fits: ``stat`` names the regressor and whether
+## the number is its coefficient or its t-stat. The printed column header says
+## t-1, but the text describes a same-day regression (see calc_tables).
+TABLE_7 = {
+    "title": "The Influence of Bid Ask Spreads on Estimated Rates",
+    "pages": "PDF p. 40 (printed p. 38)",
+    "units": "decimal",  # of the coefficients, as printed (t-stats and R2 have none)
+    "row": "box_djx_minus_box_spx",
+    "tenors_m": (12,),  # the one column: the 12-month spread
+    "rows": {
+        "coef_const": (0.0019,),  # Constant
+        "tstat_const": (6.51,),  # t-stat
+        "coef_ln_ba_djx_call": (0.00026,),  # ln(bid-ask-djx-call)
+        "tstat_ln_ba_djx_call": (5.81,),  # t-stat
+        "coef_ln_ba_djx_put": (0.00022,),  # ln(bid-ask-djx-put)
+        "tstat_ln_ba_djx_put": (4.90,),  # t-stat
+        "coef_ln_ba_spx_call": (-0.00004,),  # ln(bid-ask-spx-call)
+        "tstat_ln_ba_spx_call": (-0.59,),  # t-stat
+        "coef_ln_ba_spx_put": (0.00020,),  # ln(bid-ask-spx-put)
+        "tstat_ln_ba_spx_put": (3.37,),  # t-stat
+        "r2": (0.042,),  # R2
+    },
+}
+
+TABLES = {1: TABLE_1, 3: TABLE_3, 4: TABLE_4, 7: TABLE_7}
 
 ## What one printed unit is worth, as a decimal rate.
 UNITS = {"decimal": 1.0, "percent": 0.01, "bp": 0.0001}

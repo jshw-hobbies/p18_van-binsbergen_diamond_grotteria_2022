@@ -24,6 +24,19 @@ Tolerances (the proposal in issue #2)
   the paper's because our end-of-day quotes are noisier than the paper's
   daily median of minute-level estimates.
 - AR(1) coefficients: reported, not tested.
+
+Table 7 (domain D) tests the paper's conclusion, not its numbers: bid-ask
+spreads explain little of the DJX - SPX spread. Our bid-ask measure comes from
+end-of-day quotes, not the paper's minute-level medians, so its level differs,
+and so do the coefficients.
+
+- R2: below 0.15 (the paper's is 0.042).
+- Each bid-ask coefficient: below 10bp in absolute value, per unit of log
+  spread (about 7bp for a doubling of the spread).
+- The constant: reported, not tested. It is the fitted spread when every log
+  bid-ask spread is 0, i.e. a spread of 100% of the mid, far outside the data.
+- t-stats: reported, not tested. They depend on the standard errors, which the
+  paper doesn't specify.
 """
 
 import functools
@@ -40,6 +53,8 @@ MEAN_TOL = 10e-4  # 10bp, as a decimal rate
 T4_MEAN_TOL = 5e-4  # 5bp
 STD_REL_TOL = 0.30  # within 30% of the paper's
 T4_STD_RANGE = (0.7, 3.0)  # as multiples of the paper's
+T7_R2_MAX = 0.15  # Table 7's R2 must stay small
+T7_COEF_MAX = 10e-4  # 10bp per unit of log bid-ask spread
 
 ## Paper values that are plausible as printed, once converted to decimals. These
 ## catch typos and wrong units; they don't involve our results.
@@ -101,6 +116,14 @@ def test_paper_value_is_plausible(case):
             pytest.skip("paper value not typed in yet")
         assert -1 < case["value"] < 1
         return
+    if case["stat"].startswith("tstat_") or case["stat"] == "r2":  # unitless
+        if case["value"] is None:
+            pytest.skip("paper value not typed in yet")
+        if case["stat"] == "r2":
+            assert 0 <= case["value"] <= 1
+        else:
+            assert abs(case["value"]) < 50
+        return
     value = _paper(case)
     if case["stat"] == "std":
         lo, hi = PLAUSIBLE_STD
@@ -131,6 +154,25 @@ def test_std_matches_the_paper(case):
     else:
         lo, hi = 1 - STD_REL_TOL, 1 + STD_REL_TOL
     assert lo * paper <= ours <= hi * paper, f"ours {ours:.4%}, paper {paper:.4%}"
+
+
+T7_BIDASK_COEFS = [
+    r for r in RECORDS if r["table"] == 7 and r["stat"].startswith("coef_ln_ba_")
+]
+
+
+@pytest.mark.parametrize("case", _typed("r2"), ids=_case_id)
+def test_table7_r2_is_small(case):
+    """Bid-ask spreads explain little of the DJX - SPX spread (paper: 4.2%)."""
+    ours = _ours(case)
+    assert 0 <= ours < T7_R2_MAX, f"ours {ours:.3f}, paper {case['value']}"
+
+
+@pytest.mark.parametrize("case", T7_BIDASK_COEFS, ids=_case_id)
+def test_table7_bidask_coefficient_is_small(case):
+    """A doubling of one bid-ask spread moves the DJX - SPX spread by a few bp."""
+    ours = _ours(case)
+    assert abs(ours) < T7_COEF_MAX, f"ours {ours * 1e4:.2f}bp per log unit"
 
 
 def test_records_flattens_both_layouts():
