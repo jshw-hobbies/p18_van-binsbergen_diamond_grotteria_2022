@@ -31,8 +31,10 @@ Statistics (Tables 1, 3 and 4)
 ------------------------------
 The rows and statistics are those of ``paper_values.py``. A row is a series,
 such as ``box_spx``, or a difference ``a_minus_b``, which is computed date by
-date on the dates where both exist. Each statistic uses the dates the row has
-in the sample: ``mean``; ``std``, the sample standard deviation; and ``ar1``,
+date on the dates where both exist. A benchmark level, such as ``gsw``, uses
+only the dates where the table's box rate exists, so a panel's level and spread
+rows share one sample. Each statistic uses the dates the row has in the sample:
+``mean``; ``std``, the sample standard deviation; and ``ar1``,
 the slope of a regression of each day's value on the previous observation's.
 Rates are decimals, continuously compounded. The ``.tex`` shows our numbers,
 the paper's, and ours over the update sample (2019 to ``END_DATE``).
@@ -139,14 +141,28 @@ def paper_rows(number):
     return [(table["row"], tenor_m, stats) for tenor_m in table["tenors_m"]]
 
 
+def box_row(number, tenor_m):
+    """The box-rate row of Table ``number`` at ``tenor_m``, or None if it has none."""
+    for row, t, _ in paper_rows(number):
+        if t == tenor_m and row in BOX_SERIES:
+            return row
+    return None
+
+
 def summarize(number, box, benchmarks, sample="replication"):
     """Table ``number``'s numbers over ``sample``, as ``TABLE_COLUMNS``.
 
-    A row whose series is empty in the sample gives no lines.
+    A benchmark row (``libor``, ``gsw``, ``ois``) uses only the dates where the
+    table's box rate at that tenor exists, so a panel's level rows and spread
+    rows share one sample. A row whose series is empty in the sample gives no
+    lines.
     """
     lines = []
     for row, tenor_m, stats in paper_rows(number):
         s = clip(series(row, tenor_m, box, benchmarks), sample)
+        anchor = box_row(number, tenor_m)
+        if row in BENCHMARK_SERIES and anchor is not None:
+            s = s[s.index.isin(series(anchor, tenor_m, box, benchmarks).index)]
         if s.empty:
             continue
         lines += [(row, tenor_m, stat, STATS[stat](s)) for stat in stats]
