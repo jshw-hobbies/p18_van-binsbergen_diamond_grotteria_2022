@@ -43,6 +43,7 @@ dependencies = [
     "notebook",
     "chartbook>=0.4.0",
     "wrds>=3.4.0",
+    "databento>=0.92.0",
 ]
 
 [tool.pytest.ini_options]
