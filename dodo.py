@@ -22,6 +22,7 @@ from settings import (
     DJX_SECID,
     END_DATE,
     FOMC_WINDOW_MINUTES,
+    REPLICATION_END,
     SPX_SECID,
     START_DATE,
     TENORS_M,
@@ -40,6 +41,9 @@ DOIT_CONFIG = {
         "pull_optionmetrics",
         "clean_options",
         "calc_box_rates",
+        "calc_tables:table_4",
+        "calc_tables:filter_funnel",
+        "calc_tables:box_r2_coverage",
         "pull_databento",
         "pull_gsw",
         "pull_fred",
@@ -150,8 +154,10 @@ BENCHMARK_RATES = DATA_DIR / "benchmark_rates.parquet"
 FOMC_SURPRISES = DATA_DIR / "fomc_surprises.parquet"
 TREASURY_SPREADS = DATA_DIR / "treasury_spreads.parquet"
 
-TABLES = [OUTPUT_DIR / "tables" / f"table_{n}.tex" for n in (1, 2, 3, 4, 7, 9, 11)]
-FUNNEL_TABLE = OUTPUT_DIR / "tables" / "filter_funnel.tex"
+TABLES_DIR = OUTPUT_DIR / "tables"
+FUNNEL_TABLE = TABLES_DIR / "filter_funnel.tex"
+## The replication tests read these, so run_pytest reruns when they change.
+REPLICATION_TABLES = [TABLES_DIR / "table_4.parquet"]
 
 
 def task_pull_optionmetrics():
@@ -308,22 +314,48 @@ def task_calc_treasury_arbitrage():
     }
 
 
+## One calc_tables subtask per table, each depending only on its own inputs, so a
+## table builds as soon as its inputs exist (`doit calc_tables:table_4`). To add a
+## table: a builder in calc_tables.BUILDERS, a line here, and, once its inputs are
+## on main, its subtask in default_tasks. Tables 2, 7, 9 and 11 are still to come.
+TABLE_TASKS = {
+    # name: (inputs, targets)
+    "table_1": (
+        [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
+        [TABLES_DIR / "table_1.parquet", TABLES_DIR / "table_1.tex"],
+    ),
+    "table_3": (
+        [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
+        [TABLES_DIR / "table_3.parquet", TABLES_DIR / "table_3.tex"],
+    ),
+    "table_4": (
+        [BOX_RATES_FIXED_TENOR],
+        [TABLES_DIR / "table_4.parquet", TABLES_DIR / "table_4.tex"],
+    ),
+    "filter_funnel": ([FILTER_FUNNEL], [FUNNEL_TABLE]),
+    "box_r2_coverage": (
+        [BOX_RATES_BY_EXPIRY, BOX_RATES_FIXED_TENOR],
+        [TABLES_DIR / "box_r2_coverage.tex"],
+    ),
+}
+
+
 def task_calc_tables():
-    """Write the report's tables as LaTeX files"""
-    return {
-        "actions": ["python ./src/calc_tables.py"],
-        "file_dep": [
-            "./src/calc_tables.py",
-            BOX_RATES_FIXED_TENOR,
-            BENCHMARK_RATES,
-            BIDASK_DAILY,
-            FOMC_SURPRISES,
-            TREASURY_SPREADS,
-            FILTER_FUNNEL,
-        ],
-        "targets": [*TABLES, FUNNEL_TABLE],
-        "clean": True,
-    }
+    """Write the report's tables: LaTeX, plus parquet for the replication tests"""
+    for name, (inputs, targets) in TABLE_TASKS.items():
+        yield {
+            "name": name,
+            "actions": [f"python ./src/calc_tables.py {name}"],
+            # paper_values.py too: the paper's numbers are printed beside ours.
+            "file_dep": ["./src/calc_tables.py", "./src/paper_values.py", *inputs],
+            "targets": targets,
+            "uptodate": [
+                config_changed(
+                    {"SAMPLE": SAMPLE, "REPLICATION_END": REPLICATION_END}
+                )
+            ],
+            "clean": True,
+        }
 
 
 ## Notebooks to run, keyed by file name, each with "path", "file_dep" and
@@ -455,7 +487,7 @@ def task_run_pytest():
     return {
         "actions": [run_pytest],
         "targets": [test_output],
-        "file_dep": src_py_files,
+        "file_dep": [*src_py_files, *REPLICATION_TABLES],
         "clean": True,
         "verbosity": 2,
     }
