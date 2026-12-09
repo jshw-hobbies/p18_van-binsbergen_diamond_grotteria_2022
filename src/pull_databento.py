@@ -35,8 +35,8 @@ Outputs
   ``ts_et`` are the same instant in UTC and in US Eastern, and only outright
   ``ZQ`` contracts are kept. A window runs ``FOMC_WINDOW_MINUTES`` either side
   of the announcement. Only the announcements from 2010-06-06 on can have
-  trades: an event with none (the Sunday 2020-03-15 announcement comes before
-  Globex reopens at 6 pm ET) has no rows.
+  trades. The Sunday 2020-03-15 announcement (5 pm ET) comes before Globex
+  reopens at 6 pm ET, so its window has trades only after the announcement.
 
 Why only ``ohlcv-1d`` for the daily bars: the ``statistics`` schema (settlement
 prices) has about 84 million records for these four families and ``definition``
