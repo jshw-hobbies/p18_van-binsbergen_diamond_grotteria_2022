@@ -14,6 +14,56 @@ build = "doit"
 
 [dataframes]
 
+[dataframes.clean_option_pairs]
+name = "Clean option pairs"
+description = "SPX and DJX end-of-day quotes, as matched call-put pairs, after filters F1-F5"
+sources = ["OptionMetrics IvyDB US (WRDS)"]
+pull_method = "src/pull_optionmetrics.py; cleaned by src/clean_options.py"
+tags = ["Options", "SPX", "DJX", "Box spreads"]
+date_col = "date"
+path = "./_data/clean_option_pairs.parquet"
+docs = """
+One row per date x index x expiry x strike: the bid, ask and mid of the call and
+the put. Standard, AM-settled contracts only (no SPXW), with 30 to 1278 days to
+settlement (`days`, calendar days; `ttm = days / 365`), both legs quoted with a
+positive bid below the ask, and at least 5 strikes per date and expiry. There is
+no spread filter, as in the paper. The filter funnel is in
+`option_filter_funnel.parquet`, and each filter's rationale is in the
+`src/clean_options.py` docstring.
+"""
+
+[dataframes.box_rates_by_expiry]
+name = "Box rates by expiry"
+description = "SPX and DJX box-spread rates for each date and expiry: Theil-Sen, with OLS diagnostics"
+sources = ["OptionMetrics IvyDB US (WRDS)"]
+pull_method = "src/pull_optionmetrics.py; computed by src/calc_box_rates.py"
+tags = ["Options", "SPX", "DJX", "Box spreads", "Interest rates"]
+date_col = "date"
+path = "./_data/box_rates_by_expiry.parquet"
+docs = """
+One row per date x index x expiry. `rate_ts` is the paper's Estimator 2 (WP eqs.
+9-10): the median, over every pair of strikes, of the box rate implied by
+put-call parity. `rate_ols` is Estimator 1 (the slope of P - C on the strike),
+with its R² (`r2_ols`) and the standard error of the rate (`se_ols`).
+`n_strikes` is the number of strikes and `n_pairs` the number of strike pairs.
+Rates are decimals, continuously compounded, on ACT/365.
+"""
+
+[dataframes.box_rates_fixed_tenor]
+name = "Box rates at fixed tenors"
+description = "SPX and DJX box rates at 3, 6, 12, 18 and 30 months, interpolated between expiries"
+sources = ["OptionMetrics IvyDB US (WRDS)"]
+pull_method = "src/pull_optionmetrics.py; computed by src/calc_box_rates.py"
+tags = ["Options", "SPX", "DJX", "Box spreads", "Interest rates"]
+date_col = "date"
+path = "./_data/box_rates_fixed_tenor.parquet"
+docs = """
+One row per date x index x tenor (`tenor_m`, months): `rate_ts` interpolated
+linearly between the two closest expiries around the tenor (WP footnote 7),
+at most 371 days (53 weeks) apart, never extrapolated. The robustness version after the
+paper's 1.5x quote rule is `box_rates_fixed_tenor_quote_rule.parquet`.
+"""
+
 
 [charts]
 

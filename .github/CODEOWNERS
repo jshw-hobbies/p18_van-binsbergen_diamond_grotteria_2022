@@ -1,0 +1,34 @@
+# Each domain's files, with their owner and the owner's review partner. The pairs
+# are from issue #22: A with D, and B with C. GitHub requests these people as
+# reviewers automatically, leaving out the PR's author. Branch protection doesn't
+# require a code owner's review, so any one approval still merges a PR. Shared
+# files (dodo.py, settings.py, calc_tables.py, CLAUDE.md, TASKS.md, ...) have no
+# owner. See TASKS.md for each domain's scope.
+
+# A. OptionMetrics box-rate panel: Joe, reviewed by Leila
+/src/*pull_optionmetrics*.py       @jshw-hobbies @lhuang28
+/src/*clean_options*.py            @jshw-hobbies @lhuang28
+/src/*calc_box_rates*.py           @jshw-hobbies @lhuang28
+/src/paper_values.py               @jshw-hobbies @lhuang28
+
+# B. Benchmark rates and the report: Adam, reviewed by Lamiya
+/src/*pull_zerocd*.py              @adamsun09 @lbadalova-un
+/src/*pull_gsw*.py                 @adamsun09 @lbadalova-un
+/src/*pull_fred*.py                @adamsun09 @lbadalova-un
+/src/*calc_benchmarks*.py          @adamsun09 @lbadalova-un
+/reports/                          @adamsun09 @lbadalova-un
+
+# C. Treasuries and monetary policy: Lamiya, reviewed by Adam
+/src/*pull_databento*.py           @lbadalova-un @adamsun09
+/src/*pull_crsp_treasury*.py       @lbadalova-un @adamsun09
+/src/*calc_fomc_surprises*.py      @lbadalova-un @adamsun09
+/src/*calc_treasury_arbitrage*.py  @lbadalova-un @adamsun09
+/src/*fomc_calendar*.py            @lbadalova-un @adamsun09
+/data_manual/                      @lbadalova-un @adamsun09
+/.github/workflows/                @lbadalova-un @adamsun09
+
+# D. Microstructure, the extension and ChartBook: Leila, reviewed by Joe
+/src/*calc_bidask*.py              @lhuang28 @jshw-hobbies
+/src/*calc_box_executable*.py      @lhuang28 @jshw-hobbies
+/docs_src/                         @lhuang28 @jshw-hobbies
+/chartbook.toml                    @lhuang28 @jshw-hobbies
