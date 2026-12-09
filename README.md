@@ -139,6 +139,12 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
 - **Futures-implied stand-ins.** From 2010, rates implied by fed funds futures stand
   in for OIS where Bloomberg data is missing. Futures are not swaps: they settle on a
   monthly average rate and carry a small convexity bias.
+- **LIBOR from the OptionMetrics zero curve.** The paper's LIBOR rows are LIBOR
+  quotes. We use OptionMetrics' zero-coupon curve (`zerocd`), which is built from
+  LIBOR deposits and Eurodollar futures. At 6 and 12 months it sits below the paper's
+  LIBOR, so the LIBOR rows of Table 1 miss the paper's values and their replication
+  tests fail (#43). Bloomberg's 6- and 12-month LIBOR (`US0006M`, `US0012M`) would
+  close the gap.
 - **The update uses SOFR**, because LIBOR ended in 2023.
 
 ## Extension
