@@ -119,6 +119,18 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
 - **End-of-day quotes instead of minute-level ones.** The paper estimates a box rate
   every minute from CBOE quotes and takes the daily median. We use OptionMetrics'
   end-of-day quotes, so our rates are noisier day to day.
+- **AM-settled SPX options only.** The paper uses every CBOE quote and doesn't say
+  how it treated the PM-settled SPXW options. We keep the AM-settled ones, so that
+  a box never mixes two settlement prices. PM-settled options grew after 2014,
+  mostly at short maturities: through 2018 they carry at most 18% of SPX volume
+  at 4 to 10 months and 5% at 10 to 20 months, but up to 39% at 1 to 4 months.
+  DJX options are all AM-settled.
+- **A few minimal filters of our own.** Besides the paper's 30-day minimum
+  maturity, we drop quotes without a positive bid below the ask, expiries with
+  fewer than 5 strikes, and maturities beyond 1278 days, the longest any of our
+  tenors can use. As in the paper, there is no spread filter; the paper's quote
+  rule for Nikkei options (ask at most 1.5 times the bid) is a robustness check.
+  The filter funnel and each filter's rationale are in `src/clean_options.py`.
 - **CRSP instead of GovPX** for the Treasury spreads in Table 11. STRIPS are not in
   CRSP.
 - **Table 9 is a daily adaptation** (pending the professor's approval). Our box rates
