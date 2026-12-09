@@ -8,6 +8,7 @@ from pull_databento import (
     assert_query_is_free,
     build_query,
     clamp_dates,
+    contract_month,
     parent_of,
     tidy_daily_bars,
 )
@@ -105,6 +106,29 @@ def test_parent_of_outright_contracts_only(symbol, parent):
     assert parent_of(symbol) == parent
 
 
+@pytest.mark.parametrize(
+    "symbol, bar_date, month",
+    [
+        ("ZQU6", "2016-05-02", "2016-09-01"),  # a few months out
+        ("ZQU6", "2016-09-30", "2016-09-01"),  # still trading in its own month
+        ("ZQF1", "2010-06-07", "2011-01-01"),  # the same symbol...
+        ("ZQF1", "2019-03-01", "2021-01-01"),  # ...ten years later
+        ("SR3H5", "2024-12-02", "2025-03-01"),  # across a year end
+        ("GEZ0", "2010-06-07", "2010-12-01"),
+        ("GEZ0", "2018-01-02", "2020-12-01"),  # Eurodollars list far out
+    ],
+)
+def test_contract_month_resolves_the_year_digit_from_the_bar_date(
+    symbol, bar_date, month
+):
+    assert contract_month(symbol, bar_date) == pd.Timestamp(month)
+
+
+def test_contract_month_rejects_a_spread():
+    with pytest.raises(ValueError, match="outright"):
+        contract_month("ZQU6-ZQZ6", "2016-05-02")
+
+
 def test_tidy_keeps_outrights_labels_parents_and_sorts(capsys):
     bars = make_bars(
         [
@@ -117,7 +141,8 @@ def test_tidy_keeps_outrights_labels_parents_and_sorts(capsys):
     )
     out = tidy_daily_bars(bars)
     assert list(out.columns) == [
-        "date", "parent", "symbol", "open", "high", "low", "close", "volume",
+        "date", "parent", "symbol", "contract_month",
+        "open", "high", "low", "close", "volume",
     ]  # fmt: skip
     assert list(out["symbol"]) == ["GEH3", "SR3Z4", "ZQU2", "ZQU2"]
     assert list(out["parent"]) == ["GE", "SR3", "ZQ", "ZQ"]
@@ -127,6 +152,12 @@ def test_tidy_keeps_outrights_labels_parents_and_sorts(capsys):
         pd.Timestamp("2012-06-01"),
         pd.Timestamp("2012-06-04"),
     ]
+    assert list(out["contract_month"]) == [
+        pd.Timestamp("2013-03-01"),
+        pd.Timestamp("2014-12-01"),
+        pd.Timestamp("2012-09-01"),
+        pd.Timestamp("2012-09-01"),
+    ]
     assert out["date"].dt.tz is None
     assert "dropped 1 rows" in capsys.readouterr().out
 
@@ -135,6 +166,18 @@ def test_tidy_date_is_the_utc_trading_date():
     """An ohlcv-1d bar is stamped 00:00 UTC of its trading date."""
     out = tidy_daily_bars(make_bars([("2013-03-20T00:00:00Z", "ZQJ3")]))
     assert out.loc[0, "date"] == pd.Timestamp("2013-03-20")
+
+
+def test_tidy_keeps_a_reused_symbol_as_two_contracts():
+    """ZQF1 is January 2011 in 2010 and January 2021 in 2019: two contracts."""
+    bars = make_bars(
+        [("2010-12-01T00:00:00Z", "ZQF1"), ("2019-12-02T00:00:00Z", "ZQF1")]
+    )
+    out = tidy_daily_bars(bars)
+    assert list(out["contract_month"]) == [
+        pd.Timestamp("2011-01-01"),
+        pd.Timestamp("2021-01-01"),
+    ]
 
 
 def test_tidy_raises_on_two_bars_for_one_contract_and_day():

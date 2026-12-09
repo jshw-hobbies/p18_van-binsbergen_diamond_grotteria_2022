@@ -15,21 +15,27 @@ From ``DATABENTO_DATASET`` (CME Globex), all free under the course subscription:
 Outputs
 -------
 - ``DATA_DIR/futures_daily.parquet``: the daily bars, one row per outright
-  contract per trading day. Columns: ``date`` (the trading date, tz-naive),
-  ``parent`` (``ZQ``, ``SR1``, ``SR3`` or ``GE``), ``symbol`` (the contract, such
-  as ``ZQU6``), ``open``, ``high``, ``low``, ``close``, ``volume``. Prices are in
-  index points: the implied rate in percent is ``100 - price``. A bar's close is
-  the last trade of the day, not the settlement price, so it can be stale for
-  thinly traded deferred contracts.
+  contract per day. Columns: ``date``, ``parent`` (``ZQ``, ``SR1``, ``SR3`` or
+  ``GE``), ``symbol`` (such as ``ZQU6``), ``contract_month`` (the first day of
+  the contract's month), ``open``, ``high``, ``low``, ``close``, ``volume``.
+  Prices are in index points: the implied rate in percent is ``100 - price``.
+- ``date`` is a UTC calendar day, not a CME trading day: a bar covers 00:00 to
+  24:00 UTC, which is 8 pm ET to 8 pm ET (7 pm in winter). So ``close`` is the
+  last trade before 8 pm ET (7 pm in winter), not the settlement price, and it
+  can be stale for thinly traded deferred contracts. A Sunday bar holds only the
+  first two hours of the Monday session (Globex opens at 6 pm ET on Sunday); a
+  Monday to Friday bar holds the full US day, including the FOMC announcement.
+- ``contract_month`` is needed because a symbol has one year digit, so it is
+  reused every ten years: ``ZQF1`` is January 2011 in 2010 and January 2021 in
+  2019. ``contract_month`` resolves it from the bar's date. Do not group by
+  ``symbol`` alone across years.
 - ``DATA_DIR/zq_event_trades.parquet``: ``event_id, ts_utc, ts_et, symbol,
   price, size``, for the announcement windows only.
 
 Why only ``ohlcv-1d`` for the daily bars: the ``statistics`` schema (settlement
 prices) has about 84 million records for these four families and ``definition``
 about 50 million, against 2 million for ``ohlcv-1d``. All three are free, but
-the daily bars are what ``calc_benchmarks`` needs. The contract month is not
-stored: the symbol holds it (``ZQU6`` is September), and its single year digit
-is resolved against the bar's date by whoever uses it.
+the daily bars are what ``calc_benchmarks`` needs.
 
 Rules
 -----
@@ -76,6 +82,7 @@ PARENTS = {
 ## not match.
 MONTH_CODES = "FGHJKMNQUVXZ"
 OUTRIGHT = {parent: re.compile(rf"^{parent}[{MONTH_CODES}]\d$") for parent in PARENTS}
+MONTH_NUMBER = {code: n for n, code in enumerate(MONTH_CODES, start=1)}
 
 
 def build_query(schema, start_date, end_date, parents=PARENTS):
@@ -154,11 +161,30 @@ def parent_of(symbol):
     return None
 
 
+def contract_month(symbol, bar_date):
+    """First day of the contract month of an outright ``symbol`` traded on ``bar_date``.
+
+    A symbol has one year digit, so it is reused every ten years: ``ZQF1`` is
+    January 2011 in 2010 and January 2021 in 2019. A contract does not trade
+    after its contract month, so its month is the first one with that month code
+    and year digit that is not before the bar's month.
+    """
+    parent = parent_of(symbol)
+    if parent is None:
+        raise ValueError(f"Not an outright contract symbol: {symbol!r}")
+    month = MONTH_NUMBER[symbol[len(parent)]]
+    bar = pd.Timestamp(bar_date)
+    year = bar.year + (int(symbol[-1]) - bar.year) % 10
+    if (year, month) < (bar.year, bar.month):
+        year += 10
+    return pd.Timestamp(year=year, month=month, day=1)
+
+
 def tidy_daily_bars(bars):
     """Daily bars from ``get_range(...).to_df().reset_index()``, outrights only.
 
-    Adds ``parent`` and ``date`` (the trading date: ohlcv-1d bars are stamped
-    00:00 UTC of the trading date), drops every symbol that is not an outright
+    Adds ``parent``, ``date`` (the UTC day: ohlcv-1d bars are stamped 00:00 UTC
+    of their day) and ``contract_month``, drops every symbol that is not an outright
     contract of one of the four families, and prints how many rows that was.
     Raises if a contract has two bars on the same date.
     """
@@ -174,10 +200,16 @@ def tidy_daily_bars(bars):
     out = out[kept].copy()
     utc = out["ts_event"].dt.tz_convert("UTC")
     out["date"] = utc.dt.normalize().dt.tz_localize(None)
-    columns = ["date", "parent", "symbol", "open", "high", "low", "close", "volume"]
-    out = out[columns].sort_values(["parent", "symbol", "date"]).reset_index(drop=True)
-    if out.duplicated(["symbol", "date"]).any():
-        raise ValueError("Two daily bars for the same symbol and date")
+    months = [contract_month(s, d) for s, d in zip(out["symbol"], out["date"])]
+    out["contract_month"] = pd.to_datetime(months)
+    columns = [
+        "date", "parent", "symbol", "contract_month",
+        "open", "high", "low", "close", "volume",
+    ]  # fmt: skip
+    out = out[columns].sort_values(["parent", "contract_month", "date"])
+    out = out.reset_index(drop=True)
+    if out.duplicated(["parent", "contract_month", "date"]).any():
+        raise ValueError("Two daily bars for the same contract and date")
     return out
 
 
@@ -210,8 +242,9 @@ if __name__ == "__main__":
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     daily = pull_futures_daily()
     daily.to_parquet(DATA_DIR / DAILY_FILE, index=False)
+    n_contracts = daily.groupby(["parent", "contract_month"]).ngroups
     print(
-        f"Saved {len(daily):,} rows for {daily['symbol'].nunique()} contracts "
+        f"Saved {len(daily):,} rows for {n_contracts} contracts "
         f"({daily['date'].min():%Y-%m-%d} to {daily['date'].max():%Y-%m-%d}) "
         f"to {DATA_DIR / DAILY_FILE}"
     )
