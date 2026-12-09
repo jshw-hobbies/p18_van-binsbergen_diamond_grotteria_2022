@@ -62,9 +62,8 @@ TABLE_1 = {
         ("libor_minus_box_spx", 12): (0.0024, 0.0026),  # LIBOR Implied - Option Implied SPX
         ("box_spx_minus_gsw", 12): (0.0037, 0.0021),  # Option Implied SPX - Government Bond
         ("box_spx_minus_ois", 12): (0.0036, 0.0020),  # Option Implied SPX - OIS
-        # Zero Coupon Yields: 18 month maturity. No LIBOR lines. These four lines
-        # are as read from the PDF's text layer, which shows no OIS line:
-        # check them against the printed table, and add or remove lines to match.
+        # Zero Coupon Yields: 18 month maturity. No LIBOR lines and no OIS level
+        # line: the printed table has just these four lines (checked in #33).
         ("box_spx", 18): (0.0194, 0.0167),  # Option Implied SPX
         ("gsw", 18): (0.0157, 0.0159),  # Government Bond
         ("box_spx_minus_gsw", 18): (0.0037, 0.0021),  # Option Implied SPX - Government Bond

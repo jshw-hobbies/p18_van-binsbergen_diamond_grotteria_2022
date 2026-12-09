@@ -17,7 +17,10 @@ or while its paper value hasn't been typed in.
 Tolerances (the proposal in issue #2)
 -------------------------------------
 - Means, Tables 1 and 3: within 10bp of the paper. For a spread, also the same
-  sign as the paper (e.g. box above government).
+  sign as the paper (e.g. box above government). The sign check covers every
+  spread in these tables, not only box minus government, so for a small spread
+  it's stricter than the 10bp: 6m LIBOR minus box is 7bp in the paper, and a
+  sign flip there fails the test even within 10bp. That is a finding to report.
 - Standard deviations, Tables 1 and 3: within 30% of the paper's.
 - Table 4 (DJX minus SPX), mean: within 5bp.
 - Table 4, standard deviation: from 0.7 to 3 times the paper's. It may exceed
