@@ -102,9 +102,10 @@ real data exists.
 | Dataframe | Grain | Columns |
 |---|---|---|
 | `clean_option_pairs` | date × index × exdate × strike | `date, index, secid, root, settlement, exdate, days, ttm, strike, call_bid, call_ask, put_bid, put_ask, call_mid, put_mid` |
-| `option_filter_funnel` | index × filter | `filter, rows_in, rows_out` (one row per filter F1–F6, in order) |
-| `box_rates_by_expiry` | date × index × exdate | `rate_ts, rate_ols, r2_ols, se_ols, n_strikes, n_pairs, days, ttm` |
+| `option_filter_funnel` | index × filter | `filter, rows_in, rows_out` in option quotes (a pair counts as two): F0, the SQL maturity window in `pull_optionmetrics`, then F1–F5, in order |
+| `box_rates_by_expiry` | date × index × exdate | `rate_ts, rate_ols, r2_ols, se_ols, n_strikes, n_pairs, days, ttm`; `se_ols` is the standard error of `rate_ols`, `n_pairs` = N(N−1)/2 strike pairs |
 | `box_rates_fixed_tenor` | date × index × tenor_m | `rate` |
+| `box_rates_fixed_tenor_quote_rule` | date × index × tenor_m | `rate`, after the 1.5× quote rule (robustness) |
 | `benchmark_rates` (long) | date × source × tenor_m | `rate`; `source` ∈ {gsw, libor_om, ois_bbg, tbill, gc_repo, sofr, zq_implied, sofr_fut_implied, ge_implied, …} |
 | `bidask_daily` | date × index × cp | `med_rel_spread` |
 | `zq_event_trades` | event × trade | `event_id, ts_utc, ts_et, symbol, price, size` (announcement windows only) |
