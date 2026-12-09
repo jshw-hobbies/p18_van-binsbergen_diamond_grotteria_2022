@@ -114,6 +114,7 @@ real data exists.
 | `box_rates_fixed_tenor_quote_rule` | date × index × tenor_m | `rate`, after the 1.5× quote rule (robustness) |
 | `benchmark_rates` (long) | date × source × tenor_m | `rate`; `source` ∈ {gsw, libor_om, ois_bbg, tbill, gc_repo, sofr, zq_implied, sofr_fut_implied, ge_implied, …} |
 | `bidask_daily` | date × index × cp | `med_rel_spread` |
+| `box_executable_by_expiry` | date × index × exdate × min_rel_width | `days, ttm, rate_mid, rate_lend, rate_borrow, n_pairs` (the extension: box rates at executable quotes, over pairs at least `min_rel_width` wide) |
 | `zq_event_trades` | event × trade | `event_id, ts_utc, ts_et, symbol, price, size` (announcement windows only) |
 | `fomc_surprises` | event | `date, time_et, scheduled, surprise, contract_used, method ∈ {intraday, daily}, source ∈ {databento, bloomberg}` |
 | `treasury_spreads` (long) | date × spread | `value_bp` |
@@ -125,6 +126,7 @@ real data exists.
   `END_DATE`, the secids, `TENORS_M`, ...).
   - The module map: `pull_optionmetrics`, `pull_zerocd`, `pull_gsw`, `pull_fred`, `pull_crsp_treasury`,
     `pull_databento`, `clean_options`, `calc_box_rates`, `calc_benchmarks`, `calc_bidask`,
+    `calc_box_executable`,
     `calc_fomc_surprises`, `calc_treasury_arbitrage`, `calc_tables`. Each starts as a docstring-only stub
     that says what it reads, what it writes (the data contract) and what code to reuse. Fill in the stub;
     don't start a new file.

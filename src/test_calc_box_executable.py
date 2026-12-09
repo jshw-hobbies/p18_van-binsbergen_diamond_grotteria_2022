@@ -10,7 +10,7 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 
-from calc_box_executable import executable_rates, pair_box_rates
+from calc_box_executable import executable_rates, finite_median, pair_box_rates
 
 R_TRUE = 0.03  # continuously compounded
 Q_DIV = 0.02  # dividend yield
@@ -97,3 +97,32 @@ def test_expiry_with_too_few_wide_pairs_is_dropped():
 
     assert set(out["days"]) == {365}
     assert list(out["min_rel_width"]) == [0.10, 0.20, 0.30]
+
+
+def test_nonpositive_box_price_gets_inf():
+    """A pair whose borrowing price is pushed below zero gets rate +inf, not NaN."""
+    chain = make_chain(strikes=np.array([3000.0, 4000.0, 5000.0]))
+    rates = pair_box_rates(chain, chain["ttm"].iloc[0])
+    assert np.isfinite(rates["rate_borrow"]).all()
+    # The low call's bid enters the borrowing price of both pairs that start at
+    # 3000; cutting it far below the box's value makes those prices negative.
+    chain.loc[chain["strike"] == 3000.0, "call_bid"] -= 5000.0
+    rates = pair_box_rates(chain, chain["ttm"].iloc[0])
+    assert np.isposinf(rates["rate_borrow"]).sum() == 2
+    assert np.isfinite(rates["rate_mid"]).all()  # the mids are untouched
+
+
+def test_finite_median_counts_inf_instead_of_dropping_it():
+    """Rates [1%, 3%, +inf]: the median is 3%. Dropping +inf would give 2%."""
+    rates = pd.Series([0.01, 0.03, np.inf])
+    assert finite_median(rates) == 0.03
+    assert rates.replace(np.inf, np.nan).median() == 0.02  # the biased answer
+
+
+def test_all_infinite_median_is_missing():
+    """If most pairs have a price <= 0, the median is +inf and is stored as NaN."""
+    chain = make_chain(strikes=np.array([3000.0, 4000.0, 5000.0]))
+    chain["call_bid"] -= 5000.0  # every borrowing price goes negative
+    out = executable_rates(chain, min_rel_widths=(0.0,), min_pairs=3)
+    assert np.isnan(out["rate_borrow"].iloc[0])
+    assert np.isfinite(out["rate_mid"].iloc[0])

@@ -42,6 +42,7 @@ DOIT_CONFIG = {
         "clean_options",
         "calc_box_rates",
         "calc_bidask",
+        "calc_box_executable",
         "calc_tables:table_4",
         "calc_tables:table_7",
         "calc_tables:filter_funnel",
