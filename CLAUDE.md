@@ -110,6 +110,7 @@ real data exists.
 | `zq_event_trades` | event × trade | `event_id, ts_utc, ts_et, symbol, price, size` (announcement windows only) |
 | `fomc_surprises` | event | `date, time_et, scheduled, surprise, contract_used, method ∈ {intraday, daily}, source ∈ {databento, bloomberg}` |
 | `treasury_spreads` (long) | date × spread | `value_bp` |
+| `tables/table_{N}` (in `OUTPUT_DIR`) | row × tenor_m × stat | `value`: the table's numbers over the paper's sample, rates as decimals, names as in `paper_values.py`. `test_replication.py` reads it |
 
 ## Layout
 

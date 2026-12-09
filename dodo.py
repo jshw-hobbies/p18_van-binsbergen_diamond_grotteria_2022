@@ -37,6 +37,7 @@ DOIT_CONFIG = {
     "dep_file": "./.doit-db.sqlite",
     "default_tasks": [
         "config",
+        "pull_optionmetrics",
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",
@@ -153,6 +154,7 @@ def task_pull_optionmetrics():
         "targets": OPPRCD,
         "uptodate": [config_changed({**SAMPLE, "INDEXES": INDEXES})],
         "clean": [],
+        "verbosity": 2,  # the pull is long: show its progress as it runs
     }
 
 
