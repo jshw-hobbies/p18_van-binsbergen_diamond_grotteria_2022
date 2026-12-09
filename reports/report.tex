@@ -1,0 +1,376 @@
+% The P18 report. Compiled by `doit compile_latex_docs` (latexmk, XeLaTeX).
+%
+% Rule: every statistic of ours comes from a generated file in _output/tables/
+% through \inputtable below. Never type one of our numbers into this file. The
+% paper's own numbers appear only inside the generated tables, which read them
+% from src/paper_values.py.
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{setspace}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\setstretch{1.15}
+
+%% Generated tables live in OUTPUT_DIR/tables (the default OUTPUT_DIR, _output).
+\newcommand*{\PathToTables}{../_output/tables}
+
+%% \inputtable{name}: the generated _output/tables/name.tex, scaled down to the
+%% text width if it is wider. If the file doesn't exist yet, a placeholder box,
+%% so the report still compiles before every table exists. Needs only graphicx.
+\newsavebox{\tablebox}
+\newcommand{\inputtable}[1]{%
+  \IfFileExists{\PathToTables/#1.tex}{%
+    \sbox{\tablebox}{\input{\PathToTables/#1.tex}}%
+    \ifdim\wd\tablebox>\textwidth
+      \resizebox{\textwidth}{!}{\usebox{\tablebox}}%
+    \else
+      \usebox{\tablebox}%
+    \fi
+  }{%
+    % latexmk reads a log line worded like this as a missing dependency, and
+    % recompiles once the file exists.
+    \typeout{No file \PathToTables/#1.tex.}%
+    \fbox{\parbox{0.9\textwidth}{\centering\small Not built yet: run
+      \texttt{doit} to generate \texttt{\detokenize{#1}.tex}.}}%
+  }%
+}
+
+%% \tablenote{text}: a note under a table.
+\newcommand{\tablenote}[1]{\par\smallskip{\footnotesize\raggedright #1\par}}
+
+\title{Risk-Free Interest Rates:\\
+A Replication of van Binsbergen, Diamond and Grotteria (2022)}
+\author{Joe, Leila, Adam and Lamiya\\[2pt]
+\small FINM 32800, University of Chicago}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A box spread combines four index options so that it pays a fixed amount at expiry,
+whatever the index does. Its price is therefore a risk-free discount factor, and
+the rate it implies is free of the convenience yield that investors pay for
+holding Treasuries. Following van Binsbergen, Diamond and Grotteria, we estimate
+box rates from SPX and DJX options and compare them with Treasury, LIBOR, OIS and
+repo rates. We use end-of-day OptionMetrics quotes over the paper's sample,
+2004--2018, and repeat every exhibit over 2019--2025, a period that includes the
+March 2020 dash for cash, the 2022--23 tightening cycle and the 2023 debt-ceiling
+standoff. Every number in this report is produced by the project's pipeline, and
+each replicated number is tested against the paper within a tolerance that was
+committed before any result existed.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+
+Treasury yields are the usual proxy for the risk-free rate, but Treasuries also
+provide liquidity and collateral services, so investors accept a lower yield to
+hold them. The gap between a truly risk-free rate and the Treasury yield is the
+\emph{convenience yield}. Measuring it requires a risk-free rate that carries no
+convenience of its own.
+
+Van Binsbergen, Diamond and Grotteria~\cite{vbdg2019} obtain such a rate from options. By put-call parity, a portfolio
+of calls and puts on the same index at two strikes, a \emph{box spread}, pays the
+difference between the strikes at expiry in every state of the world. Its price
+is a discount factor, and the implied rate is a risk-free rate set by derivatives
+traders rather than by holders of Treasuries. The paper finds that box rates lie
+roughly 40 basis points above Treasury yields of the same maturity, and close to
+LIBOR and OIS.
+
+This report replicates the paper's main tables (numbered as in the NBER working
+paper, WP 26138, August 2019) and extends them to the last date of OptionMetrics
+available to us. Section~\ref{sec:method} describes the estimator and
+Section~\ref{sec:data} the data. Section~\ref{sec:results} presents the
+replication, Section~\ref{sec:update} the 2019--2025 update and
+Section~\ref{sec:extension} our extension. Section~\ref{sec:validation} collects
+the data checks and Section~\ref{sec:deviations} lists where we depart from the
+paper.
+
+%======================================================================
+\section{Box spreads and the estimator}\label{sec:method}
+
+With a continuous dividend yield $q$, put-call parity for European options with
+strike $K$ and maturity $T$ gives
+\begin{equation}
+  P(K) - C(K) = K e^{-rT} - S e^{-qT}.
+\end{equation}
+The difference $P - C$ is therefore a straight line in the strike, with slope
+$e^{-rT}$, and the dividend term drops out of any difference across strikes. For
+two strikes $K_i > K_j$, buying the call and selling the put at $K_j$ and doing
+the opposite at $K_i$ costs $[(P_i - C_i) - (P_j - C_j)]$ and pays $K_i - K_j$ at
+expiry, so each strike pair implies a rate
+\begin{equation}
+  r_{ij} = -\frac{1}{T}\ln\frac{(P_i - C_i) - (P_j - C_j)}{K_i - K_j}.
+\end{equation}
+
+\paragraph{Estimator.} For each date and expiry we use the paper's Estimator 2:
+the median of $r_{ij}$ over every strike pair (a Theil--Sen slope), computed from
+mid quotes. The median is robust to a few mispriced strikes. As diagnostics we
+also run the paper's Estimator 1, an OLS regression of $P - C$ on $K$, and report
+its $R^2$ and the standard error of the implied rate.
+
+\paragraph{Fixed tenors.} Expiries fall on fixed calendar dates, so for each date
+we interpolate linearly in maturity between the two expiries that bracket each
+tenor (3, 6, 12, 18 and 30 months), as in the paper's footnote 7. We never
+extrapolate, and we require the two bracketing expiries to lie within a maximum
+gap fixed in the project's settings.
+
+\paragraph{Units.} Every rate in this report, box or benchmark, is a decimal,
+continuously compounded, with maturities measured in years on an ACT/365 basis.
+
+%======================================================================
+\section{Data}\label{sec:data}
+
+\subsection{Options}
+
+We use OptionMetrics IvyDB US end-of-day best bid and offer quotes for SPX and
+DJX options, pulled one year at a time from WRDS. The paper uses every CBOE quote
+at minute frequency and takes the daily median of minute-level estimates; we
+estimate once per day from end-of-day quotes (Section~\ref{sec:deviations}).
+Quotes pass five filters, each documented with its rationale in
+\path{src/clean_options.py}: standard AM-settled contracts only (F1); a
+positive bid below the ask (F2); 30 days or more to settlement, the paper's
+minimum (F3); a call and a put at the same strike and expiry (F4); and at least
+five strike pairs per date and expiry (F5). There is no filter on bid-ask
+spreads, as in the paper's main specification. Table~\ref{tab:funnel} shows how
+many quotes each filter keeps.
+
+\subsection{Benchmark rates}
+
+Each benchmark is converted to the same units as the box rates
+(\path{src/calc_benchmarks.py}):
+\begin{itemize}
+  \item \textbf{Government bond (GSW).} Zero-coupon yields from the
+  Svensson parameters of G\"urkaynak, Sack and Wright~\cite{gsw2007}, published by the Federal Reserve, at
+  each tenor. They are continuously compounded already.
+  \item \textbf{LIBOR implied.} The OptionMetrics zero-coupon curve
+  (\texttt{zerocd}), built from LIBOR and Eurodollar futures, interpolated
+  linearly in days to each tenor, without extrapolation.
+  \item \textbf{T-bills.} FRED discount yields, converted to continuously
+  compounded rates on the bills' nominal maturities (91, 182 and 364 days).
+  \item \textbf{Constant-maturity Treasuries.} FRED bond-equivalent yields,
+  converted from semiannual compounding. We use them only to check GSW
+  (Section~\ref{sec:validation}).
+  \item \textbf{OIS and GC repo.} Bloomberg quotes (simple, ACT/360) exported
+  from the lab terminal. Vendor data cannot be committed, so these rows appear
+  only when the export is present locally.
+  \item \textbf{SOFR and EFFR.} FRED overnight rates, used in the update after
+  LIBOR's end in 2023.
+\end{itemize}
+
+%======================================================================
+\section{Replication, 2004--2018}\label{sec:results}
+
+Tables~\ref{tab:t1}--\ref{tab:t4} print, for each statistic, three columns: our
+estimate over the paper's sample, the paper's number, and our estimate over the
+update sample. The replication tests in \path{src/test_replication.py} compare
+the first two columns. Their tolerances were committed before any of our results
+existed: a mean must lie within 10 basis points of the paper's (and a spread must
+have the paper's sign), and a standard deviation within 30\% of the paper's. A
+failing test is reported as a finding, never fixed by loosening the tolerance.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary statistics of SPX option-implied interest rates}\label{tab:t1}
+  \inputtable{table_1}
+  \tablenote{SPX box rates at 6, 12 and 18 months against LIBOR-implied,
+  government bond (GSW) and OIS rates. Differences are taken date by date.
+  The OIS rows need the Bloomberg export and read n/a without it.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary statistics of 3-month interest rates}\label{tab:t2}
+  \inputtable{table_2}
+  \tablenote{3-month SPX box rate against the government bond, OIS and GC repo
+  rates. The OIS and GC repo rows need the Bloomberg export.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary statistics of DJX option-implied interest rates}\label{tab:t3}
+  \inputtable{table_3}
+  \tablenote{DJX box rates at 6, 12 and 18 months against government bond
+  (GSW) yields.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Difference between DJX and SPX option-implied interest rates}\label{tab:t4}
+  \inputtable{table_4}
+  \tablenote{The DJX minus SPX box rate at each maturity, on the dates both
+  exist: mean, standard deviation and the daily AR(1) coefficient. Our
+  end-of-day estimates are noisier than the paper's daily medians of
+  minute-level estimates, so a larger standard deviation is expected.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{The DJX minus SPX spread and bid-ask spreads}\label{tab:t7}
+  \inputtable{table_7}
+  \tablenote{The DJX minus SPX box-rate spread regressed on log daily median
+  relative bid-ask spreads of the two option markets.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Responses of box and Treasury rates to FOMC policy surprises}\label{tab:t9}
+  \inputtable{table_9}
+  \tablenote{Our box rates are end-of-day, so responses are measured over days
+  rather than within the announcement window (Section~\ref{sec:deviations}).}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Treasury market spreads}\label{tab:t11}
+  \inputtable{table_11}
+  \tablenote{From CRSP Treasury quotes and GSW model yields.}
+\end{table}
+
+%======================================================================
+\clearpage
+\section{The update, 2019--2025}\label{sec:update}
+
+The last column of each statistic in Tables~\ref{tab:t1}--\ref{tab:t4} repeats
+the estimate over January 2019 to August 2025. Three episodes in this window put
+the convenience yield under stress, and each gives a sharp prediction for the
+spread between box rates and Treasury yields.
+
+\paragraph{The March 2020 dash for cash.} As the pandemic spread, investors and
+foreign official holders sold Treasuries to raise dollars, dealers' balance sheets
+filled up, and Treasury yields rose relative to other safe rates until the
+Federal Reserve bought Treasuries in large amounts. If the convenience yield is a
+premium for the liquidity of Treasuries, it should have shrunk, so the box minus
+Treasury spread should have narrowed in March 2020.
+
+\paragraph{The 2022--23 tightening cycle.} The Federal Reserve raised its target
+range from near zero in March 2022 to above five percent by July 2023. Holding a
+low-yielding safe asset is more costly when rates are high, and the paper's
+evidence links the convenience yield to the level of rates. The box minus
+Treasury spread is therefore expected to move with the policy rate over the cycle.
+
+\paragraph{The 2023 debt ceiling.} In May 2023, as the Treasury approached the
+date at which it could no longer pay all its obligations, bills maturing just
+after that date traded at higher yields, reflecting a small risk of delayed
+payment. The episode ended with the Fiscal Responsibility Act in early June. A
+box spread carries no such risk, so the 3-month box minus Treasury spread is
+expected to narrow, or turn negative, over these weeks.
+
+\paragraph{From LIBOR to SOFR.} USD LIBOR ceased in June 2023. In the update we
+compare box rates with SOFR-based rates alongside the LIBOR-implied curve for the
+years it exists.
+
+%======================================================================
+\section{Extension: executable box rates}\label{sec:extension}
+
+The paper prices box spreads at mid quotes, at which nobody can trade. Our
+extension (\path{src/calc_box_executable.py}) asks whether the convenience
+yield survives trading costs: what rate can a lender actually earn by buying a
+box at the asks, and what does a borrower pay by selling one at the bids? For
+each date and expiry we price every strike pair at executable quotes and take
+the median rate. Because the four legs' spreads cost about the same whatever the
+box's width, narrow boxes carry a large cost per dollar, so we keep only pairs at
+least 20\% of the index wide, following market practice for SPX boxes, and report
+10\% and 30\% as sensitivity checks. These thresholds were fixed before the module
+was run on real data.
+
+% TODO (domain D): replace the placeholder name once calc_tables writes the
+% extension's table.
+\begin{table}[htbp]
+  \centering
+  \caption{Executable box rates against mid box rates and Treasury yields}\label{tab:ext}
+  \inputtable{box_executable}
+\end{table}
+
+%======================================================================
+\clearpage
+\section{Data validation}\label{sec:validation}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Option filter funnel}\label{tab:funnel}
+  \inputtable{filter_funnel}
+  \tablenote{Option quotes in and out of each filter, summed over 2004--2025. A
+  matched call-put pair counts as two quotes. F0 is the maturity window applied
+  in the WRDS query.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Fit of the box-rate regressions and tenor coverage, by year}\label{tab:r2}
+  \inputtable{box_r2_coverage}
+  \tablenote{By year: the median of $1-R^2$ of the OLS regression of $P-C$ on
+  $K$, the median number of strikes per expiry, the median standard error of the
+  OLS rate, and the share of days on which each tenor can be interpolated.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{GSW zero-coupon yields against constant-maturity Treasury yields}\label{tab:gswcmt}
+  \inputtable{gsw_vs_cmt}
+  \tablenote{The two Treasury curves should agree within a few basis points.
+  GSW fits the very short end less well, because the Svensson curve is fitted to
+  coupon securities with longer maturities.}
+\end{table}
+
+%======================================================================
+\clearpage
+\section{Deviations from the paper}\label{sec:deviations}
+
+\begin{itemize}
+  \item \textbf{End-of-day quotes instead of minute-level ones.} The paper
+  estimates a box rate every minute from CBOE quotes and takes the daily median.
+  We use OptionMetrics' end-of-day quotes, so our rates are noisier day to day.
+  \item \textbf{AM-settled SPX options only.} The paper does not say how it
+  treated the PM-settled SPXW options. We keep the AM-settled ones, so that a box
+  never mixes two settlement prices. PM-settled options grew after 2014, mostly
+  at short maturities. DJX options are all AM-settled.
+  \item \textbf{A few minimal filters of our own.} Besides the paper's 30-day
+  minimum maturity, we drop quotes without a positive bid below the ask, expiries
+  with fewer than five strikes, and maturities beyond the longest any of our
+  tenors can use. As in the paper, there is no spread filter; the paper's quote
+  rule for Nikkei options (ask at most 1.5 times the bid) is a robustness check.
+  \item \textbf{CRSP instead of GovPX} for the Treasury spreads in
+  Table~\ref{tab:t11}. STRIPS are not in CRSP.
+  \item \textbf{Table~\ref{tab:t9} is a daily adaptation.} Our box rates are
+  end-of-day, so their responses are measured over days, not minutes. The
+  surprises use the paper's intraday window from June 2010 (Databento) and daily
+  data before that (Bloomberg).
+  \item \textbf{Futures-implied stand-ins.} From 2010, rates implied by fed funds
+  futures stand in for OIS where Bloomberg data is missing. Futures are not swaps:
+  they settle on a monthly average rate and carry a small convexity bias.
+  \item \textbf{The update uses SOFR}, because LIBOR ended in 2023.
+\end{itemize}
+
+%======================================================================
+\section{Reproducibility}
+
+The whole analysis runs with \texttt{doit} from a fresh clone of the repository:
+the pulls write raw data once, the clean and calc stages build the box rates and
+benchmarks, \path{src/calc_tables.py} writes every table in this report, and
+this document reads them with \verb|\input|. WRDS and Databento credentials are
+needed for the pulls; Bloomberg exports are optional. The paper's numbers were
+typed by hand into \path{src/paper_values.py}, and the tolerance tests were
+committed before any result, so the repository's history shows that neither was
+tuned to our estimates.
+
+\begin{thebibliography}{9}
+\bibitem{gsw2007}
+Refet S.\ G\"urkaynak, Brian Sack and Jonathan H.\ Wright. ``The U.S.\ Treasury
+yield curve: 1961 to the present.'' \emph{Journal of Monetary Economics} 54(8),
+2291--2304, 2007.
+
+\bibitem{vbdg2019}
+Jules H.\ van Binsbergen, William F.\ Diamond and Marco Grotteria. ``Risk-free
+interest rates.'' NBER Working Paper 26138, August 2019. Published in the
+\emph{Journal of Financial Economics} 143(1), 1--29, 2022.
+\end{thebibliography}
+
+\end{document}
