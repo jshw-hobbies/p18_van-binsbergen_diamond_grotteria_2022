@@ -40,11 +40,11 @@ DOIT_CONFIG = {
         "pull_optionmetrics",
         "clean_options",
         "calc_box_rates",
+        "pull_databento",
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",
         "run_pytest",
-        "pull_databento",
     ],
 }
 
