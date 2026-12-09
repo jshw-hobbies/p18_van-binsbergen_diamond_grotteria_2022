@@ -45,6 +45,7 @@ DOIT_CONFIG = {
         "calc_box_executable",
         "calc_tables:table_4",
         "calc_tables:table_7",
+        "calc_tables:extension",
         "calc_tables:filter_funnel",
         "calc_tables:box_r2_coverage",
         "pull_gsw",
@@ -337,6 +338,10 @@ TABLE_TASKS = {
     "table_7": (
         [BOX_RATES_FIXED_TENOR, BIDASK_DAILY],
         [TABLES_DIR / "table_7.parquet", TABLES_DIR / "table_7.tex"],
+    ),
+    "extension": (
+        [BOX_EXECUTABLE],
+        [TABLES_DIR / "extension.tex", OUTPUT_DIR / "extension_band_12m.html"],
     ),
     "filter_funnel": ([FILTER_FUNNEL], [FUNNEL_TABLE]),
     "box_r2_coverage": (

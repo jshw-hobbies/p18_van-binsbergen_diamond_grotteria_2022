@@ -447,6 +447,168 @@ def build_table_7(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
     write_table_7(read_box(data_dir), read_bidask(data_dir), tables_dir)
 
 
+## The extension: executable box rates (domain D) ---------------------------
+
+EXT_LEGS = ("mid", "lend", "borrow")
+EXT_TENOR_M = 12
+EXT_CHART = Path(OUTPUT_DIR) / "extension_band_12m.html"
+## Borrow first, then lend filled up to it: the shaded band is the trading cost.
+EXT_COLORS = {"borrow": "#b2182b", "lend": "#2166ac", "mid": "#333333"}
+
+
+def executable_fixed_tenor(by_expiry, tenor_m=EXT_TENOR_M):
+    """12-month mid, lending and borrowing rates, one row per date x index x threshold.
+
+    Each leg is interpolated across expiries exactly as ``calc_box_rates``
+    interpolates ``rate_ts`` (linear, no extrapolation, same maximum gap), on
+    the expiries where that leg is finite. A date enters only if all three legs
+    have a 12-month rate, so the spreads compare like with like.
+    """
+    from calc_box_rates import interpolate_tenors
+
+    out = []
+    for width, part in by_expiry.groupby("min_rel_width"):
+        legs = []
+        for leg in EXT_LEGS:
+            curve = part.rename(columns={f"rate_{leg}": "rate_ts"})
+            fixed = interpolate_tenors(curve, tenors_m=(tenor_m,))
+            legs.append(fixed.set_index(["date", "index"])["rate"].rename(leg))
+        both = pd.concat(legs, axis=1, join="inner").dropna().reset_index()
+        both["min_rel_width"] = width
+        out.append(both)
+    cols = ["date", "index", "min_rel_width", *EXT_LEGS]
+    if not out:
+        return pd.DataFrame(columns=cols)
+    return pd.concat(out, ignore_index=True)[cols]
+
+
+def extension_summary(fixed):
+    """Mean spreads in bp by index, threshold and sample.
+
+    ``mid_minus_lend``: what a lender gives up by trading at the asks.
+    ``borrow_minus_mid``: what a borrower pays above the mid by trading at the bids.
+    ``borrow_minus_lend``: the whole band. Also the number of days.
+    """
+    rows = []
+    for (index, width), g in fixed.groupby(["index", "min_rel_width"]):
+        g = g.set_index("date")
+        for sample in SAMPLES:
+            part = g.loc[clip(g["mid"], sample).index]
+            if part.empty:
+                continue
+            rows.append(
+                {
+                    "index": index,
+                    "min_rel_width": width,
+                    "sample": sample,
+                    "mid_minus_lend": 1e4 * (part["mid"] - part["lend"]).mean(),
+                    "borrow_minus_mid": 1e4 * (part["borrow"] - part["mid"]).mean(),
+                    "borrow_minus_lend": 1e4 * (part["borrow"] - part["lend"]).mean(),
+                    "n_days": len(part),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def extension_tex(summary):
+    """The ``.tex``: one row per index and threshold, the three spreads per sample."""
+    names = {
+        "replication": f"{START_DATE[:4]}--{REPLICATION_END[:4]}",
+        "update": f"{UPDATE_START[:4]}--{END_DATE[:4]}",
+    }
+    stats = ("mid_minus_lend", "borrow_minus_mid", "borrow_minus_lend", "n_days")
+    heads = ("Mid $-$ lend", "Borrow $-$ mid", "Borrow $-$ lend", "Days")
+    lookup = summary.set_index(["index", "min_rel_width", "sample"])
+    lines = [
+        r"\begin{tabular}{ll" + "rrrr" * len(SAMPLES) + "}",
+        r"\toprule",
+        " & & "
+        + " & ".join(rf"\multicolumn{{4}}{{c}}{{{names[s]}}}" for s in SAMPLES)
+        + r" \\",
+        r"Index & Min.\ width & " + " & ".join(heads * len(SAMPLES)) + r" \\",
+        r"\midrule",
+    ]
+    for index, width in dict.fromkeys(zip(summary["index"], summary["min_rel_width"])):
+        cells = []
+        for sample in SAMPLES:
+            key = (index, width, sample)
+            for stat in stats:
+                if key not in lookup.index:
+                    cells.append("n/a")
+                elif stat == "n_days":
+                    cells.append(f"{int(lookup.loc[key, stat]):,}")
+                else:
+                    cells.append(fmt(lookup.loc[key, stat], 1))
+        label_ = f"{index} & {width:.0%}".replace("%", r"\%")
+        lines.append(f"{label_} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
+def extension_chart(fixed, path=EXT_CHART, width=None):
+    """An interactive chart of the 12-month lending, mid and borrowing rates.
+
+    One panel per index, at the main width threshold. The shaded band between
+    the lending and borrowing rates is what trading at executable quotes costs.
+    """
+    import plotly.graph_objects as go
+    from plotly.subplots import make_subplots
+
+    from calc_box_executable import MIN_REL_WIDTH_MAIN
+
+    width = MIN_REL_WIDTH_MAIN if width is None else width
+    main = fixed[np.isclose(fixed["min_rel_width"], width)]
+    indexes = sorted(main["index"].unique())
+    fig = make_subplots(
+        rows=max(len(indexes), 1), cols=1, shared_xaxes=True, subplot_titles=indexes
+    )
+    for i, index in enumerate(indexes, start=1):
+        g = main[main["index"] == index].sort_values("date")
+        for leg, color in EXT_COLORS.items():
+            fig.add_trace(
+                go.Scatter(
+                    x=g["date"],
+                    y=100 * g[leg],
+                    name=leg,
+                    legendgroup=leg,
+                    showlegend=i == 1,
+                    line={"color": color, "width": 1},
+                    fill="tonexty" if leg == "lend" else None,
+                    fillcolor="rgba(150,150,150,0.25)",
+                ),
+                row=i,
+                col=1,
+            )
+        fig.update_yaxes(title_text="Rate (%)", row=i, col=1)
+    fig.update_layout(
+        title=(
+            "12-month box rates at executable quotes "
+            f"(pairs at least {width:.0%} wide)"
+        ),
+        hovermode="x unified",
+        height=350 * max(len(indexes), 1),
+    )
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    fig.write_html(path, include_plotlyjs="cdn")
+
+
+def write_extension(by_expiry, tables_dir=TABLES_DIR, chart_path=EXT_CHART):
+    """Write ``extension.tex`` and the chart."""
+    tables_dir = Path(tables_dir)
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    fixed = executable_fixed_tenor(by_expiry)
+    summary = extension_summary(fixed)
+    (tables_dir / "extension.tex").write_text(extension_tex(summary), encoding="utf-8")
+    extension_chart(fixed, chart_path)
+    print(f"[calc_tables] wrote extension: {len(fixed):,} date x index x width rows")
+
+
+def build_extension(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
+    """The extension's table and chart, from ``box_executable_by_expiry``."""
+    by_expiry = pd.read_parquet(Path(data_dir) / "box_executable_by_expiry.parquet")
+    write_extension(by_expiry, tables_dir)
+
+
 ## The filter funnel ----------------------------------------------------------
 
 
@@ -574,6 +736,7 @@ BUILDERS = {
     "table_3": build_table_3,
     "table_4": build_table_4,
     "table_7": build_table_7,
+    "extension": build_extension,
     "filter_funnel": build_filter_funnel,
     "box_r2_coverage": build_box_r2_coverage,
 }

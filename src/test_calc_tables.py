@@ -270,3 +270,68 @@ def test_table_7_uses_only_the_replication_sample():
         ct.table7_regression(df.loc[ct.clip(df["gap"], "replication").index])
     )
     pd.testing.assert_frame_equal(base, same)
+
+
+## The extension (domain D) ---------------------------------------------------
+
+
+def executable_by_expiry(dates, widths=(0.1, 0.2), spread=0.002):
+    """Synthetic ``box_executable_by_expiry``: expiries at 6 and 18 months.
+
+    Mid is 2% at 6 months and 3% at 18, so the 12-month mid is 2.5% by linear
+    interpolation. Lending sits ``spread`` below the mid and borrowing
+    ``spread`` above, at every expiry.
+    """
+    rows = []
+    for date in dates:
+        for days, mid in ((182, 0.02), (548, 0.03)):
+            for width in widths:
+                for index in ("SPX", "DJX"):
+                    rows.append(
+                        {
+                            "date": pd.Timestamp(date),
+                            "index": index,
+                            "exdate": pd.Timestamp(date) + pd.Timedelta(days=days),
+                            "min_rel_width": width,
+                            "days": days,
+                            "ttm": days / 365,
+                            "rate_mid": mid,
+                            "rate_lend": mid - spread,
+                            "rate_borrow": mid + spread,
+                            "n_pairs": 10,
+                        }
+                    )
+    return pd.DataFrame(rows)
+
+
+def test_executable_fixed_tenor_interpolates_each_leg():
+    """12-month mid 2.5%, lend 2.3%, borrow 2.7% on every date, index and width."""
+    fixed = ct.executable_fixed_tenor(executable_by_expiry(DATES[:3]))
+    assert len(fixed) == 3 * 2 * 2
+    assert np.allclose(fixed["mid"], 0.025, atol=1e-4)
+    assert np.allclose(fixed["mid"] - fixed["lend"], 0.002)
+    assert np.allclose(fixed["borrow"] - fixed["mid"], 0.002)
+
+
+def test_executable_fixed_tenor_needs_all_three_legs():
+    """A date whose 12-month borrowing rate is missing drops out entirely."""
+    by_expiry = executable_by_expiry(DATES[:2])
+    first = by_expiry["date"] == DATES[0]
+    by_expiry.loc[first, "rate_borrow"] = np.nan
+    fixed = ct.executable_fixed_tenor(by_expiry)
+    assert set(fixed["date"]) == {DATES[1]}
+
+
+def test_extension_files(tmp_path):
+    """The summary is 20bp, 20bp and 40bp by construction; the files are written."""
+    dates = list(DATES[:3]) + list(pd.bdate_range("2020-01-02", periods=2))
+    chart = tmp_path / "chart.html"
+    ct.write_extension(executable_by_expiry(dates), tmp_path, chart)
+    fixed = ct.executable_fixed_tenor(executable_by_expiry(dates))
+    summary = ct.extension_summary(fixed)
+    assert np.allclose(summary["mid_minus_lend"], 20)
+    assert np.allclose(summary["borrow_minus_lend"], 40)
+    assert set(summary["sample"]) == {"replication", "update"}
+    tex = (tmp_path / "extension.tex").read_text(encoding="utf-8")
+    assert r"\begin{tabular}" in tex and r"20\%" in tex and "n/a" not in tex
+    assert chart.exists() and "plotly" in chart.read_text(encoding="utf-8")

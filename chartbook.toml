@@ -82,6 +82,26 @@ when the Bloomberg exports are present. The conversions are in the
 
 [charts]
 
+[charts.extension_band_12m]
+name = "Executable box rates, 12 months (extension)"
+description = "SPX and DJX 12-month box rates at the asks (lending), mids and bids (borrowing)"
+dataframe = "box_executable_by_expiry"
+tags = ["Box spreads", "Interest rates", "Bid-ask spreads", "Extension"]
+frequency = "Daily"
+units = "Percent, continuously compounded"
+series = ["borrow", "mid", "lend"]
+path = "./_output/extension_band_12m.html"
+docs = """
+The extension. The paper prices box spreads at mid quotes, which nobody trades
+at. Here each box is also priced at executable quotes: a lender buys it at the
+asks, a borrower sells it at the bids. Each rate is the median over strike pairs
+at least 20% wide (about Cboe's 1000-point SPX boxes), interpolated to 12 months
+as the mid rates are. The shaded band is the cost of trading; if the Treasury
+yield sits below even the lending rate, the convenience yield survives trading
+costs. The table of mean spreads by sample and width threshold is
+`extension.tex`.
+"""
+
 [dataframes.bidask_daily]
 name = "Daily bid-ask spreads"
 description = "Daily median relative bid-ask spread of SPX and DJX options, by calls and puts"
