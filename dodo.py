@@ -39,6 +39,7 @@ DOIT_CONFIG = {
     "default_tasks": [
         "config",
         "pull_optionmetrics",
+        "pull_crsp_treasury",
         "clean_options",
         "calc_box_rates",
         "calc_tables:table_4",
