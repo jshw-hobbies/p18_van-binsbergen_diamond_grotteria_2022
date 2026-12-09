@@ -545,11 +545,91 @@ def extension_tex(summary):
     return "\n".join(lines) + "\n"
 
 
+def with_treasury(fixed, benchmarks, tenor_m=EXT_TENOR_M):
+    """``fixed`` with a ``gsw`` column: the 12-month GSW Treasury yield that day.
+
+    Only dates with a GSW yield are kept, so every comparison uses one sample.
+    """
+    gsw = series("gsw", tenor_m, None, benchmarks).rename("gsw")
+    return fixed.merge(gsw, left_on="date", right_index=True, how="inner")
+
+
+def treasury_summary(fixed):
+    """The extension's question, by index, threshold and sample.
+
+    ``mid_minus_gsw`` is the paper's convenience yield on these days and pairs;
+    ``lend_minus_gsw`` is what a lender who buys the box at the asks earns over
+    the Treasury. If ``lend_minus_gsw`` stays positive, the convenience yield
+    survives trading costs. ``lend_above_pct`` is the share of days it does.
+    """
+    rows = []
+    for (index, width), g in fixed.groupby(["index", "min_rel_width"]):
+        g = g.set_index("date")
+        for sample in SAMPLES:
+            part = g.loc[clip(g["mid"], sample).index]
+            if part.empty:
+                continue
+            rows.append(
+                {
+                    "index": index,
+                    "min_rel_width": width,
+                    "sample": sample,
+                    "mid_minus_gsw": 1e4 * (part["mid"] - part["gsw"]).mean(),
+                    "lend_minus_gsw": 1e4 * (part["lend"] - part["gsw"]).mean(),
+                    "lend_above_pct": 100 * (part["lend"] > part["gsw"]).mean(),
+                    "n_days": len(part),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def treasury_tex(summary):
+    """The ``.tex`` of the Treasury comparison, laid out like ``extension.tex``."""
+    names = {
+        "replication": f"{START_DATE[:4]}--{REPLICATION_END[:4]}",
+        "update": f"{UPDATE_START[:4]}--{END_DATE[:4]}",
+    }
+    stats = ("mid_minus_gsw", "lend_minus_gsw", "lend_above_pct", "n_days")
+    heads = (
+        r"Mid $-$ GSW (bp)",
+        r"Lend $-$ GSW (bp)",
+        r"Lend $>$ GSW (\% days)",
+        "Days",
+    )
+    lookup = summary.set_index(["index", "min_rel_width", "sample"])
+    lines = [
+        r"\begin{tabular}{ll" + "rrrr" * len(SAMPLES) + "}",
+        r"\toprule",
+        " & & "
+        + " & ".join(rf"\multicolumn{{4}}{{c}}{{{names[s]}}}" for s in SAMPLES)
+        + r" \\",
+        r"Index & Min.\ width & " + " & ".join(heads * len(SAMPLES)) + r" \\",
+        r"\midrule",
+    ]
+    for index, width in dict.fromkeys(zip(summary["index"], summary["min_rel_width"])):
+        cells = []
+        for sample in SAMPLES:
+            key = (index, width, sample)
+            for stat in stats:
+                if key not in lookup.index:
+                    cells.append("n/a")
+                elif stat == "n_days":
+                    cells.append(f"{int(lookup.loc[key, stat]):,}")
+                else:
+                    cells.append(fmt(lookup.loc[key, stat], 1))
+        label_ = f"{index} & {width:.0%}".replace("%", r"\%")
+        lines.append(f"{label_} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
 def extension_chart(fixed, path=EXT_CHART, width=None):
     """An interactive chart of the 12-month lending, mid and borrowing rates.
 
     One panel per index, at the main width threshold. The shaded band between
     the lending and borrowing rates is what trading at executable quotes costs.
+    With a ``gsw`` column, the 12-month Treasury yield is drawn dotted: the
+    convenience yield survives trading costs where it stays below the band.
     """
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
@@ -579,6 +659,19 @@ def extension_chart(fixed, path=EXT_CHART, width=None):
                 row=i,
                 col=1,
             )
+        if "gsw" in g:
+            fig.add_trace(
+                go.Scatter(
+                    x=g["date"],
+                    y=100 * g["gsw"],
+                    name="Treasury (GSW)",
+                    legendgroup="gsw",
+                    showlegend=i == 1,
+                    line={"color": "#1b7837", "width": 1, "dash": "dot"},
+                ),
+                row=i,
+                col=1,
+            )
         fig.update_yaxes(title_text="Rate (%)", row=i, col=1)
     fig.update_layout(
         title=(
@@ -592,21 +685,31 @@ def extension_chart(fixed, path=EXT_CHART, width=None):
     fig.write_html(path, include_plotlyjs="cdn")
 
 
-def write_extension(by_expiry, tables_dir=TABLES_DIR, chart_path=EXT_CHART):
-    """Write ``extension.tex`` and the chart."""
+def write_extension(
+    by_expiry, benchmarks=None, tables_dir=TABLES_DIR, chart_path=EXT_CHART
+):
+    """Write ``extension.tex``, ``extension_vs_treasury.tex`` and the chart.
+
+    Without ``benchmarks``, the Treasury table and the chart's Treasury line are
+    left out.
+    """
     tables_dir = Path(tables_dir)
     tables_dir.mkdir(parents=True, exist_ok=True)
     fixed = executable_fixed_tenor(by_expiry)
     summary = extension_summary(fixed)
     (tables_dir / "extension.tex").write_text(extension_tex(summary), encoding="utf-8")
+    if benchmarks is not None:
+        fixed = with_treasury(fixed, benchmarks)
+        tex = treasury_tex(treasury_summary(fixed))
+        (tables_dir / "extension_vs_treasury.tex").write_text(tex, encoding="utf-8")
     extension_chart(fixed, chart_path)
     print(f"[calc_tables] wrote extension: {len(fixed):,} date x index x width rows")
 
 
 def build_extension(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
-    """The extension's table and chart, from ``box_executable_by_expiry``."""
+    """The extension's tables and chart, from ``box_executable_by_expiry`` and GSW."""
     by_expiry = pd.read_parquet(Path(data_dir) / "box_executable_by_expiry.parquet")
-    write_extension(by_expiry, tables_dir)
+    write_extension(by_expiry, read_benchmarks(data_dir), tables_dir)
 
 
 ## The filter funnel ----------------------------------------------------------

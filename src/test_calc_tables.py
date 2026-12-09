@@ -326,7 +326,7 @@ def test_extension_files(tmp_path):
     """The summary is 20bp, 20bp and 40bp by construction; the files are written."""
     dates = list(DATES[:3]) + list(pd.bdate_range("2020-01-02", periods=2))
     chart = tmp_path / "chart.html"
-    ct.write_extension(executable_by_expiry(dates), tmp_path, chart)
+    ct.write_extension(executable_by_expiry(dates), None, tmp_path, chart)
     fixed = ct.executable_fixed_tenor(executable_by_expiry(dates))
     summary = ct.extension_summary(fixed)
     assert np.allclose(summary["mid_minus_lend"], 20)
@@ -335,3 +335,37 @@ def test_extension_files(tmp_path):
     tex = (tmp_path / "extension.tex").read_text(encoding="utf-8")
     assert r"\begin{tabular}" in tex and r"20\%" in tex and "n/a" not in tex
     assert chart.exists() and "plotly" in chart.read_text(encoding="utf-8")
+
+
+def test_extension_against_treasury(tmp_path):
+    """GSW at 2.4%: mid is 10bp above it, lend 10bp below, on every day.
+
+    So the convenience yield on mids (10bp) does not survive buying at the asks
+    (-10bp), and the lending rate is above the Treasury on no day.
+    """
+    dates = list(DATES[:3]) + list(pd.bdate_range("2020-01-02", periods=2))
+    by_expiry = executable_by_expiry(dates, spread=0.002)
+    gsw = box_frame({"gsw": [0.024] * len(dates)}, dates, tenors=(12,)).rename(
+        columns={"index": "source"}
+    )
+    fixed = ct.with_treasury(ct.executable_fixed_tenor(by_expiry), gsw)
+    summary = ct.treasury_summary(fixed)
+    assert np.allclose(summary["mid_minus_gsw"], 10, atol=0.5)
+    assert np.allclose(summary["lend_minus_gsw"], -10, atol=0.5)
+    assert (summary["lend_above_pct"] == 0).all()
+
+    chart = tmp_path / "chart.html"
+    ct.write_extension(by_expiry, gsw, tmp_path, chart)
+    tex = (tmp_path / "extension_vs_treasury.tex").read_text(encoding="utf-8")
+    assert "Lend $-$ GSW" in tex and "n/a" not in tex
+    assert "Treasury (GSW)" in chart.read_text(encoding="utf-8")
+
+
+def test_extension_keeps_only_days_with_a_treasury_yield():
+    """A day with no GSW yield drops out of the Treasury comparison."""
+    by_expiry = executable_by_expiry(DATES[:3])
+    gsw = box_frame({"gsw": [0.024] * 2}, DATES[:2], tenors=(12,)).rename(
+        columns={"index": "source"}
+    )
+    fixed = ct.with_treasury(ct.executable_fixed_tenor(by_expiry), gsw)
+    assert set(fixed["date"]) == set(DATES[:2])

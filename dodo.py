@@ -340,8 +340,12 @@ TABLE_TASKS = {
         [TABLES_DIR / "table_7.parquet", TABLES_DIR / "table_7.tex"],
     ),
     "extension": (
-        [BOX_EXECUTABLE],
-        [TABLES_DIR / "extension.tex", OUTPUT_DIR / "extension_band_12m.html"],
+        [BOX_EXECUTABLE, BENCHMARK_RATES],
+        [
+            TABLES_DIR / "extension.tex",
+            TABLES_DIR / "extension_vs_treasury.tex",
+            OUTPUT_DIR / "extension_band_12m.html",
+        ],
     ),
     "filter_funnel": ([FILTER_FUNNEL], [FUNNEL_TABLE]),
     "box_r2_coverage": (
