@@ -112,15 +112,23 @@ expiry, so each strike pair implies a rate
 
 \paragraph{Estimator.} For each date and expiry we use the paper's Estimator 2:
 the median of $r_{ij}$ over every strike pair (a Theil--Sen slope), computed from
-mid quotes. The median is robust to a few mispriced strikes. As diagnostics we
-also run the paper's Estimator 1, an OLS regression of $P - C$ on $K$, and report
-its $R^2$ and the standard error of the implied rate.
+mid quotes. The median is robust to a few mispriced strikes. A pair whose
+$P - C$ does not rise with the strike implies no finite rate; we count it as an
+infinitely high rate rather than dropping it, so that it still ranks above every
+finite rate and the median is not pulled down. As diagnostics we also run the
+paper's Estimator 1, an OLS regression of $P - C$ on $K$, and report its $R^2$
+and the standard error of the implied rate, $\mathrm{se}(\hat\beta)/(\hat\beta T)$
+by the delta method, which the paper's equation (16) approximates.
 
 \paragraph{Fixed tenors.} Expiries fall on fixed calendar dates, so for each date
 we interpolate linearly in maturity between the two expiries that bracket each
 tenor (3, 6, 12, 18 and 30 months), as in the paper's footnote 7. We never
-extrapolate, and we require the two bracketing expiries to lie within a maximum
-gap fixed in the project's settings.
+extrapolate, and the two bracketing expiries may be at most 53 weeks apart
+(\texttt{MAX\_GAP\_DAYS} in \path{src/calc_box_rates.py}). Expiries fall on
+third Fridays, so two expiries a year apart are 52 or 53 weeks apart; a cap of
+exactly one year would drop the 30-month tenor in every 53-week year. Even so,
+OptionMetrics lists no expiry beyond 30 months for part of each year, so the
+30-month rate is missing on those days (Table~\ref{tab:r2}).
 
 \paragraph{Units.} Every rate in this report, box or benchmark, is a decimal,
 continuously compounded, with maturities measured in years on an ACT/365 basis.
@@ -176,6 +184,27 @@ existed: a mean must lie within 10 basis points of the paper's (and a spread mus
 have the paper's sign), and a standard deviation within 30\% of the paper's. A
 failing test is reported as a finding, never fixed by loosening the tolerance.
 
+\paragraph{What replicates.} The paper's central result holds in our data. In
+Tables~\ref{tab:t1} and~\ref{tab:t3}, the spread between the box rate and the
+government bond yield, the convenience yield, is close to the paper's at every
+maturity, for SPX and for DJX, and its replication tests pass; so do the levels
+of both box rates and of the GSW yields. Table~\ref{tab:t4} passes as well: DJX
+and SPX box rates agree on average, as in the paper. Their difference is more
+volatile than in the paper and less persistent from day to day, which is what
+end-of-day quotes, noisier than a daily median of minute-level estimates, would
+produce. Two parts of Table~\ref{tab:t1} do not replicate. The OIS rows are
+empty, because the Bloomberg export they need is not available to us. The LIBOR
+rows fail, because our LIBOR series is OptionMetrics' zero curve rather than
+LIBOR quotes (Section~\ref{sec:deviations}).
+
+\paragraph{Robustness: the quote rule.} We do not filter quotes on their bid-ask
+spreads, as in the paper's main specification. Table~\ref{tab:quoterule}
+re-estimates the box rates keeping only strikes whose call and put asks are each
+at most 1.5 times the bid, the rule the paper applies to its Nikkei options. We
+chose this check before computing any box rate. Over 2004--2018 the rule barely
+moves either index; after 2019 it matters only for DJX, whose quotes thin out
+(Section~\ref{sec:update}).
+
 \begin{table}[htbp]
   \centering
   \caption{Summary statistics of SPX option-implied interest rates}\label{tab:t1}
@@ -209,6 +238,18 @@ failing test is reported as a finding, never fixed by loosening the tolerance.
   exist: mean, standard deviation and the daily AR(1) coefficient. Our
   end-of-day estimates are noisier than the paper's daily medians of
   minute-level estimates, so a larger standard deviation is expected.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Box rates with and without the 1.5$\times$ quote rule}\label{tab:quoterule}
+  \inputtable{box_quote_rule}
+  \tablenote{Fixed-tenor box rates from all mid quotes (main) and from the strikes
+  whose call and put asks are each at most 1.5 times the bid (rule), with at least
+  five such strikes per date and expiry. The difference is taken date by date on
+  the days both exist; the last column is the share of the main specification's
+  days that keep a rate under the rule. Takeaway: over the paper's sample the
+  rule barely changes either index on average, and it keeps almost every day.}
 \end{table}
 
 \begin{table}[htbp]
@@ -267,6 +308,17 @@ expected to narrow, or turn negative, over these weeks.
 compare box rates with SOFR-based rates alongside the LIBOR-implied curve for the
 years it exists.
 
+\paragraph{DJX quotes thin out in 2022--24.} The DJX box rate becomes much
+noisier in the update. Table~\ref{tab:r2} shows the median fit of the DJX
+regressions deteriorating sharply in 2022--2024, with larger standard errors,
+while SPX fits stay as tight as before. On some days the DJX rate is far from
+SPX, which inflates both the mean and the standard deviation of the DJX minus SPX
+spread over the update sample (Table~\ref{tab:t4}). Over the update sample, the
+quote rule also removes a noticeable share of DJX days, but almost no SPX days
+(Table~\ref{tab:quoterule}). We
+read this as thinner DJX quoting rather than a change in DJX's risk-free rate,
+and we rely on SPX for the update's conclusions.
+
 %======================================================================
 \section{Extension: executable box rates}\label{sec:extension}
 
@@ -308,7 +360,21 @@ was run on real data.
   \inputtable{box_r2_coverage}
   \tablenote{By year: the median of $1-R^2$ of the OLS regression of $P-C$ on
   $K$, the median number of strikes per expiry, the median standard error of the
-  OLS rate, and the share of days on which each tenor can be interpolated.}
+  OLS rate, and the share of days on which each tenor can be interpolated.
+  Takeaway: put-call parity holds almost exactly in every year for SPX; DJX fits
+  are looser, and much looser in 2022--2024.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{SPX box rates against the OptionMetrics zero curve}\label{tab:zerocd}
+  \inputtable{box_vs_zerocd}
+  \tablenote{The SPX box rate minus the OptionMetrics zero-coupon rate
+  (\texttt{zerocd}, built from LIBOR and Eurodollar futures) at each maturity,
+  on the days both exist. Before 2008, bank credit risk was small, so the two
+  should be close; the periods were fixed before the comparison was run.
+  Takeaway: before 2008 the box rate tracks the zero curve closely, a check that
+  our estimator and its units are right.}
 \end{table}
 
 \begin{table}[htbp]
@@ -336,7 +402,8 @@ was run on real data.
   minimum maturity, we drop quotes without a positive bid below the ask, expiries
   with fewer than five strikes, and maturities beyond the longest any of our
   tenors can use. As in the paper, there is no spread filter; the paper's quote
-  rule for Nikkei options (ask at most 1.5 times the bid) is a robustness check.
+  rule for Nikkei options (ask at most 1.5 times the bid) is a robustness check
+  (Table~\ref{tab:quoterule}).
   \item \textbf{CRSP instead of GovPX} for the Treasury spreads in
   Table~\ref{tab:t11}. STRIPS are not in CRSP.
   \item \textbf{Table~\ref{tab:t9} is a daily adaptation.} Our box rates are
