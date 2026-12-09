@@ -499,6 +499,15 @@ def task_build_chartbook_site():
     }
 
 
+def task_publish():
+    """Publish the built site to GitHub Pages (not a default task; run on purpose)"""
+    return {
+        "actions": ["python ./src/publish_site.py"],
+        "task_dep": ["build_chartbook_site"],
+        "verbosity": 2,
+    }
+
+
 def task_run_pytest():
     """Run pytest and save results to OUTPUT_DIR"""
     src_py_files = list(Path("./src").glob("*.py"))
