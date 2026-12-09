@@ -157,10 +157,32 @@ convenience yield can actually be earned after trading costs, using executable
 - `reports/`: the LaTeX report.
 - `docs_src/` and `chartbook.toml`: the ChartBook site.
 
-## Team
+## Team and domains
 
-Joe, Leila, Adam and Lamiya. On GitHub: jshw-hobbies, lhuang28, adamsun09 and
-lbadalova-un. Each member owns one data domain, from pull to tables (to be assigned).
+Joe, Leila, Adam and Lamiya. Each member owns one data domain, from the pull to
+the tables, and reviews another domain's pull requests. The review pairs follow
+the dependencies: A with D, and B with C. Break glass: from 6pm US Central on
+Wed 2026-12-09 until the code freeze, anyone may review anyone's pull request,
+because time is short.
+
+| Domain | Owner (GitHub) | Modules | Exhibits and other work | Reviewer |
+|---|---|---|---|---|
+| A. OptionMetrics box-rate panel | Joe (jshw-hobbies) | `pull_optionmetrics`, `clean_options`, `calc_box_rates` | box rows of Tables 1 and 3; Table 4; the filter-funnel table; the options checks | Leila |
+| B. Benchmark rates | Adam (adamsun09) | `pull_zerocd`, `pull_gsw`, `pull_fred`, `calc_benchmarks` | benchmark rows of Tables 1 to 3; the 2020–2023 update; the LaTeX report | Lamiya |
+| C. Treasuries and monetary policy | Lamiya (lbadalova-un) | the FOMC calendar, `pull_databento`, `pull_crsp_treasury`, `calc_fomc_surprises`, `calc_treasury_arbitrage` | Tables 9 and 11; CI | Adam |
+| D. Microstructure and the extension | Leila (lhuang28) | `calc_bidask`, `calc_box_executable` | Table 7; the extension; the ChartBook site and the notebook walkthrough | Joe |
+
+We split the work by data domain, not by asset class or by function:
+
+- **Not by asset class:** SPX and DJX use the same code with a different
+  security ID, so one person would duplicate the other's work.
+- **Not by function** (cleaning, analysis, front end): that makes a chain in
+  which the person cleaning the data blocks everyone, and whoever does the front
+  end has the hardest time at the defense.
+
+[`.github/CODEOWNERS`](.github/CODEOWNERS) asks each domain's owner and reviewer
+to review changes to its files. [`TASKS.md`](TASKS.md) lists each domain's
+issues and remaining tasks.
 
 The team's working rules, which Claude Code sessions in this repo also follow, are in
 [`CLAUDE.md`](https://github.com/jshw-hobbies/p18_van-binsbergen_diamond_grotteria_2022/blob/main/CLAUDE.md).
