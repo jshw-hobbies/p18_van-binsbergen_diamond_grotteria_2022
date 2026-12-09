@@ -77,9 +77,8 @@ CLEAN_OPTION_PAIRS = "clean_option_pairs.parquet"
 FILTER_FUNNEL = "option_filter_funnel.parquet"
 
 MIN_DAYS = 30  # the paper drops maturities under 30 days (WP footnote 7)
-## The 30-month tenor (913 days) plus the widest gap allowed between the two
-## expiries that bracket a tenor (365 days, calc_box_rates): the longest expiry
-## any fixed tenor can use.
+## The 30-month tenor (913 days) plus a year (365 days): the longest expiry a
+## fixed tenor can use, except in a 53-week year (calc_box_rates.MAX_GAP_DAYS).
 MAX_DAYS = 1278
 MIN_STRIKES = 5  # strike pairs per date and expiry
 

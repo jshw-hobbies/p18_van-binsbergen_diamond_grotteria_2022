@@ -271,9 +271,14 @@ def test_no_extrapolation_beyond_the_shortest_or_longest_expiry():
 
 
 def test_no_interpolation_across_a_gap_wider_than_max_gap_days():
-    """Expiries 366 days apart bracket 6m and 12m, but too widely; 365 is enough."""
-    assert tenor_rates(expiries([(100, 0.02), (466, 0.03)]), (6, 12)) == {}
-    assert set(tenor_rates(expiries([(100, 0.02), (465, 0.03)]), (6, 12))) == {6, 12}
+    """Expiries 372 days apart bracket 6m and 12m, but too widely.
+
+    371 days (53 weeks, two third-Friday expiries a 53-week year apart) is
+    allowed.
+    """
+    assert cbr.MAX_GAP_DAYS == 371
+    assert tenor_rates(expiries([(100, 0.02), (472, 0.03)]), (6, 12)) == {}
+    assert set(tenor_rates(expiries([(100, 0.02), (471, 0.03)]), (6, 12))) == {6, 12}
 
 
 def test_expiries_without_a_rate_are_skipped_and_same_day_expiries_averaged():

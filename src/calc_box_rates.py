@@ -86,7 +86,13 @@ BOX_RATES_FIXED_TENOR_QUOTE_RULE = "box_rates_fixed_tenor_quote_rule.parquet"
 ## The widest gap allowed between the two expiries that bracket a tenor. SPX
 ## lists quarterly expiries out to about two years, then semi-annual and annual
 ## ones; a year covers the gaps at the long end without bridging missing data.
-MAX_GAP_DAYS = 365
+## A year between two expiries is 52 or 53 weeks (364 or 371 days), because
+## expiries fall on the third Friday, so the cap is 53 weeks: with 365, every
+## 53-week year dropped the 30-month tenor (403 SPX dates, found 2026-12-09).
+## clean_options keeps expiries to MAX_DAYS = 1278 days (30 months + 365 days),
+## so a 30-month bracket whose upper expiry is 1279-1284 days out is still lost:
+## at most a few days in a 53-week year.
+MAX_GAP_DAYS = 371
 QUOTE_RULE_MAX_RATIO = 1.5  # ask at most 1.5 times the bid (WP pp. 28-29)
 
 GROUP = ["index", "date", "exdate"]

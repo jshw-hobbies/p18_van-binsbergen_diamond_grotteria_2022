@@ -60,7 +60,7 @@ path = "./_data/box_rates_fixed_tenor.parquet"
 docs = """
 One row per date x index x tenor (`tenor_m`, months): `rate_ts` interpolated
 linearly between the two closest expiries around the tenor (WP footnote 7),
-at most 365 days apart, never extrapolated. The robustness version after the
+at most 371 days (53 weeks) apart, never extrapolated. The robustness version after the
 paper's 1.5x quote rule is `box_rates_fixed_tenor_quote_rule.parquet`.
 """
 
