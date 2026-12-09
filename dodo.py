@@ -42,6 +42,7 @@ DOIT_CONFIG = {
         "compile_latex_docs",
         "build_chartbook_site",
         "run_pytest",
+        "pull_databento",
     ],
 }
 
