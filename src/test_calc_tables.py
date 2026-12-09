@@ -1,0 +1,172 @@
+"""Tests for calc_tables on synthetic inputs: domain A's tables and exhibits."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import calc_tables as ct
+import paper_values as pv
+
+
+def box_frame(rates_by_index, dates, tenors=(6, 12, 18)):
+    """A ``box_rates_fixed_tenor`` frame; ``rates_by_index[index]`` has one per date."""
+    rows = [
+        (pd.Timestamp(date), index, tenor_m, rate)
+        for index, rates in rates_by_index.items()
+        for date, rate in zip(dates, rates)
+        for tenor_m in tenors
+    ]
+    return pd.DataFrame(rows, columns=["date", "index", "tenor_m", "rate"])
+
+
+DATES = pd.bdate_range("2010-01-04", periods=6)
+ALTERNATING = [0.001, 0.003, 0.001, 0.003, 0.001, 0.003]
+
+
+def test_ar1_is_the_lag_regression_slope():
+    """An alternating series has slope -1; too short or constant gives NaN."""
+    assert ct.ar1(pd.Series([1.0, -1.0, 1.0, -1.0, 1.0])) == pytest.approx(-1.0)
+    assert np.isnan(ct.ar1(pd.Series([1.0, 2.0])))
+    assert np.isnan(ct.ar1(pd.Series([1.0, 1.0, 1.0, 1.0])))
+
+
+def test_a_difference_uses_only_the_dates_both_series_have():
+    """DJX minus SPX exists on the two dates they share, and nowhere else."""
+    box = pd.concat(
+        [
+            box_frame({"SPX": [0.01, 0.01, 0.01]}, DATES[:3]),
+            box_frame({"DJX": [0.02, 0.02, 0.02]}, DATES[1:4]),
+        ]
+    )
+    diff = ct.series("box_djx_minus_box_spx", 12, box, None)
+    assert list(diff.index) == list(DATES[1:3])
+    assert np.allclose(diff, 0.01)
+
+
+def test_table_4_on_a_synthetic_gap():
+    """DJX = SPX + 10bp or 30bp, alternating: mean 20bp, AR(1) -1, the paper's rows.
+
+    A huge gap after the paper's sample (2020) must not enter the replication
+    numbers.
+    """
+    spx = [0.02] * len(DATES)
+    djx = [s + a for s, a in zip(spx, ALTERNATING)]
+    box = pd.concat(
+        [
+            box_frame({"SPX": spx, "DJX": djx}, DATES),
+            box_frame({"SPX": [0.02], "DJX": [0.50]}, ["2020-03-02"]),
+        ]
+    )
+    out = ct.summarize(4, box, None).set_index(["row", "tenor_m", "stat"])["value"]
+    expected_keys = {
+        (r["row"], r["tenor_m"], r["stat"]) for r in pv.records() if r["table"] == 4
+    }
+    assert set(out.index) == expected_keys
+    for tenor_m in (6, 12, 18):
+        key = ("box_djx_minus_box_spx", tenor_m)
+        assert out[(*key, "mean")] == pytest.approx(0.002)
+        assert out[(*key, "std")] == pytest.approx(np.std(ALTERNATING, ddof=1))
+        assert out[(*key, "ar1")] == pytest.approx(-1.0)
+    update = ct.summarize(4, box, None, sample="update")
+    assert update["value"][update["stat"] == "mean"].tolist() == pytest.approx(
+        [0.48] * 3
+    )
+
+
+def test_table_4_files_are_what_the_replication_tests_read(tmp_path):
+    """The parquet has one value per (row, tenor_m, stat); the tex has all three."""
+    spx = [0.02] * len(DATES)
+    djx = [s + a for s, a in zip(spx, ALTERNATING)]
+    box = box_frame({"SPX": spx, "DJX": djx}, DATES)
+    ct.write_paper_table(4, box, None, 5, tables_dir=tmp_path)
+
+    table = pd.read_parquet(tmp_path / "table_4.parquet")
+    assert list(table.columns) == ct.TABLE_COLUMNS
+    assert not table.duplicated(["row", "tenor_m", "stat"]).any()
+    tex = (tmp_path / "table_4.tex").read_text(encoding="utf-8")
+    assert tex.startswith(r"\begin{tabular}") and r"\bottomrule" in tex
+    assert "$0.00200$" in tex  # ours
+    assert "$0.00046$" in tex  # the paper's 6-month mean
+    assert "n/a" in tex  # no update-sample data in this fixture
+
+
+def test_table_1_follows_paper_values_and_a_missing_benchmark_gives_no_rows():
+    """Without the Bloomberg OIS export, the OIS rows are absent and print n/a."""
+    box = box_frame({"SPX": [0.020] * len(DATES)}, DATES)
+    benchmarks = pd.concat(
+        [
+            box_frame({"gsw": [0.016] * len(DATES)}, DATES),
+            box_frame({"libor_om": [0.021] * len(DATES)}, DATES),
+        ]
+    ).rename(columns={"index": "source"})
+    out = ct.summarize(1, box, benchmarks).set_index(["row", "tenor_m", "stat"])[
+        "value"
+    ]
+    assert out[("box_spx_minus_gsw", 6, "mean")] == pytest.approx(0.004)
+    assert out[("libor_minus_box_spx", 12, "mean")] == pytest.approx(0.001)
+    rows = set(out.index.get_level_values("row"))
+    assert "ois" not in rows and "box_spx_minus_ois" not in rows
+    paper = {r for r, _ in pv.TABLE_1["rows"]}
+    assert rows == paper - {"ois", "box_spx_minus_ois"}
+
+    tex = ct.comparison_tex(1, box, benchmarks, 4)
+    assert r"Option implied SPX $-$ OIS & n/a & $0.0035$ & n/a" in tex
+
+
+def test_table_3_uses_the_djx_box_rates():
+    """Table 3's rows are paper_values.py's, built from DJX and GSW."""
+    box = box_frame({"DJX": [0.019] * len(DATES), "SPX": [0.5] * len(DATES)}, DATES)
+    benchmarks = box_frame({"gsw": [0.015] * len(DATES)}, DATES).rename(
+        columns={"index": "source"}
+    )
+    out = ct.summarize(3, box, benchmarks).set_index(["row", "tenor_m", "stat"])[
+        "value"
+    ]
+    rows = set(zip(out.index.get_level_values(0), out.index.get_level_values(1)))
+    assert rows == set(pv.TABLE_3["rows"])
+    assert out[("box_djx_minus_gsw", 18, "mean")] == pytest.approx(0.004)
+
+
+def test_funnel_tex_shows_counts_and_the_share_kept():
+    """Counts with LaTeX thousands separators, the share kept, and a total line."""
+    funnel = pd.DataFrame(
+        {
+            "index": ["SPX", "SPX", "DJX", "DJX"],
+            "filter": ["F0 a", "F1 b"] * 2,
+            "rows_in": [4000, 2000, 1000, 1000],
+            "rows_out": [2000, 1000, 1000, 500],
+        }
+    )
+    tex = ct.funnel_tex(funnel)
+    assert r"F0 a & 4{,}000 & 2{,}000 & 50.0\% & 1{,}000 & 1{,}000 & 100.0\%" in tex
+    assert r"All filters & 4{,}000 & 1{,}000 & 25.0\% & 1{,}000 & 500 & 50.0\%" in tex
+
+
+def test_r2_coverage_counts_days_with_an_interpolated_tenor():
+    """Two SPX days in 2010, an 18-month rate on one of them: 50% coverage."""
+    days = pd.to_datetime(["2010-03-01", "2010-03-02"])
+    by_expiry = pd.DataFrame(
+        {
+            "date": days,
+            "index": "SPX",
+            "r2_ols": [0.999999, 0.999997],
+            "n_strikes": [40, 60],
+            "se_ols": [0.0001, 0.0003],
+        }
+    )
+    fixed = pd.DataFrame(
+        {"date": days[:1], "index": "SPX", "tenor_m": [18], "rate": [0.02]}
+    )
+    row = ct.r2_coverage(by_expiry, fixed).loc[("SPX", 2010)]
+    assert row["n_days"] == 2
+    assert row["one_minus_r2"] == pytest.approx(2.0)
+    assert row["n_strikes"] == 50
+    assert row["se_bp"] == pytest.approx(2.0)
+    assert row["cov_18m"] == pytest.approx(50.0)
+    tex = ct.r2_coverage_tex(ct.r2_coverage(by_expiry, fixed), tenors=(18,))
+    assert "2010 & $2.00$ & $50$ & $2.00$ & $50$" in tex
+
+
+def test_main_rejects_an_unknown_table():
+    with pytest.raises(SystemExit):
+        ct.main(["table_99"])
