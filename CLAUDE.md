@@ -18,7 +18,7 @@ rates" (JFE 2022).
   2025-08-29 as of Nov 2026), and one extension.
 - **Grading:** the professor clones the repo and runs `doit` from scratch. He grades `main` as it stood
   24 hours before our final meeting (no later than Fri 2026-12-11), and he questions every member on
-  every module.
+  every module. **Our code freeze is Thu 2026-12-10 at 2pm US Central.**
 
 ## Commands (run from the repo root)
 
@@ -61,9 +61,11 @@ uv add <package>     # add a dependency (updates pyproject.toml and uv.lock); ne
    - use `pathlib`;
    - no `%-d`-style `strftime` flags;
    - no spaces in paths, and quote paths in `dodo.py` actions.
-8. **Never push to `main`.** Once branch protection is on:
+8. **Never push to `main`.** Branch protection is on, and it applies to admins too:
    - work on a branch named `<github-handle>/<topic>`;
-   - open a PR, and merge only after one approval and green CI;
+   - open a PR. It merges only after one approval, green CI, and an update to the latest `main`;
+   - a new push dismisses existing approvals, and "Update branch" can too. So update the branch before
+     you ask for an approval;
    - never force-push to `main`.
 
 ## Pipeline conventions
@@ -129,6 +131,9 @@ real data exists.
 
 ## Working with Claude in this repo
 
+- **Start from the user's domain.** @TASKS.md says who owns which modules and exhibits, and what's
+  left. Find the user's handle with `gh api user --jq .login`. Then begin with their domain's open tasks
+  and any reviews waiting for them.
 - Keep diffs small. Start from the data contract and a failing test.
 - After writing code, explain the diff so the human can defend every line at the final meeting.
 - Say so in the PR if you add a dependency, change a constant in `settings.py`, or touch a module
