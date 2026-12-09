@@ -67,12 +67,14 @@ Branch protection applies to everyone, admins included:
 **Status, as of 2026-12-09:**
 
 - `pull_optionmetrics` is merged (#29).
-- The paper values and tolerances (#33), `clean_options` (#34) and `calc_box_rates` (#36) are waiting for
-  an approval. #36 is built on #30, #33 and #34, so merging it with a merge commit lands all four.
+- The paper values and tolerances are merged (#33).
+- `clean_options` (#34) and `calc_box_rates` (#36) are waiting for an approval. #36 is built on #30 and
+  #34, so merging it with a merge commit lands all three.
 
 **Remaining:**
 
-- [ ] Get #33, #34 and #36 merged, with #30.
+- [x] Get #33 merged.
+- [ ] Get #34 and #36 merged, with #30.
 - [ ] In `calc_tables`: Table 4, the filter-funnel table, and the box rows of Tables 1 and 3.
 - [ ] The R² and coverage exhibit.
 - [ ] The report section on the options data, the filters and the estimator; the README deviations.
