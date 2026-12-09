@@ -35,7 +35,12 @@ kinds of content:
 | D. Microstructure, the extension and ChartBook | Leila | lhuang28 | Joe |
 
 The review pairs follow the dependencies: A with D, and B with C. `.github/CODEOWNERS` requests them
-automatically. Any one approval merges a PR, so if your reviewer is away, ask anyone.
+automatically. Ask your review partner first.
+
+**Break glass:** time is short, so from **6pm US Central on Wed 2026-12-09** until the freeze, anyone
+may review and approve anyone's PR, whatever the pairs. Branch protection accepts any one approval. After
+6pm, if the user has time, Claude should suggest reviewing open PRs from any domain, not only their
+partner's.
 
 ## How a PR merges
 

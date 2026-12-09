@@ -149,7 +149,9 @@ convenience yield can actually be earned after trading costs, using executable
 
 Joe, Leila, Adam and Lamiya. Each member owns one data domain, from the pull to
 the tables, and reviews another domain's pull requests. The review pairs follow
-the dependencies: A with D, and B with C.
+the dependencies: A with D, and B with C. Break glass: from 6pm US Central on
+Wed 2026-12-09 until the code freeze, anyone may review anyone's pull request,
+because time is short.
 
 | Domain | Owner (GitHub) | Modules | Exhibits and other work | Reviewer |
 |---|---|---|---|---|

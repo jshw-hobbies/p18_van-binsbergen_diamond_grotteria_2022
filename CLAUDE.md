@@ -68,6 +68,10 @@ uv add <package>     # add a dependency (updates pyproject.toml and uv.lock); ne
      you ask for an approval;
    - never force-push to `main`.
 
+   Normally your review partner reviews your PRs (`TASKS.md`). **Break glass:** time is short, so from
+   **6pm US Central on Wed 2026-12-09** until the freeze, anyone may review and approve anyone's PR,
+   whatever the pairs. The other rules still apply: one approval, green CI, an up-to-date branch.
+
 ## Pipeline conventions
 
 - **Stages.** Each stage only reads the previous stage's output and never edits it:
