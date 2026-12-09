@@ -41,7 +41,9 @@ DOIT_CONFIG = {
         "pull_optionmetrics",
         "clean_options",
         "calc_box_rates",
+        "calc_bidask",
         "calc_tables:table_4",
+        "calc_tables:table_7",
         "calc_tables:filter_funnel",
         "calc_tables:box_r2_coverage",
         "run_notebooks",
@@ -152,7 +154,7 @@ TREASURY_SPREADS = DATA_DIR / "treasury_spreads.parquet"
 TABLES_DIR = OUTPUT_DIR / "tables"
 FUNNEL_TABLE = TABLES_DIR / "filter_funnel.tex"
 ## The replication tests read these, so run_pytest reruns when they change.
-REPLICATION_TABLES = [TABLES_DIR / "table_4.parquet"]
+REPLICATION_TABLES = [TABLES_DIR / f"table_{n}.parquet" for n in (4, 7)]
 
 
 def task_pull_optionmetrics():
@@ -324,6 +326,10 @@ TABLE_TASKS = {
     "table_4": (
         [BOX_RATES_FIXED_TENOR],
         [TABLES_DIR / "table_4.parquet", TABLES_DIR / "table_4.tex"],
+    ),
+    "table_7": (
+        [BOX_RATES_FIXED_TENOR, BIDASK_DAILY],
+        [TABLES_DIR / "table_7.parquet", TABLES_DIR / "table_7.tex"],
     ),
     "filter_funnel": ([FILTER_FUNNEL], [FUNNEL_TABLE]),
     "box_r2_coverage": (

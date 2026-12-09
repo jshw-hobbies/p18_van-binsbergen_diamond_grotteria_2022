@@ -27,6 +27,16 @@ Domain A's tables
 - ``box_r2_coverage``: by year, the fit of the box-rate regressions and how
   often each fixed tenor can be interpolated (a data-validation exhibit, #21).
 
+Domain D's table
+----------------
+- ``table_7``: an OLS regression of the daily 12-month DJX - SPX gap on a
+  constant and the logs of the four daily median relative bid-ask spreads
+  (``bidask_daily``: DJX and SPX, calls and puts), with Newey-West t-statistics.
+  Our spreads come from end-of-day quotes after clean_options' filters, while
+  the paper's come from its intraday data, so the spread levels (and hence the
+  constant) differ; the replication tests check only that R² and the bid-ask
+  coefficients are small, as in the paper.
+
 Statistics (Tables 1, 3 and 4)
 ------------------------------
 The rows and statistics are those of ``paper_values.py``. A row is a series,
@@ -271,6 +281,172 @@ def build_table_4(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
     write_paper_table(4, read_box(data_dir), None, 5, tables_dir)
 
 
+## Table 7: the DJX - SPX gap on bid-ask spreads (domain D) ------------------
+
+## Regressor name in paper_values.py -> (index, cp) in bidask_daily.
+T7_REGRESSORS = {
+    "ln_ba_djx_call": ("DJX", "C"),
+    "ln_ba_djx_put": ("DJX", "P"),
+    "ln_ba_spx_call": ("SPX", "C"),
+    "ln_ba_spx_put": ("SPX", "P"),
+}
+T7_TERMS = ["const", *T7_REGRESSORS]  # the order of Table 7's rows
+T7_LABELS = {
+    "const": "Constant",
+    "ln_ba_djx_call": "ln(bid-ask DJX call)",
+    "ln_ba_djx_put": "ln(bid-ask DJX put)",
+    "ln_ba_spx_call": "ln(bid-ask SPX call)",
+    "ln_ba_spx_put": "ln(bid-ask SPX put)",
+}
+
+
+def table7_frame(box, bidask, tenor_m=12):
+    """One row per date: the DJX - SPX gap (``gap``) and the four log spreads.
+
+    The gap is Table 4's ``box_djx_minus_box_spx`` at ``tenor_m``. Each spread is
+    ``bidask_daily``'s daily median (ask - bid) / mid for one index and option
+    type, logged. A date enters only if it has the gap and all four spreads,
+    and all four are positive (the log needs it; clean_options already drops
+    zero bids, so a nonpositive median would be a data error).
+    """
+    gap = series("box_djx_minus_box_spx", tenor_m, box, None).rename("gap")
+    wide = bidask.pivot_table(
+        index="date", columns=["index", "cp"], values="med_rel_spread"
+    )
+    spreads = pd.DataFrame(
+        {name: wide.get(key) for name, key in T7_REGRESSORS.items()},
+        index=wide.index,
+    )
+    spreads = spreads[(spreads > 0).all(axis=1)]
+    df = pd.concat([gap, np.log(spreads)], axis=1, join="inner").dropna()
+    df.index.name = "date"
+    return df.sort_index()
+
+
+def newey_west_lags(n_obs):
+    """Newey and West's (1994) rule of thumb, floor(4 (T/100)^(2/9))."""
+    return int(np.floor(4 * (n_obs / 100) ** (2 / 9)))
+
+
+def table7_regression(df):
+    """OLS of ``gap`` on a constant and the four log spreads.
+
+    Returns ``{"coef": {term: ...}, "tstat": {term: ...}, "r2": ..., "n_obs": ...,
+    "lags": ...}``. The t-statistics use Newey-West standard errors, because the
+    daily gap is autocorrelated (Table 4's AR(1) is about 0.3), and plain OLS
+    standard errors would overstate the t-statistics. The paper doesn't say which
+    standard errors it used, so its t-statistics are reported, not tested.
+    """
+    import statsmodels.api as sm
+
+    X = sm.add_constant(df[list(T7_REGRESSORS)], has_constant="add")
+    lags = newey_west_lags(len(df))
+    fit = sm.OLS(df["gap"], X).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
+    return {
+        "coef": dict(fit.params),
+        "tstat": dict(fit.tvalues),
+        "r2": float(fit.rsquared),
+        "n_obs": int(fit.nobs),
+        "lags": lags,
+    }
+
+
+def table7_numbers(result, tenor_m=12):
+    """A regression result as ``TABLE_COLUMNS``, with the stat names of paper_values."""
+    row = pv.TABLES[7]["row"]
+    lines = []
+    for term in T7_TERMS:
+        lines.append((row, tenor_m, f"coef_{term}", result["coef"][term]))
+        lines.append((row, tenor_m, f"tstat_{term}", result["tstat"][term]))
+    lines.append((row, tenor_m, "r2", result["r2"]))
+    return pd.DataFrame(lines, columns=TABLE_COLUMNS)
+
+
+def table7_tex(results):
+    """The ``.tex`` of Table 7: ours, the paper's, and ours in the update.
+
+    ``results`` maps "ours", "paper" and "update" to a number lookup indexed by
+    stat (``coef_const``, ``tstat_const``, ..., ``r2``), or None if that sample
+    has no data. t-statistics go in parentheses under each coefficient.
+    """
+    cols = ("ours", "paper", "update")
+
+    def cell(key, stat, digits, parens=False):
+        lookup = results[key]
+        value = None if lookup is None else lookup.get(stat)
+        text = fmt(value, digits)
+        return f"({text})" if parens and text != "n/a" else text
+
+    update_years = f"{UPDATE_START[:4]}--{END_DATE[:4]}"
+    replication_years = f"{START_DATE[:4]}--{REPLICATION_END[:4]}"
+    lines = [
+        r"\begin{tabular}{lrrr}",
+        r"\toprule",
+        f" & Ours {replication_years} & Paper & Ours {update_years}" + r" \\",
+        r"\midrule",
+    ]
+    for term in T7_TERMS:
+        lines.append(
+            f"{T7_LABELS[term]} & "
+            + " & ".join(cell(k, f"coef_{term}", 5) for k in cols)
+            + r" \\"
+        )
+        lines.append(
+            " & "
+            + " & ".join(cell(k, f"tstat_{term}", 2, parens=True) for k in cols)
+            + r" \\"
+        )
+    lines += [
+        r"\midrule",
+        "$R^2$ & " + " & ".join(cell(k, "r2", 3) for k in cols) + r" \\",
+        r"\bottomrule",
+        r"\end{tabular}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def write_table_7(box, bidask, tables_dir=TABLES_DIR, tenor_m=12):
+    """Write ``table_7.parquet`` (replication sample, for the tests) and ``.tex``."""
+    tables_dir = Path(tables_dir)
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    df = table7_frame(box, bidask, tenor_m)
+    min_obs = len(T7_TERMS) + 1  # a regression needs more dates than terms
+    results, ours = {}, None
+    for sample in SAMPLES:
+        part = df.loc[clip(df["gap"], sample).index]
+        if len(part) < min_obs:
+            print(f"[calc_tables] table_7: only {len(part)} dates in {sample}")
+            results[sample] = None
+            continue
+        result = table7_regression(part)
+        numbers = table7_numbers(result, tenor_m)
+        results[sample] = numbers.set_index("stat")["value"]
+        print(
+            f"[calc_tables] table_7 {sample}: {result['n_obs']} dates, "
+            f"Newey-West lags {result['lags']}, R2 {result['r2']:.3f}"
+        )
+        if sample == "replication":
+            ours = numbers
+    if ours is None:
+        ours = pd.DataFrame(columns=TABLE_COLUMNS)
+    ours.to_parquet(tables_dir / "table_7.parquet", index=False)
+    paper = paper_numbers(7).set_index("stat")["value"]
+    tex = table7_tex(
+        {"ours": results["replication"], "paper": paper, "update": results["update"]}
+    )
+    (tables_dir / "table_7.tex").write_text(tex, encoding="utf-8")
+    print(f"[calc_tables] wrote table_7: {len(ours)} numbers")
+
+
+def read_bidask(data_dir=DATA_DIR):
+    return pd.read_parquet(Path(data_dir) / "bidask_daily.parquet")
+
+
+def build_table_7(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
+    """Table 7: the 12-month DJX - SPX gap regressed on log bid-ask spreads."""
+    write_table_7(read_box(data_dir), read_bidask(data_dir), tables_dir)
+
+
 ## The filter funnel ----------------------------------------------------------
 
 
@@ -397,6 +573,7 @@ BUILDERS = {
     "table_1": build_table_1,
     "table_3": build_table_3,
     "table_4": build_table_4,
+    "table_7": build_table_7,
     "filter_funnel": build_filter_funnel,
     "box_r2_coverage": build_box_r2_coverage,
 }
