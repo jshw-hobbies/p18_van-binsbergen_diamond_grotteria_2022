@@ -113,6 +113,19 @@ def test_table_1_follows_paper_values_and_a_missing_benchmark_gives_no_rows():
     assert r"Option implied SPX $-$ OIS & n/a & $0.0035$ & n/a" in tex
 
 
+def test_a_benchmark_level_uses_only_the_box_rate_dates():
+    """GSW has an extra date with no box rate, at 9%: it must not enter the mean."""
+    box = box_frame({"SPX": [0.020] * 3}, DATES[:3])
+    benchmarks = box_frame({"gsw": [0.016] * 3 + [0.09]}, DATES[:4]).rename(
+        columns={"index": "source"}
+    )
+    out = ct.summarize(1, box, benchmarks).set_index(["row", "tenor_m", "stat"])[
+        "value"
+    ]
+    assert out[("gsw", 6, "mean")] == pytest.approx(0.016)
+    assert out[("box_spx_minus_gsw", 6, "mean")] == pytest.approx(0.004)
+
+
 def test_table_3_uses_the_djx_box_rates():
     """Table 3's rows are paper_values.py's, built from DJX and GSW."""
     box = box_frame({"DJX": [0.019] * len(DATES), "SPX": [0.5] * len(DATES)}, DATES)
