@@ -137,6 +137,7 @@ FILTER_FUNNEL = DATA_DIR / "option_filter_funnel.parquet"
 BOX_RATES_BY_EXPIRY = DATA_DIR / "box_rates_by_expiry.parquet"
 BOX_RATES_FIXED_TENOR = DATA_DIR / "box_rates_fixed_tenor.parquet"
 BIDASK_DAILY = DATA_DIR / "bidask_daily.parquet"
+BOX_EXECUTABLE = DATA_DIR / "box_executable_by_expiry.parquet"
 BENCHMARK_RATES = DATA_DIR / "benchmark_rates.parquet"
 FOMC_SURPRISES = DATA_DIR / "fomc_surprises.parquet"
 TREASURY_SPREADS = DATA_DIR / "treasury_spreads.parquet"
@@ -247,6 +248,15 @@ def task_calc_bidask():
         "actions": ["python ./src/calc_bidask.py"],
         "file_dep": ["./src/calc_bidask.py", CLEAN_OPTION_PAIRS],
         "targets": [BIDASK_DAILY],
+        "clean": True,
+    }
+
+def task_calc_box_executable():
+    """Executable box rates (lend at the asks, borrow at the bids), by expiry"""
+    return {
+        "actions": ["python ./src/calc_box_executable.py"],
+        "file_dep": ["./src/calc_box_executable.py", CLEAN_OPTION_PAIRS],
+        "targets": [BOX_EXECUTABLE],
         "clean": True,
     }
 
