@@ -18,7 +18,7 @@ rates" (JFE 2022).
   2025-08-29 as of Nov 2026), and one extension.
 - **Grading:** the professor clones the repo and runs `doit` from scratch. He grades `main` as it stood
   24 hours before our final meeting (no later than Fri 2026-12-11), and he questions every member on
-  every module.
+  every module. **Our code freeze is Thu 2026-12-10 at 2pm US Central.**
 
 ## Commands (run from the repo root)
 
@@ -61,10 +61,16 @@ uv add <package>     # add a dependency (updates pyproject.toml and uv.lock); ne
    - use `pathlib`;
    - no `%-d`-style `strftime` flags;
    - no spaces in paths, and quote paths in `dodo.py` actions.
-8. **Never push to `main`.** Once branch protection is on:
+8. **Never push to `main`.** Branch protection is on, and it applies to admins too:
    - work on a branch named `<github-handle>/<topic>`;
-   - open a PR, and merge only after one approval and green CI;
+   - open a PR. It merges only after one approval, green CI, and an update to the latest `main`;
+   - a new push dismisses existing approvals, and "Update branch" can too. So update the branch before
+     you ask for an approval;
    - never force-push to `main`.
+
+   Normally your review partner reviews your PRs (`TASKS.md`). **Break glass:** time is short, so from
+   **6pm US Central on Wed 2026-12-09** until the freeze, anyone may review and approve anyone's PR,
+   whatever the pairs. The other rules still apply: one approval, green CI, an up-to-date branch.
 
 ## Pipeline conventions
 
@@ -102,14 +108,16 @@ real data exists.
 | Dataframe | Grain | Columns |
 |---|---|---|
 | `clean_option_pairs` | date × index × exdate × strike | `date, index, secid, root, settlement, exdate, days, ttm, strike, call_bid, call_ask, put_bid, put_ask, call_mid, put_mid` |
-| `option_filter_funnel` | index × filter | `filter, rows_in, rows_out` (one row per filter F1–F6, in order) |
-| `box_rates_by_expiry` | date × index × exdate | `rate_ts, rate_ols, r2_ols, se_ols, n_strikes, n_pairs, days, ttm` |
+| `option_filter_funnel` | index × filter | `filter, rows_in, rows_out` in option quotes (a pair counts as two): F0, the SQL maturity window in `pull_optionmetrics`, then F1–F5, in order |
+| `box_rates_by_expiry` | date × index × exdate | `rate_ts, rate_ols, r2_ols, se_ols, n_strikes, n_pairs, days, ttm`; `se_ols` is the standard error of `rate_ols`, `n_pairs` = N(N−1)/2 strike pairs |
 | `box_rates_fixed_tenor` | date × index × tenor_m | `rate` |
+| `box_rates_fixed_tenor_quote_rule` | date × index × tenor_m | `rate`, after the 1.5× quote rule (robustness) |
 | `benchmark_rates` (long) | date × source × tenor_m | `rate`; `source` ∈ {gsw, libor_om, ois_bbg, tbill, gc_repo, sofr, zq_implied, sofr_fut_implied, ge_implied, …} |
 | `bidask_daily` | date × index × cp | `med_rel_spread` |
 | `zq_event_trades` | event × trade | `event_id, ts_utc, ts_et, symbol, price, size` (announcement windows only) |
 | `fomc_surprises` | event | `date, time_et, scheduled, surprise, contract_used, method ∈ {intraday, daily}, source ∈ {databento, bloomberg}` |
 | `treasury_spreads` (long) | date × spread | `value_bp` |
+| `tables/table_{N}` (in `OUTPUT_DIR`) | row × tenor_m × stat | `value`: the table's numbers over the paper's sample, rates as decimals, names as in `paper_values.py`. `test_replication.py` reads it |
 
 ## Layout
 
@@ -129,6 +137,9 @@ real data exists.
 
 ## Working with Claude in this repo
 
+- **Start from the user's domain.** @TASKS.md says who owns which modules and exhibits, and what's
+  left. Find the user's handle with `gh api user --jq .login`. Then begin with their domain's open tasks
+  and any reviews waiting for them.
 - Keep diffs small. Start from the data contract and a failing test.
 - After writing code, explain the diff so the human can defend every line at the final meeting.
 - Say so in the PR if you add a dependency, change a constant in `settings.py`, or touch a module

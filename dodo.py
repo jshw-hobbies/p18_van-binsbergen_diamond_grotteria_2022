@@ -37,6 +37,9 @@ DOIT_CONFIG = {
     "dep_file": "./.doit-db.sqlite",
     "default_tasks": [
         "config",
+        "pull_optionmetrics",
+        "clean_options",
+        "calc_box_rates",
         "pull_gsw",
         "pull_fred",
         "pull_zerocd",
@@ -139,7 +142,9 @@ CLEAN_OPTION_PAIRS = DATA_DIR / "clean_option_pairs.parquet"
 FILTER_FUNNEL = DATA_DIR / "option_filter_funnel.parquet"
 BOX_RATES_BY_EXPIRY = DATA_DIR / "box_rates_by_expiry.parquet"
 BOX_RATES_FIXED_TENOR = DATA_DIR / "box_rates_fixed_tenor.parquet"
+BOX_RATES_FIXED_TENOR_QUOTE_RULE = DATA_DIR / "box_rates_fixed_tenor_quote_rule.parquet"
 BIDASK_DAILY = DATA_DIR / "bidask_daily.parquet"
+BOX_EXECUTABLE = DATA_DIR / "box_executable_by_expiry.parquet"
 BENCHMARK_RATES = DATA_DIR / "benchmark_rates.parquet"
 FOMC_SURPRISES = DATA_DIR / "fomc_surprises.parquet"
 TREASURY_SPREADS = DATA_DIR / "treasury_spreads.parquet"
@@ -156,6 +161,7 @@ def task_pull_optionmetrics():
         "targets": OPPRCD,
         "uptodate": [config_changed({**SAMPLE, "INDEXES": INDEXES})],
         "clean": [],
+        "verbosity": 2,  # the pull is long: show its progress as it runs
     }
 
 
@@ -226,7 +232,8 @@ def task_clean_options():
     """Filter the raw option quotes into matched call-put pairs"""
     return {
         "actions": ["python ./src/clean_options.py"],
-        "file_dep": ["./src/clean_options.py", *OPPRCD],
+        # pull_optionmetrics.py too: clean_options reads the raw files' metadata with it.
+        "file_dep": ["./src/clean_options.py", "./src/pull_optionmetrics.py", *OPPRCD],
         "targets": [CLEAN_OPTION_PAIRS, FILTER_FUNNEL],
         "clean": True,
     }
@@ -236,8 +243,13 @@ def task_calc_box_rates():
     """Estimate box rates by expiry, and interpolate them to fixed tenors"""
     return {
         "actions": ["python ./src/calc_box_rates.py"],
-        "file_dep": ["./src/calc_box_rates.py", CLEAN_OPTION_PAIRS],
-        "targets": [BOX_RATES_BY_EXPIRY, BOX_RATES_FIXED_TENOR],
+        # clean_options.py too: the quote rule re-applies its MIN_STRIKES.
+        "file_dep": ["./src/calc_box_rates.py", "./src/clean_options.py", CLEAN_OPTION_PAIRS],
+        "targets": [
+            BOX_RATES_BY_EXPIRY,
+            BOX_RATES_FIXED_TENOR,
+            BOX_RATES_FIXED_TENOR_QUOTE_RULE,
+        ],
         "uptodate": [config_changed({"TENORS_M": TENORS_M})],
         "clean": True,
     }
@@ -249,6 +261,15 @@ def task_calc_bidask():
         "actions": ["python ./src/calc_bidask.py"],
         "file_dep": ["./src/calc_bidask.py", CLEAN_OPTION_PAIRS],
         "targets": [BIDASK_DAILY],
+        "clean": True,
+    }
+
+def task_calc_box_executable():
+    """Executable box rates (lend at the asks, borrow at the bids), by expiry"""
+    return {
+        "actions": ["python ./src/calc_box_executable.py"],
+        "file_dep": ["./src/calc_box_executable.py", CLEAN_OPTION_PAIRS],
+        "targets": [BOX_EXECUTABLE],
         "clean": True,
     }
 
