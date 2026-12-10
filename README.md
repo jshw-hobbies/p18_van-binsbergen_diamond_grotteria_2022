@@ -44,7 +44,7 @@ November 2026.
 | Table 3 | DJX box rates against Treasury yields |
 | Table 4 | DJX minus SPX box rates: mean, standard deviation and AR(1) |
 | Table 7 | The DJX minus SPX spread regressed on log bid-ask spreads |
-| Table 9 | Responses of box and Treasury rates to FOMC policy surprises |
+| Table 9 | Responses of box and Treasury rates to FOMC policy surprises (not built; see the deviations below) |
 | Table 11 | Treasury market spreads: 6-month, on-the-run, and notes vs bonds |
 
 ## Setup and running
@@ -119,7 +119,7 @@ every machine. `.env` holds only credentials and, optionally, `DATA_DIR`.
 | CRSP Treasury (WRDS) | Daily Treasury quotes and issue information | WRDS | Table 11 |
 | Databento, CME Globex | Fed funds (`ZQ`), SOFR (`SR1`, `SR3`) and Eurodollar (`GE`) futures; `ZQ` trades around FOMC announcements | Course key, free | Futures-implied rates; FOMC surprises from 2010 |
 | Bloomberg (manual export) | OIS; GC repo before 2018; fed funds futures before 2010 | Lab terminal | Benchmarks and surprises where no free source exists |
-| `data_manual/fomc_announcements.csv` | FOMC announcement dates and times | Hand-built | Table 9 |
+| `data_manual/fomc_announcements.csv` | FOMC announcement dates and times | Hand-built | FOMC surprises (Table 9 is not built) |
 
 Raw Bloomberg data is copyrighted and never goes into git. The exports go to
 `DATA_DIR/manual/`, and the pipeline treats them as optional.
@@ -143,12 +143,13 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
   The filter funnel and each filter's rationale are in `src/clean_options.py`.
 - **CRSP instead of GovPX** for the Treasury spreads in Table 11. STRIPS are not in
   CRSP.
-- **Table 9 is a daily adaptation** (pending the professor's approval). Our box rates
-  are end-of-day, so their responses are measured over days, not minutes. The surprises use the paper's intraday window
-  from June 2010 (Databento). Earlier announcements have no surprise (see below).
+- **Table 9 is not built.** Its minute-level windows around each FOMC announcement
+  need intraday option quotes, and OptionMetrics is end-of-day only. A daily version
+  would be a different exhibit, so it is left as an extension. The FOMC surprises
+  it would use are built (see below).
 - **FOMC surprises start in June 2010.** The surprises come from Databento's fed funds
   futures, which start in June 2010, so every announcement before 2010-06-23 is left
-  out and Table 9 has no pre-2010 sample. The file holds 123 announcements, from
+  out and the surprise series has no pre-2010 sample. The file holds 123 announcements, from
   2010-06-23 to 2025-07-30: 115 use the paper's intraday window and 8 use a daily
   change instead. No Bloomberg data is used (see the Bloomberg entry below).
 - **Futures-implied stand-ins.** From 2010, rates implied by fed funds futures stand
