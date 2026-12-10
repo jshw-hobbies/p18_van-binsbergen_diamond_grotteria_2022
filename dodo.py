@@ -341,7 +341,7 @@ def task_calc_treasury_arbitrage():
 ## One calc_tables subtask per table, each depending only on its own inputs, so a
 ## table builds as soon as its inputs exist (`doit calc_tables:table_4`). To add a
 ## table: a builder in calc_tables.BUILDERS, a line here, and, once its inputs are
-## on main, its subtask in default_tasks. Tables 7, 9 and 11 are still to come.
+## on main, its subtask in default_tasks. Table 9 is still to come.
 TABLE_TASKS = {
     # name: (inputs, targets)
     "table_1": (
@@ -392,6 +392,19 @@ TABLE_TASKS = {
         [TABLES_DIR / "box_vs_zerocd.tex"],
     ),
 }
+
+## The report's tables: the .tex of every calc_tables subtask in default_tasks.
+## compile_latex_docs depends on them, so doit builds them first and rebuilds the
+## PDF when one changes. A table outside default_tasks (table_1, table_2) isn't
+## listed: nothing in a fresh clone's doit builds it, so the report shows its
+## placeholder instead of failing on a missing file.
+REPORT_TABLES = [
+    target
+    for name, (_, targets) in TABLE_TASKS.items()
+    if f"calc_tables:{name}" in DOIT_CONFIG["default_tasks"]
+    for target in targets
+    if Path(target).suffix == ".tex"
+]
 
 
 def task_calc_tables():
@@ -458,6 +471,7 @@ def task_run_notebooks():
             ],
             "targets": [
                 OUTPUT_DIR / f"{notebook_name}.html",
+                OUTPUT_DIR / notebook_path.name,  # the executed notebook the site shows
                 *notebook_tasks[notebook]["targets"],
             ],
             "clean": True,
@@ -472,17 +486,9 @@ def task_run_notebooks():
 def task_compile_latex_docs():
     """Compile the LaTeX report to a PDF"""
     # The report typesets a placeholder for any table that doesn't exist yet, so
-    # it compiles from a fresh clone. List a table here only once its subtask is in
-    # default_tasks: doit then builds it before the report. Listing one whose
-    # inputs aren't on main would make the report task fail.
-    file_dep = [
-        "./reports/report.tex",
-        TABLES_DIR / "table_4.tex",
-        FUNNEL_TABLE,
-        TABLES_DIR / "box_r2_coverage.tex",
-        TABLES_DIR / "box_quote_rule.tex",
-        TABLES_DIR / "box_vs_zerocd.tex",
-    ]
+    # it compiles from a fresh clone. It depends on REPORT_TABLES, the tables whose
+    # subtask is in default_tasks: adding a subtask there adds its table here.
+    file_dep = ["./reports/report.tex", *REPORT_TABLES]
     targets = ["./reports/report.pdf"]
 
     return {
@@ -500,6 +506,30 @@ sphinx_targets = [
 ]
 
 
+def chartbook_paths(toml_path="./chartbook.toml"):
+    """Every notebook, dataframe and chart path that ``chartbook.toml`` lists.
+
+    The site shows these files, so it must rebuild when one changes. chartbook.toml
+    writes them relative to the repo (``./_data/...``, ``./_output/...``); they are
+    mapped onto DATA_DIR and OUTPUT_DIR so that they match the targets of the tasks
+    that write them, and doit runs those tasks before the site. Every path listed
+    must be built by a task in default_tasks, or the site task stops on a missing
+    file.
+    """
+    import tomllib
+
+    with open(toml_path, "rb") as f:
+        book = tomllib.load(f)
+    roots = {"_data": Path(DATA_DIR), "_output": Path(OUTPUT_DIR)}
+    paths = []
+    for section in ("notebooks", "dataframes", "charts"):
+        for entry in book.get(section, {}).values():
+            parts = Path(entry["path"]).parts
+            root = roots.get(parts[0])
+            paths.append(root.joinpath(*parts[1:]) if root else Path(entry["path"]))
+    return paths
+
+
 def task_build_chartbook_site():
     """Compile Sphinx Docs"""
     notebook_scripts = [
@@ -510,6 +540,7 @@ def task_build_chartbook_site():
         "./README.md",
         "./chartbook.toml",
         *notebook_scripts,
+        *chartbook_paths(),
     ]
 
     return {
