@@ -419,6 +419,8 @@ def task_compile_latex_docs():
         TABLES_DIR / "table_4.tex",
         FUNNEL_TABLE,
         TABLES_DIR / "box_r2_coverage.tex",
+        TABLES_DIR / "box_quote_rule.tex",
+        TABLES_DIR / "box_vs_zerocd.tex",
     ]
     targets = ["./reports/report.pdf"]
 

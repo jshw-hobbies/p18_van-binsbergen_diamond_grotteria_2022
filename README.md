@@ -139,6 +139,10 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
 - **Futures-implied stand-ins.** From 2010, rates implied by fed funds futures stand
   in for OIS where Bloomberg data is missing. Futures are not swaps: they settle on a
   monthly average rate and carry a small convexity bias.
+- **No Bloomberg data: OIS and GC repo are n/a.** The paper's OIS and GC repo rates
+  come from Bloomberg. Vendor data cannot be committed, so a fresh clone could not
+  rebuild them; we leave those rows of Tables 1 and 2 empty and show the paper's
+  values beside them. Their replication tests fail as a result.
 - **LIBOR from the OptionMetrics zero curve.** The paper's LIBOR rows are LIBOR
   quotes. We use OptionMetrics' zero-coupon curve (`zerocd`), which is built from
   LIBOR deposits and Eurodollar futures. At 6 and 12 months it sits below the paper's
