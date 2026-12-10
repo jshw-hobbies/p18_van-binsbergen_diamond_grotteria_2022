@@ -40,6 +40,15 @@ and so do the coefficients.
   bid-ask spread is 0, i.e. a spread of 100% of the mid, far outside the data.
 - t-stats: reported, not tested. They depend on the standard errors, which the
   paper doesn't specify.
+
+Table 11 (domain C) takes the Tables 1 and 3 rules above: means within 10bp,
+standard deviations within 30%. Those rules were committed before any results, but
+Table 11 was added after we had seen our 6-month spread, so for this table the
+tolerance was not set blind. It is also weak: 10bp is wider than the paper's own
+mean for the 6-month spread, so the mean test can hardly fail. Our mean is well
+below the paper's; the README and the report state that gap instead. Rows we do not
+build (STRIP, on-the-run, notes vs bonds) get no row in table_11.parquet, so their
+tests fail, as for OIS in Table 1: a finding to report, not a test to skip.
 """
 
 import functools
