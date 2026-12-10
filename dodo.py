@@ -39,6 +39,7 @@ DOIT_CONFIG = {
     "default_tasks": [
         "config",
         "pull_databento",
+        "calc_fomc_surprises",
         "pull_optionmetrics",
         "clean_options",
         "calc_box_rates",
@@ -300,8 +301,13 @@ def task_calc_fomc_surprises():
     """Fed funds futures surprises for each FOMC announcement"""
     return {
         "actions": ["python ./src/calc_fomc_surprises.py"],
-        "file_dep": ["./src/calc_fomc_surprises.py", FOMC_CALENDAR, ZQ_EVENT_TRADES],
-        "targets": [FOMC_SURPRISES],
+        "file_dep": [
+            "./src/calc_fomc_surprises.py",
+            FOMC_CALENDAR,
+            ZQ_EVENT_TRADES,
+            FUTURES_DAILY,
+        ],
+        "targets": [FOMC_SURPRISES, DATA_DIR / "fomc_surprises_overlap.parquet"],
         "clean": True,
     }
 
