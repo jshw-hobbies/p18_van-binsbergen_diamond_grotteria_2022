@@ -420,38 +420,25 @@ def task_run_notebooks():
 
 
 def task_compile_latex_docs():
-    """Compile the LaTeX documents to PDFs"""
+    """Compile the LaTeX report to a PDF"""
+    # The report typesets a placeholder for any table that doesn't exist yet, so
+    # it compiles from a fresh clone. List a table here only once its subtask is in
+    # default_tasks: doit then builds it before the report. Listing one whose
+    # inputs aren't on main would make the report task fail.
     file_dep = [
-        "./reports/report_example.tex",
-        "./reports/my_article_header.sty",
-        "./reports/slides_example.tex",
-        "./reports/my_beamer_header.sty",
-        "./reports/my_common_header.sty",
-        "./reports/report_simple_example.tex",
-        "./reports/slides_simple_example.tex",
-        # Generated inputs go here (tables and charts in OUTPUT_DIR). The reports
-        # typeset a placeholder for a missing one instead of failing, so list
-        # them here to have doit build them first.
+        "./reports/report.tex",
+        TABLES_DIR / "table_4.tex",
+        FUNNEL_TABLE,
+        TABLES_DIR / "box_r2_coverage.tex",
+        TABLES_DIR / "box_quote_rule.tex",
+        TABLES_DIR / "box_vs_zerocd.tex",
     ]
-    targets = [
-        "./reports/report_example.pdf",
-        "./reports/slides_example.pdf",
-        "./reports/report_simple_example.pdf",
-        "./reports/slides_simple_example.pdf",
-    ]
+    targets = ["./reports/report.pdf"]
 
     return {
         "actions": [
-            # My custom LaTeX templates
-            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/report_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_example.tex",  # Clean
-            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/slides_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_example.tex",  # Clean
-            # Simple templates based on small adjustments to Overleaf templates
-            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/report_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_simple_example.tex",  # Clean
-            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/slides_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_simple_example.tex",  # Clean
+            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/report.tex",  # Compile
+            "latexmk -xelatex -halt-on-error -c -cd ./reports/report.tex",  # Clean
         ],
         "targets": targets,
         "file_dep": file_dep,
