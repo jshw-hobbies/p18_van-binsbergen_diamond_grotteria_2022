@@ -26,13 +26,20 @@ Domain A's tables
 - ``filter_funnel``: the option quotes left after each filter, F0 to F5.
 - ``box_r2_coverage``: by year, the fit of the box-rate regressions and how
   often each fixed tenor can be interpolated (a data-validation exhibit, #21).
+- ``box_quote_rule``: robustness. The box rates with and without the paper's
+  1.5x quote rule (``calc_box_rates.quote_rule``), declared in ``clean_options``
+  before any box rate was computed.
+- ``box_vs_zerocd``: validation (#7). SPX box rates against the OptionMetrics
+  zero curve, before 2008 and from 2008 on.
 
 Statistics (Tables 1, 3 and 4)
 ------------------------------
 The rows and statistics are those of ``paper_values.py``. A row is a series,
 such as ``box_spx``, or a difference ``a_minus_b``, which is computed date by
-date on the dates where both exist. Each statistic uses the dates the row has
-in the sample: ``mean``; ``std``, the sample standard deviation; and ``ar1``,
+date on the dates where both exist. A benchmark level, such as ``gsw``, uses
+only the dates where the table's box rate exists, so a panel's level and spread
+rows share one sample. Each statistic uses the dates the row has in the sample:
+``mean``; ``std``, the sample standard deviation; and ``ar1``,
 the slope of a regression of each day's value on the previous observation's.
 Rates are decimals, continuously compounded. The ``.tex`` shows our numbers,
 the paper's, and ours over the update sample (2019 to ``END_DATE``).
@@ -91,8 +98,11 @@ STATS = {
 
 
 def clip(s, sample):
-    """The part of a date-indexed series inside the sample, both ends included."""
-    start, end = SAMPLES[sample]
+    """The part of a date-indexed series inside the sample, both ends included.
+
+    ``sample`` is a name in ``SAMPLES`` or a ``(start, end)`` pair of ISO dates.
+    """
+    start, end = SAMPLES[sample] if isinstance(sample, str) else sample
     if s.empty:
         return s
     return s[(s.index >= pd.Timestamp(start)) & (s.index <= pd.Timestamp(end))]
@@ -139,14 +149,28 @@ def paper_rows(number):
     return [(table["row"], tenor_m, stats) for tenor_m in table["tenors_m"]]
 
 
+def box_row(number, tenor_m):
+    """The box-rate row of Table ``number`` at ``tenor_m``, or None if it has none."""
+    for row, t, _ in paper_rows(number):
+        if t == tenor_m and row in BOX_SERIES:
+            return row
+    return None
+
+
 def summarize(number, box, benchmarks, sample="replication"):
     """Table ``number``'s numbers over ``sample``, as ``TABLE_COLUMNS``.
 
-    A row whose series is empty in the sample gives no lines.
+    A benchmark row (``libor``, ``gsw``, ``ois``) uses only the dates where the
+    table's box rate at that tenor exists, so a panel's level rows and spread
+    rows share one sample. A row whose series is empty in the sample gives no
+    lines.
     """
     lines = []
     for row, tenor_m, stats in paper_rows(number):
         s = clip(series(row, tenor_m, box, benchmarks), sample)
+        anchor = box_row(number, tenor_m)
+        if row in BENCHMARK_SERIES and anchor is not None:
+            s = s[s.index.isin(series(anchor, tenor_m, box, benchmarks).index)]
         if s.empty:
             continue
         lines += [(row, tenor_m, stat, STATS[stat](s)) for stat in stats]
@@ -286,9 +310,7 @@ def funnel_tex(funnel):
     lines = [
         r"\begin{tabular}{l" + "rrr" * len(indexes) + "}",
         r"\toprule",
-        " & "
-        + " & ".join(rf"\multicolumn{{3}}{{c}}{{{i}}}" for i in indexes)
-        + r" \\",
+        " & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{{i}}}" for i in indexes) + r" \\",
         "Filter & " + " & ".join("In & Out & Kept" for _ in indexes) + r" \\",
         r"\midrule",
     ]
@@ -391,6 +413,162 @@ def build_box_r2_coverage(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
     print(f"[calc_tables] wrote box_r2_coverage: {len(table)} index-years")
 
 
+## Robustness: the 1.5x quote rule --------------------------------------------
+
+ROBUST_TENORS = (6, 12, 18)  # the tenors of Tables 1, 3 and 4
+
+
+def difference_stats(a, b):
+    """Statistics of ``b - a`` on the dates both series have, rates in decimals.
+
+    Returns the two means over those dates, the mean and standard deviation of
+    the difference in basis points, the mean absolute difference in basis
+    points, and the number of shared dates.
+    """
+    both = pd.concat([a.rename("a"), b.rename("b")], axis=1, join="inner").dropna()
+    diff = both["b"] - both["a"]
+    return {
+        "mean_a": both["a"].mean(),
+        "mean_b": both["b"].mean(),
+        "diff_bp": 1e4 * diff.mean(),
+        "diff_sd_bp": 1e4 * diff.std(ddof=1),
+        "abs_diff_bp": 1e4 * diff.abs().mean(),
+        "n_both": len(both),
+    }
+
+
+def quote_rule_comparison(main, robust, tenors=ROBUST_TENORS):
+    """The main box rates against the 1.5x quote-rule ones, by sample, index, tenor.
+
+    ``main`` and ``robust`` are ``box_rates_fixed_tenor`` frames, without and
+    with ``calc_box_rates.quote_rule``. ``days_pct`` is the share of the main
+    specification's days that still have a rate under the rule.
+    """
+    rows = []
+    for sample in SAMPLES:
+        for row, index in BOX_SERIES.items():
+            for tenor_m in tenors:
+                a = clip(series(row, tenor_m, main, None), sample)
+                b = clip(series(row, tenor_m, robust, None), sample)
+                stats = difference_stats(a, b)
+                days = 100 * stats["n_both"] / len(a) if len(a) else np.nan
+                rows.append(
+                    {
+                        "sample": sample,
+                        "index": index,
+                        "tenor_m": tenor_m,
+                        **stats,
+                        "days_pct": days,
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def sample_label(sample):
+    """``2004--2018`` for a name in ``SAMPLES``, or for a ``(start, end)`` pair."""
+    start, end = SAMPLES[sample] if isinstance(sample, str) else sample
+    return f"{start[:4]}--{end[:4]}"
+
+
+def quote_rule_tex(table):
+    """The quote-rule comparison as a ``tabular``: one panel per sample."""
+    lines = [
+        r"\begin{tabular}{llrrrrr}",
+        r"\toprule",
+        r" & & \multicolumn{2}{c}{Mean rate (\%)}"
+        r" & \multicolumn{2}{c}{Rule $-$ main (bp)} & Days \\",
+        r"Index & Tenor & Main & 1.5$\times$ rule & Mean & St. dev."
+        r" & kept (\%) \\",
+    ]
+    for sample, panel in table.groupby("sample", sort=False):
+        lines += [
+            r"\midrule",
+            rf"\multicolumn{{7}}{{l}}{{\textit{{{sample_label(sample)}}}}} \\",
+        ]
+        for r in panel.itertuples():
+            cells = [
+                fmt(100 * r.mean_a, 2),
+                fmt(100 * r.mean_b, 2),
+                fmt(r.diff_bp, 2),
+                fmt(r.diff_sd_bp, 2),
+                fmt(r.days_pct, 1),
+            ]
+            lines.append(f"{r.index} & {r.tenor_m}m & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
+def build_box_quote_rule(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
+    """Robustness: box rates with and without the paper's 1.5x quote rule."""
+    robust = pd.read_parquet(
+        Path(data_dir) / "box_rates_fixed_tenor_quote_rule.parquet"
+    )
+    table = quote_rule_comparison(read_box(data_dir), robust)
+    Path(tables_dir).mkdir(parents=True, exist_ok=True)
+    (Path(tables_dir) / "box_quote_rule.tex").write_text(
+        quote_rule_tex(table), encoding="utf-8"
+    )
+    print(f"[calc_tables] wrote box_quote_rule: {len(table)} lines")
+
+
+## Validation: SPX box rates against the OptionMetrics zero curve --------------
+
+## Before 2008, bank credit risk was small, so the box rate should sit close to
+## OptionMetrics' LIBOR-based zero curve (issue #7). From 2008 on, the two can
+## part. Fixed before the comparison was first run.
+ZEROCD_PERIODS = (("2004-01-01", "2007-12-31"), ("2008-01-01", REPLICATION_END))
+
+
+def box_vs_zerocd(box, benchmarks, periods=ZEROCD_PERIODS, tenors=ROBUST_TENORS):
+    """SPX box rates against ``libor_om`` (the zero curve), by period and tenor."""
+    rows = []
+    for period in periods:
+        for tenor_m in tenors:
+            a = clip(series("libor", tenor_m, box, benchmarks), period)
+            b = clip(series("box_spx", tenor_m, box, benchmarks), period)
+            rows.append(
+                {"period": period, "tenor_m": tenor_m, **difference_stats(a, b)}
+            )
+    return pd.DataFrame(rows)
+
+
+def box_vs_zerocd_tex(table):
+    """The zero-curve check as a ``tabular``: one line per period and tenor."""
+    lines = [
+        r"\begin{tabular}{llrrrrrr}",
+        r"\toprule",
+        r" & & \multicolumn{2}{c}{Mean rate (\%)}"
+        r" & \multicolumn{3}{c}{Box $-$ zero curve (bp)} & \\",
+        r"Period & Tenor & SPX box & Zero curve & Mean & St. dev. & Mean abs."
+        r" & Days \\",
+        r"\midrule",
+    ]
+    for r in table.itertuples():
+        cells = [
+            fmt(100 * r.mean_b, 2),
+            fmt(100 * r.mean_a, 2),
+            fmt(r.diff_bp, 2),
+            fmt(r.diff_sd_bp, 2),
+            fmt(r.abs_diff_bp, 2),
+            f"{r.n_both:,}".replace(",", "{,}"),
+        ]
+        lines.append(
+            f"{sample_label(r.period)} & {r.tenor_m}m & " + " & ".join(cells) + r" \\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
+def build_box_vs_zerocd(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
+    """Validation: SPX box rates against the OptionMetrics zero curve."""
+    table = box_vs_zerocd(read_box(data_dir), read_benchmarks(data_dir))
+    Path(tables_dir).mkdir(parents=True, exist_ok=True)
+    (Path(tables_dir) / "box_vs_zerocd.tex").write_text(
+        box_vs_zerocd_tex(table), encoding="utf-8"
+    )
+    print(f"[calc_tables] wrote box_vs_zerocd: {len(table)} lines")
+
+
 ## Running --------------------------------------------------------------------
 
 BUILDERS = {
@@ -399,6 +577,8 @@ BUILDERS = {
     "table_4": build_table_4,
     "filter_funnel": build_filter_funnel,
     "box_r2_coverage": build_box_r2_coverage,
+    "box_quote_rule": build_box_quote_rule,
+    "box_vs_zerocd": build_box_vs_zerocd,
 }
 
 

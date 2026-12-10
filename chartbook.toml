@@ -107,3 +107,35 @@ bill type is found from the data (longest original maturity of at most 400 days)
 """
 [charts]
 
+[dataframes.futures_daily]
+name = "Futures daily bars"
+description = "Daily bars of the outright ZQ, SR1, SR3 and GE futures contracts, 2010-06-06 to 2025-08-29"
+sources = ["Databento (CME Globex, GLBX.MDP3)"]
+pull_method = "src/pull_databento.py"
+tags = ["Futures", "Fed funds", "SOFR", "Eurodollar"]
+date_col = "date"
+path = "./_data/futures_daily.parquet"
+docs = """
+One row per outright contract per UTC day, from `ohlcv-1d`: `date, parent, symbol,
+contract_month, open, high, low, close, volume`. Prices are index points (the
+implied rate in percent is `100 - price`). `date` is a UTC day, so `close` is the
+last trade before 8 pm ET, not the settlement price. `contract_month` resolves the
+one-digit year of the symbol, which is reused every ten years. Calendar spreads are
+dropped. The checks are in the `src/pull_databento.py` docstring.
+"""
+
+[dataframes.zq_event_trades]
+name = "ZQ trades around FOMC announcements"
+description = "Every outright ZQ trade within 120 minutes of each FOMC announcement from 2010-06-23"
+sources = ["Databento (CME Globex, GLBX.MDP3)", "Federal Reserve (announcement times, hand-built)"]
+pull_method = "src/pull_databento.py, windows from data_manual/fomc_announcements.csv"
+tags = ["Futures", "Fed funds", "FOMC", "Intraday"]
+date_col = "ts_utc"
+path = "./_data/zq_event_trades.parquet"
+docs = """
+`event_id, ts_utc, ts_et, symbol, price, size`. `event_id` is the announcement date
+as in the calendar; `ts_utc` and `ts_et` are the same instant in UTC and in US
+Eastern. 123 windows, 1,012,602 trades. 122 of the 123 have a trade at least 10
+minutes before and 20 minutes after the announcement; the exception is the Sunday
+2020-03-15 announcement, which comes before Globex reopens.
+"""

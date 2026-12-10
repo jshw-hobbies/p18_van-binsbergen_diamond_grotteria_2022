@@ -38,6 +38,7 @@ DOIT_CONFIG = {
     "dep_file": "./.doit-db.sqlite",
     "default_tasks": [
         "config",
+        "pull_databento",
         "pull_optionmetrics",
         "pull_crsp_treasury",
         "clean_options",
@@ -45,10 +46,12 @@ DOIT_CONFIG = {
         "calc_tables:table_4",
         "calc_tables:filter_funnel",
         "calc_tables:box_r2_coverage",
+        "calc_tables:box_quote_rule",
         "pull_gsw",
         "pull_fred",
         "pull_zerocd",
         "calc_benchmarks",
+        "calc_tables:box_vs_zerocd",
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",
@@ -336,6 +339,14 @@ TABLE_TASKS = {
     "box_r2_coverage": (
         [BOX_RATES_BY_EXPIRY, BOX_RATES_FIXED_TENOR],
         [TABLES_DIR / "box_r2_coverage.tex"],
+    ),
+    "box_quote_rule": (
+        [BOX_RATES_FIXED_TENOR, BOX_RATES_FIXED_TENOR_QUOTE_RULE],
+        [TABLES_DIR / "box_quote_rule.tex"],
+    ),
+    "box_vs_zerocd": (
+        [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
+        [TABLES_DIR / "box_vs_zerocd.tex"],
     ),
 }
 
