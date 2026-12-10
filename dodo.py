@@ -56,6 +56,7 @@ DOIT_CONFIG = {
         ## (its OIS rows are empty without Bloomberg, and its LIBOR rows are a
         ## deviation); table_3 passes every replication test.
         "calc_tables:table_3",
+        "calc_tables:gsw_vs_cmt",
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",
@@ -357,6 +358,7 @@ TABLE_TASKS = {
         [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
         [TABLES_DIR / "box_vs_zerocd.tex"],
     ),
+    "gsw_vs_cmt": ([BENCHMARK_RATES], [TABLES_DIR / "gsw_vs_cmt.tex"]),
 }
 
 
@@ -432,6 +434,8 @@ def task_compile_latex_docs():
         TABLES_DIR / "box_r2_coverage.tex",
         TABLES_DIR / "box_quote_rule.tex",
         TABLES_DIR / "box_vs_zerocd.tex",
+        TABLES_DIR / "table_3.tex",
+        TABLES_DIR / "gsw_vs_cmt.tex",
     ]
     targets = ["./reports/report.pdf"]
 

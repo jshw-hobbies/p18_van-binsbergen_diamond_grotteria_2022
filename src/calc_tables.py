@@ -31,6 +31,9 @@ Domain A's tables
   before any box rate was computed.
 - ``box_vs_zerocd``: validation (#7). SPX box rates against the OptionMetrics
   zero curve, before 2008 and from 2008 on.
+- ``gsw_vs_cmt``: validation (#21). GSW zero-coupon yields against FRED's
+  constant-maturity Treasury yields, both from ``benchmark_rates``, by sample and
+  tenor. Domain B.
 
 Statistics (Tables 1, 3 and 4)
 ------------------------------
@@ -569,6 +572,77 @@ def build_box_vs_zerocd(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
     print(f"[calc_tables] wrote box_vs_zerocd: {len(table)} lines")
 
 
+## Validation: GSW against constant-maturity Treasury yields (domain B) -------
+
+## Two Treasury curves from different sources: GSW zero-coupon yields, fitted to
+## off-the-run notes and bonds, and FRED's constant-maturity (CMT) par yields, read
+## off on-the-run securities (bills at the short end). They should be close but
+## not equal: the gap measures how far our Treasury benchmark depends on the
+## choice of curve.
+CMT_TENORS = (3, 6, 12, 18, 30)  # every fixed tenor of the box rates
+
+
+def benchmark_series(benchmarks, source, tenor_m):
+    """One source of ``benchmark_rates`` at one tenor, indexed by date."""
+    df = benchmarks[
+        (benchmarks["source"] == source) & (benchmarks["tenor_m"] == tenor_m)
+    ]
+    return df.set_index("date")["rate"].sort_index().dropna()
+
+
+def gsw_vs_cmt(benchmarks, samples=("replication", "update"), tenors=CMT_TENORS):
+    """GSW minus CMT, by sample and tenor: ``difference_stats`` plus the largest gap."""
+    rows = []
+    for sample in samples:
+        for tenor_m in tenors:
+            cmt = clip(benchmark_series(benchmarks, "cmt", tenor_m), sample)
+            gsw = clip(benchmark_series(benchmarks, "gsw", tenor_m), sample)
+            stats = difference_stats(cmt, gsw)  # b - a: GSW minus CMT
+            both = pd.concat([cmt, gsw], axis=1, join="inner").dropna()
+            gap = (both.iloc[:, 1] - both.iloc[:, 0]).abs()
+            stats["max_abs_bp"] = 1e4 * gap.max() if len(gap) else np.nan
+            rows.append({"sample": sample, "tenor_m": tenor_m, **stats})
+    return pd.DataFrame(rows)
+
+
+def gsw_vs_cmt_tex(table):
+    """The GSW against CMT check as a ``tabular``: one line per sample and tenor."""
+    lines = [
+        r"\begin{tabular}{llrrrrrrr}",
+        r"\toprule",
+        r" & & \multicolumn{2}{c}{Mean yield (\%)}"
+        r" & \multicolumn{4}{c}{GSW $-$ CMT (bp)} & \\",
+        r"Sample & Tenor & GSW & CMT & Mean & St. dev. & Mean abs. & Max abs."
+        r" & Days \\",
+        r"\midrule",
+    ]
+    for r in table.itertuples():
+        cells = [
+            fmt(100 * r.mean_b, 2),
+            fmt(100 * r.mean_a, 2),
+            fmt(r.diff_bp, 1),
+            fmt(r.diff_sd_bp, 1),
+            fmt(r.abs_diff_bp, 1),
+            fmt(r.max_abs_bp, 1),
+            f"{r.n_both:,}".replace(",", "{,}"),
+        ]
+        lines.append(
+            f"{sample_label(r.sample)} & {r.tenor_m}m & " + " & ".join(cells) + r" \\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
+def build_gsw_vs_cmt(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
+    """Validation: GSW zero-coupon yields against constant-maturity Treasury yields."""
+    table = gsw_vs_cmt(read_benchmarks(data_dir))
+    Path(tables_dir).mkdir(parents=True, exist_ok=True)
+    (Path(tables_dir) / "gsw_vs_cmt.tex").write_text(
+        gsw_vs_cmt_tex(table), encoding="utf-8"
+    )
+    print(f"[calc_tables] wrote gsw_vs_cmt: {len(table)} lines")
+
+
 ## Running --------------------------------------------------------------------
 
 BUILDERS = {
@@ -579,6 +653,7 @@ BUILDERS = {
     "box_r2_coverage": build_box_r2_coverage,
     "box_quote_rule": build_box_quote_rule,
     "box_vs_zerocd": build_box_vs_zerocd,
+    "gsw_vs_cmt": build_gsw_vs_cmt,
 }
 
 
