@@ -64,20 +64,24 @@ Branch protection applies to everyone, admins included:
 - **Feeds** every other domain. `clean_option_pairs` feeds D, and `box_rates_fixed_tenor` feeds the tables
   of B, C and D.
 
-**Status, as of 2026-12-09:**
+**Status, as of 2026-12-09, 5:30pm:**
 
-- `pull_optionmetrics` is merged (#29).
-- The paper values and tolerances are merged (#33).
-- `clean_options` (#34) and `calc_box_rates` (#36) are waiting for an approval. #36 is built on #30 and
-  #34, so merging it with a merge commit lands all three.
+- On `main`:
+  - `pull_optionmetrics` (#29), the paper values and tolerances (#33), `clean_options` (#34),
+    `calc_box_rates` (#36) and the synthetic test (#30);
+  - in `calc_tables`, Tables 1, 3 and 4, the filter funnel, the R² and coverage exhibit, the quote-rule
+    robustness table and the box against zero-curve check (#40, #43, #47).
+- Results: Tables 3 and 4 pass every replication test. In Table 1, the box and GSW rows pass.
+- Domain A's report text is in #48, which goes into #44.
 
 **Remaining:**
 
-- [x] Get #33 merged.
-- [ ] Get #34 and #36 merged, with #30.
-- [ ] In `calc_tables`: Table 4, the filter-funnel table, and the box rows of Tables 1 and 3.
-- [ ] The R² and coverage exhibit.
-- [ ] The report section on the options data, the filters and the estimator; the README deviations.
+- [x] Get #33, #34 and #36 merged, with #30.
+- [x] In `calc_tables`: Tables 1, 3 and 4, the filter funnel, the R² exhibit, the quote rule and the
+      zero-curve check.
+- [x] Table 3 in `default_tasks`.
+- [ ] Domain A's report text (#48).
+- [ ] Table 1's OIS and LIBOR rows are benchmark rows, so they're now B's (see below).
 
 ## B. Benchmark rates and the report (Adam)
 
@@ -92,22 +96,30 @@ Branch protection applies to everyone, admins included:
 - **Also owns** the LaTeX report (#20).
 - **Depends on** C's `pull_databento` for the futures-implied rates.
 
-**Status, as of 2026-12-09:**
+**Status, as of 2026-12-09, 2pm:**
 
-- `calc_benchmarks` (#24), `pull_zerocd` (#25), `pull_fred` (#27) and `pull_gsw` (#28) are open and not
-  reviewed.
+- `calc_benchmarks` (#24) is approved, but it has merge conflicts with `main`.
+- `pull_zerocd` (#25), `pull_fred` (#27) and `pull_gsw` (#28) are open and also have conflicts.
   - #24 contains #25, #27 and #28, so close either #24 or the other three.
-  - #28 has a merge conflict.
   - `pull_zerocd` hasn't been run against WRDS yet.
 - The `settings.config` fix (#26) is approved but not merged.
+- #24–#28 and #26 have merged since, and `benchmark_rates` builds. Table 1 has 15 failing replication
+  tests: 10 for OIS, which has no data without Bloomberg, and 5 for LIBOR, which is the OptionMetrics zero
+  curve, not LIBOR quotes.
 
 **Remaining:**
 
 - [ ] Get #24–#28 reviewed and merged.
 - [ ] Run `pull_zerocd` on WRDS. It sends a Duo push, so ask the human first.
-- [ ] Export OIS and GC repo from a Bloomberg terminal in the lab into `DATA_DIR/manual/`. Table 1's OIS
-      rows and Table 2 need them.
-- [ ] In `calc_tables`: Table 2, and the benchmark rows of Tables 1 and 3.
+- **Bloomberg is not being pulled** (team decision, 2026-12-09). OIS and GC repo are reported as n/a; OIS
+  gets a futures-implied stand-in from 2010. LIBOR (the OptionMetrics zero curve) is reported as a deviation.
+- [ ] Table 1 (handed over from A on 2026-12-09; the box and GSW rows pass):
+  - the futures-implied OIS stand-in (`zq_implied`, after #39). Show it in Table 1 as its own labelled
+    row, untested, since the paper's numbers start in 2004;
+  - the LIBOR deviation in the README's deviations section (the report already has it);
+  - the team's decision on how failing replication tests affect `doit`; then `calc_tables:table_1` joins
+    `default_tasks`.
+- [ ] In `calc_tables`: Table 2.
 - [ ] The validation exhibits above.
 - [ ] The LaTeX report (#20):
   - every number comes in through `\input`;
@@ -127,10 +139,10 @@ Branch protection applies to everyone, admins included:
 - **Also owns** CI (`.github/workflows/`).
 - **Feeds** B, with the daily futures bars from `pull_databento`.
 
-**Status, as of 2026-12-09:**
+**Status, as of 2026-12-09, 2pm:**
 
-- The FOMC calendar (#35) is open and ready for review.
-- The other four modules haven't been started.
+- The FOMC calendar (#35) and `pull_databento` (#39) are open and waiting for review.
+- `pull_crsp_treasury`, `calc_fomc_surprises` and `calc_treasury_arbitrage` haven't been started.
 
 **Remaining:**
 
@@ -152,13 +164,15 @@ Branch protection applies to everyone, admins included:
 - **Exhibits:** Table 7, how bid-ask spreads affect the estimated rates; the extension's table and chart.
 - **Also owns** the ChartBook site, the notebook walkthrough and GitHub Pages (#18).
 
-**Status, as of 2026-12-09:** the synthetic test (#30), `calc_bidask` (#31) and the extension (#32) are all
-approved but not merged. #31 and #32 are behind `main`.
+**Status, as of 2026-12-09, 2pm:**
+
+- The synthetic test (#30), `calc_bidask` (#31) and the extension (#32) are merged.
+- The Table 7 paper values (#38) are approved, but behind `main`.
 
 **Remaining:**
 
-- [ ] Merge #31 and #32. Click "Update branch" first, and ask for a quick re-approval if that dismissed
-      the old one. #30 lands with #36.
+- [x] Merge #31 and #32.
+- [ ] Merge #38 (click "Update branch" first).
 - [ ] #32's follow-ups:
   - fix the `rate_mid` docstring;
   - add the module and its output to `CLAUDE.md`'s module map and data contracts;
@@ -170,9 +184,13 @@ approved but not merged. #31 and #32 are behind `main`.
 
 ## Shared
 
-- [ ] `calc_tables` (#19): each owner adds the functions for their own tables. Each table also writes
-      `OUTPUT_DIR/tables/table_{N}.parquet`, with columns `row, tenor_m, stat, value`, which
-      `test_replication.py` reads.
+- [ ] `calc_tables` (#19): each owner adds their own tables. Tables 1, 3 and 4, the filter funnel and the
+      R² exhibit are done (domain A). To add a table:
+  - write a builder in `calc_tables.BUILDERS`;
+  - add a line to `TABLE_TASKS` in `dodo.py`, which makes a `doit calc_tables:<name>` subtask;
+  - once its inputs are on `main`, add the subtask to `default_tasks`;
+  - for a table in `paper_values.py`, `summarize` and `write_paper_table` already write
+    `table_{N}.parquet`, which `test_replication.py` reads, and a `.tex` with ours beside the paper's.
 - [ ] The report (#20), led by B: each owner writes the section on their own domain.
 - [ ] A fresh-clone run (#23): someone clones `main` into a new folder, runs `uv sync` and `uv run doit`,
       and fixes every manual step the README doesn't cover.
