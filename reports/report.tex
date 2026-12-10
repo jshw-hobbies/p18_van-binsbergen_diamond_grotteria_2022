@@ -520,6 +520,9 @@ needed for the pulls; Bloomberg exports are optional. The paper's numbers were
 typed by hand into \path{src/paper_values.py}, and the tolerance tests were
 committed before any result, so the repository's history shows that neither was
 tuned to our estimates.
+A failing unit test stops \texttt{doit}; a failing replication test does not.
+The replication tests run separately and their failures are listed and saved,
+because some fail by design (Section~\ref{sec:deviations}).
 
 \begin{thebibliography}{9}
 \bibitem{gsw2007}
