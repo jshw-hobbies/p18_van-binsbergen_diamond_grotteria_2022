@@ -1,0 +1,28 @@
+# finm32800_p18 Risk-Free Interest Rates
+
+> A ChartBook pipeline, `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022`.
+
+What it says of itself: “Replication of van Binsbergen, Diamond and Grotteria (2022), Risk-free interest rates”
+
+Each line links a page of this site, relative to this file, then gives the record's ID and, in quotation marks, what its owner wrote of it. Every record, with its fields, inputs and content hashes, is in [index.json](index.json).
+
+An ID is `pipeline:name` for a dataframe, `pipeline:chart/name` for a chart, `pipeline:model/name` for a model and `pipeline:file/name` for files. Inside that pipeline, an asset is named without the pipeline (`chartbook path name`, `chartbook path model/name`, `data.load("name")`, `assets.files("file/name")`); in another pipeline that declares it in `[dependencies]` and has pinned it, by the dependency's key, a colon and the name. Through a catalog that lists it: `data.load(pipeline="pipeline", dataframe="name", catalog_path="...")`.
+
+## Pipelines
+
+- [finm32800_p18 Risk-Free Interest Rates](index.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022`. “Replication of van Binsbergen, Diamond and Grotteria (2022), Risk-free interest rates”
+
+## Dataframes
+
+- [Benchmark rates](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/benchmark_rates.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates`. “Treasury, LIBOR-implied, T-bill, CMT, SOFR and EFFR rates on the box-rate tenors”
+- [Daily bid-ask spreads](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/bidask_daily.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily`. “Daily median relative bid-ask spread of SPX and DJX options, by calls and puts”
+- [Executable box rates (extension)](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_executable_by_expiry.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry`. “SPX and DJX box rates at executable quotes: lending at the asks, borrowing at the bids”
+- [Box rates by expiry](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_by_expiry.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry`. “SPX and DJX box-spread rates for each date and expiry: Theil-Sen, with OLS diagnostics”
+- [Box rates at fixed tenors](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_fixed_tenor.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor`. “SPX and DJX box rates at 3, 6, 12, 18 and 30 months, interpolated between expiries”
+- [FOMC surprises](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises`. “Fed funds futures surprise at each FOMC announcement, with the 7-day rule”
+- [FOMC surprises, intraday against daily](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises_overlap.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap`. “The events that have both an intraday and a daily Databento surprise, for the validation exhibit”
+- [Treasury market spreads](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/treasury_spreads.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads`. “Daily Treasury spreads for Table 11, in basis points; so far the 6-month spread”
+
+## Charts
+
+- [Executable box rates, 12 months (extension)](cb/charts/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022.extension_band_12m.html): `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:chart/extension_band_12m`. “SPX and DJX 12-month box rates at the asks (lending), mids and bids (borrowing)”

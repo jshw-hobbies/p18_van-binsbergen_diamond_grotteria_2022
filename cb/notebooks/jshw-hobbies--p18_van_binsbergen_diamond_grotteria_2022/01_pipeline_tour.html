@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>01. A tour of the pipeline: from option quotes to risk-free rates &#8212; finm32800_p18 Risk-Free Interest Rates</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../../_static/documentation_options.js?v=b9472d72"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cb/notebooks/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/01_pipeline_tour';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="../../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Chart List" href="../../charts.html" />
+    <link rel="prev" title="Methodology" href="../../../project_overview/methodology.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.png" class="logo__image only-light" alt="finm32800_p18 Risk-Free Interest Rates - Home"/>
+    <img src="../../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="finm32800_p18 Risk-Free Interest Rates - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    finm32800_p18 Risk-Free Interest Rates
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../project_overview.html">Project Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/goals.html">Goals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/data_sources.html">Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/methodology.html">Methodology</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">01. A tour of the pipeline: from option quotes to risk-free rates</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/benchmark_rates.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates</span></code> - Benchmark rates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/bidask_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily</span></code> - Daily bid-ask spreads</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_executable_by_expiry.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry</span></code> - Executable box rates (extension)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_by_expiry.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry</span></code> - Box rates by expiry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_fixed_tenor.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor</span></code> - Box rates at fixed tenors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises</span></code> - FOMC surprises</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises_overlap.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap</span></code> - FOMC surprises, intraday against daily</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/treasury_spreads.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads</span></code> - Treasury market spreads</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="../../charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="../../charts/index/category/bid-ask-spreads.html">Bid-Ask Spreads (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/box-spreads.html">Box Spreads (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/extension.html">Extension (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/interest-rates.html">Interest Rates (1)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="../../../_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="../../charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="../../charts/index/tag/optionmetrics-ivydb-us-wrds.html">OptionMetrics IvyDB US (WRDS)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../../_sources/cb/notebooks/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/01_pipeline_tour.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>01. A tour of the pipeline: from option quotes to risk-free rates</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-box-spread-pays-a-fixed-amount">1. A box spread pays a fixed amount</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cleaning-the-quotes">2. Cleaning the quotes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#one-days-cross-section">3. One day’s cross-section</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#box-rates-over-time-and-the-convenience-yield">4. Box rates over time, and the convenience yield</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-7-do-bid-ask-spreads-distort-the-rates">5. Table 7: do bid-ask spreads distort the rates?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-extension-rates-a-trader-can-actually-get">6. The extension: rates a trader can actually get</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-everything-goes">Where everything goes</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="a-tour-of-the-pipeline-from-option-quotes-to-risk-free-rates">
+<h1>01. A tour of the pipeline: from option quotes to risk-free rates<a class="headerlink" href="#a-tour-of-the-pipeline-from-option-quotes-to-risk-free-rates" title="Link to this heading">#</a></h1>
+<p>This notebook walks through our replication of van Binsbergen, Diamond and
+Grotteria, “Risk-Free Interest Rates” (NBER WP 26138, 2019), one stage at a
+time. Each section reads a file the pipeline (<code class="docutils literal notranslate"><span class="pre">doit</span></code>) has already built in
+<code class="docutils literal notranslate"><span class="pre">DATA_DIR</span></code> and shows what it holds:</p>
+<ol class="arabic simple">
+<li><p>Why a box spread’s price is a risk-free discount factor (synthetic example).</p></li>
+<li><p>Cleaning the option quotes (<code class="docutils literal notranslate"><span class="pre">clean_options</span></code>, the filter funnel).</p></li>
+<li><p>One day’s cross-section: the box rate as a slope (<code class="docutils literal notranslate"><span class="pre">calc_box_rates</span></code>).</p></li>
+<li><p>Box rates over time, and the convenience yield over Treasuries.</p></li>
+<li><p>Table 7: do bid-ask spreads distort the estimated rates? (<code class="docutils literal notranslate"><span class="pre">calc_bidask</span></code>)</p></li>
+<li><p>The extension: box rates at prices a trader can actually get.</p></li>
+</ol>
+<p>Rates are decimals, continuously compounded, on ACT/365 unless a label says
+otherwise.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="c1"># Kaleido (plotly's static-image engine) warns that its version doesn't match</span>
+<span class="c1"># plotly's. We never export static images here, and the warning prints the</span>
+<span class="c1"># local path of the installed package, which must not end up on the published</span>
+<span class="c1"># site. So hide it before plotly loads kaleido.</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">UserWarning</span><span class="p">,</span> <span class="n">module</span><span class="o">=</span><span class="s2">"kaleido"</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">plotly.express</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">px</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">plotly.graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span>  <span class="c1"># noqa: E402</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">calc_box_rates</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cbr</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">calc_tables</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ct</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">REPLICATION_END</span><span class="p">,</span> <span class="n">START_DATE</span><span class="p">,</span> <span class="n">config</span>  <span class="c1"># noqa: E402</span>
+
+<span class="n">DATA_DIR</span> <span class="o">=</span> <span class="n">config</span><span class="p">(</span><span class="s2">"DATA_DIR"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.float_format"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">,.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="a-box-spread-pays-a-fixed-amount">
+<h2>1. A box spread pays a fixed amount<a class="headerlink" href="#a-box-spread-pays-a-fixed-amount" title="Link to this heading">#</a></h2>
+<p>Buy a call and sell a put at strike <span class="math notranslate nohighlight">\(K_1\)</span>, sell a call and buy a put at
+<span class="math notranslate nohighlight">\(K_2 &gt; K_1\)</span>. Whatever the index does, the position pays <span class="math notranslate nohighlight">\(K_2 - K_1\)</span> at
+expiry. So its price today is <span class="math notranslate nohighlight">\((K_2 - K_1)\,e^{-rT}\)</span>, and <span class="math notranslate nohighlight">\(r\)</span> is a risk-free
+rate implied by option prices alone, with no Treasury in it.</p>
+<p>Equivalently, by put-call parity, <span class="math notranslate nohighlight">\(P - C = K e^{-rT} - S e^{-qT}\)</span> at every
+strike: plotted against <span class="math notranslate nohighlight">\(K\)</span>, put minus call is a straight line whose slope is
+the discount factor <span class="math notranslate nohighlight">\(e^{-rT}\)</span>. The paper’s estimators fit that slope across
+all strikes. Below, a synthetic chain priced at exactly 3% comes back as 3%.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">r_true</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">spot</span><span class="p">,</span> <span class="n">ttm</span> <span class="o">=</span> <span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">4000.0</span><span class="p">,</span> <span class="mf">1.0</span>
+<span class="n">strikes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">3000.0</span><span class="p">,</span> <span class="mf">5001.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>
+<span class="n">put_minus_call</span> <span class="o">=</span> <span class="n">strikes</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">r_true</span> <span class="o">*</span> <span class="n">ttm</span><span class="p">)</span> <span class="o">-</span> <span class="n">spot</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">q</span> <span class="o">*</span> <span class="n">ttm</span><span class="p">)</span>
+
+<span class="n">rate</span> <span class="o">=</span> <span class="n">cbr</span><span class="o">.</span><span class="n">theil_sen_rate</span><span class="p">(</span><span class="n">strikes</span><span class="p">,</span> <span class="n">put_minus_call</span><span class="p">,</span> <span class="n">ttm</span><span class="p">)</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="n">strikes</span><span class="p">,</span>
+    <span class="n">y</span><span class="o">=</span><span class="n">put_minus_call</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="s2">"Strike K"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="s2">"Put minus call"</span><span class="p">},</span>
+    <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Synthetic chain at 3%: the slope gives r = </span><span class="si">{</span><span class="n">rate</span><span class="si">:</span><span class="s2">.4%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">template</span><span class="o">=</span><span class="s2">"plotly_white"</span><span class="p">)</span>
+<span class="n">fig</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+</section>
+<section id="cleaning-the-quotes">
+<h2>2. Cleaning the quotes<a class="headerlink" href="#cleaning-the-quotes" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pull_optionmetrics</span></code> pulls SPX and DJX end-of-day quotes from OptionMetrics,
+one year at a time. <code class="docutils literal notranslate"><span class="pre">clean_options</span></code> keeps standard AM-settled contracts with
+30 to 1278 days to expiry, both legs quoted with a positive bid below the ask,
+matched into call-put pairs, and at least 5 strikes per date and expiry. Each
+filter’s rationale is in the <code class="docutils literal notranslate"><span class="pre">clean_options</span></code> docstring. The funnel shows how
+many quotes each filter keeps.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">funnel</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"option_filter_funnel.parquet"</span><span class="p">)</span>
+<span class="n">funnel</span><span class="p">[</span><span class="s2">"kept_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">funnel</span><span class="p">[</span><span class="s2">"rows_out"</span><span class="p">]</span> <span class="o">/</span> <span class="n">funnel</span><span class="p">[</span><span class="s2">"rows_in"</span><span class="p">]</span>
+<span class="n">funnel</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>index</th>
+      <th>filter</th>
+      <th>rows_in</th>
+      <th>rows_out</th>
+      <th>kept_pct</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>SPX</td>
+      <td>F0 SQL maturity window</td>
+      <td>47379142</td>
+      <td>35523297</td>
+      <td>74.97666</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>SPX</td>
+      <td>F1 universe</td>
+      <td>35523297</td>
+      <td>15276498</td>
+      <td>43.00417</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>SPX</td>
+      <td>F2 valid quotes</td>
+      <td>15276498</td>
+      <td>14772660</td>
+      <td>96.70187</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>SPX</td>
+      <td>F3 maturity</td>
+      <td>14772660</td>
+      <td>13974929</td>
+      <td>94.59995</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>SPX</td>
+      <td>F4 pairs</td>
+      <td>13974929</td>
+      <td>13545908</td>
+      <td>96.93007</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>SPX</td>
+      <td>F5 depth</td>
+      <td>13545908</td>
+      <td>13545908</td>
+      <td>100.00000</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>DJX</td>
+      <td>F0 SQL maturity window</td>
+      <td>4927319</td>
+      <td>4346053</td>
+      <td>88.20320</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>DJX</td>
+      <td>F1 universe</td>
+      <td>4346053</td>
+      <td>4346053</td>
+      <td>100.00000</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>DJX</td>
+      <td>F2 valid quotes</td>
+      <td>4346053</td>
+      <td>3860208</td>
+      <td>88.82101</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>DJX</td>
+      <td>F3 maturity</td>
+      <td>3860208</td>
+      <td>3701869</td>
+      <td>95.89817</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>DJX</td>
+      <td>F4 pairs</td>
+      <td>3701869</td>
+      <td>3271788</td>
+      <td>88.38206</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>DJX</td>
+      <td>F5 depth</td>
+      <td>3271788</td>
+      <td>3271638</td>
+      <td>99.99542</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="one-days-cross-section">
+<h2>3. One day’s cross-section<a class="headerlink" href="#one-days-cross-section" title="Link to this heading">#</a></h2>
+<p>Here is a real day: SPX, the expiry closest to one year, on a date in the
+middle of the paper’s sample. As in section 1, put minus call lines up
+against the strike, and the slope is the discount factor. <code class="docutils literal notranslate"><span class="pre">calc_box_rates</span></code>
+does this for every date, index and expiry with the paper’s Theil-Sen
+estimator (the median of the slopes between every pair of strikes) and,
+as a diagnostic, OLS.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">by_expiry</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"box_rates_by_expiry.parquet"</span><span class="p">)</span>
+<span class="n">spx</span> <span class="o">=</span> <span class="n">by_expiry</span><span class="p">[(</span><span class="n">by_expiry</span><span class="p">[</span><span class="s2">"index"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"SPX"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">by_expiry</span><span class="p">[</span><span class="s2">"rate_ts"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+<span class="n">in_sample</span> <span class="o">=</span> <span class="n">spx</span><span class="p">[(</span><span class="n">spx</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">START_DATE</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">spx</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">REPLICATION_END</span><span class="p">)]</span>
+<span class="n">day</span> <span class="o">=</span> <span class="n">in_sample</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">in_sample</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">one_day</span> <span class="o">=</span> <span class="n">in_sample</span><span class="p">[</span><span class="n">in_sample</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span> <span class="o">==</span> <span class="n">day</span><span class="p">]</span>
+<span class="n">expiry</span> <span class="o">=</span> <span class="n">one_day</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">one_day</span><span class="p">[</span><span class="s2">"days"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">365</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()]</span>
+<span class="n">expiry</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>date         2012-03-08 00:00:00
+index                        SPX
+exdate       2012-12-22 00:00:00
+rate_ts                  0.00508
+rate_ols                 0.00504
+r2_ols                   1.00000
+se_ols                   0.00016
+n_strikes                     56
+n_pairs                     1540
+days                         288
+ttm                      0.78904
+Name: 58365, dtype: object
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">chain</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span>
+    <span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"clean_option_pairs.parquet"</span><span class="p">,</span>
+    <span class="n">filters</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">(</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"=="</span><span class="p">,</span> <span class="n">day</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"index"</span><span class="p">,</span> <span class="s2">"=="</span><span class="p">,</span> <span class="s2">"SPX"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"exdate"</span><span class="p">,</span> <span class="s2">"=="</span><span class="p">,</span> <span class="n">expiry</span><span class="p">[</span><span class="s2">"exdate"</span><span class="p">]),</span>
+    <span class="p">],</span>
+<span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"strike"</span><span class="p">)</span>
+<span class="n">chain</span><span class="p">[</span><span class="s2">"put_minus_call"</span><span class="p">]</span> <span class="o">=</span> <span class="n">chain</span><span class="p">[</span><span class="s2">"put_mid"</span><span class="p">]</span> <span class="o">-</span> <span class="n">chain</span><span class="p">[</span><span class="s2">"call_mid"</span><span class="p">]</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+    <span class="n">chain</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="s2">"strike"</span><span class="p">,</span>
+    <span class="n">y</span><span class="o">=</span><span class="s2">"put_minus_call"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"strike"</span><span class="p">:</span> <span class="s2">"Strike K"</span><span class="p">,</span> <span class="s2">"put_minus_call"</span><span class="p">:</span> <span class="s2">"Put minus call (mids)"</span><span class="p">},</span>
+    <span class="n">title</span><span class="o">=</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"SPX on </span><span class="si">{</span><span class="n">day</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2">, expiry </span><span class="si">{</span><span class="n">expiry</span><span class="p">[</span><span class="s1">'exdate'</span><span class="p">]</span><span class="si">:</span><span class="s2">%Y-%m-%d</span><span class="si">}</span><span class="s2">: "</span>
+        <span class="sa">f</span><span class="s2">"Theil-Sen rate </span><span class="si">{</span><span class="n">expiry</span><span class="p">[</span><span class="s1">'rate_ts'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3%</span><span class="si">}</span><span class="s2">, OLS R² </span><span class="si">{</span><span class="n">expiry</span><span class="p">[</span><span class="s1">'r2_ols'</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">template</span><span class="o">=</span><span class="s2">"plotly_white"</span><span class="p">)</span>
+<span class="n">fig</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+</section>
+<section id="box-rates-over-time-and-the-convenience-yield">
+<h2>4. Box rates over time, and the convenience yield<a class="headerlink" href="#box-rates-over-time-and-the-convenience-yield" title="Link to this heading">#</a></h2>
+<p>Each day’s expiries are interpolated linearly to fixed tenors (6, 12, 18
+months, …), never extrapolated (WP footnote 7). The paper’s headline is
+the gap between the box rate and the Treasury yield of the same maturity
+(here the Gürkaynak-Sack-Wright curve): Treasuries yield less because
+investors pay for their safety and liquidity, a convenience yield of about
+40bp over 2004-2018.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fixed</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"box_rates_fixed_tenor.parquet"</span><span class="p">)</span>
+<span class="n">benchmarks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"benchmark_rates.parquet"</span><span class="p">)</span>
+<span class="n">tenor_m</span> <span class="o">=</span> <span class="mi">12</span>
+<span class="n">rates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="n">ct</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="s2">"box_spx"</span><span class="p">,</span> <span class="n">tenor_m</span><span class="p">,</span> <span class="n">fixed</span><span class="p">,</span> <span class="n">benchmarks</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"SPX box"</span><span class="p">),</span>
+        <span class="n">ct</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="s2">"box_djx"</span><span class="p">,</span> <span class="n">tenor_m</span><span class="p">,</span> <span class="n">fixed</span><span class="p">,</span> <span class="n">benchmarks</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"DJX box"</span><span class="p">),</span>
+        <span class="n">ct</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="s2">"gsw"</span><span class="p">,</span> <span class="n">tenor_m</span><span class="p">,</span> <span class="n">fixed</span><span class="p">,</span> <span class="n">benchmarks</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"Treasury (GSW)"</span><span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">line</span><span class="p">(</span>
+    <span class="mi">100</span> <span class="o">*</span> <span class="n">rates</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="s2">"Rate (%)"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"variable"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"12-month rates"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">template</span><span class="o">=</span><span class="s2">"plotly_white"</span><span class="p">,</span> <span class="n">hovermode</span><span class="o">=</span><span class="s2">"x unified"</span><span class="p">)</span>
+<span class="n">fig</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">spread</span> <span class="o">=</span> <span class="p">(</span><span class="n">rates</span><span class="p">[</span><span class="s2">"SPX box"</span><span class="p">]</span> <span class="o">-</span> <span class="n">rates</span><span class="p">[</span><span class="s2">"Treasury (GSW)"</span><span class="p">])</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+<span class="n">replication</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">spread</span><span class="p">,</span> <span class="s2">"replication"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"ours, mean SPX box - GSW, 2004-2018 (bp)"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">replication</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+        <span class="s2">"days"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">replication</span><span class="p">),</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>ours, mean SPX box - GSW, 2004-2018 (bp)      36.80761
+days                                       3,747.00000
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p>Table 1 sets ours beside the paper’s numbers for every row; the replication
+tests in <code class="docutils literal notranslate"><span class="pre">test_replication.py</span></code> compare them with tolerances that were
+committed before any result existed.</p>
+</section>
+<section id="table-7-do-bid-ask-spreads-distort-the-rates">
+<h2>5. Table 7: do bid-ask spreads distort the rates?<a class="headerlink" href="#table-7-do-bid-ask-spreads-distort-the-rates" title="Link to this heading">#</a></h2>
+<p>The box rates use mid quotes. If wide bid-ask spreads made mids unreliable,
+the less liquid DJX box rate would drift from the SPX one when spreads are
+wide. Table 7 checks: it regresses the daily 12-month DJX - SPX gap on the
+logs of the daily median relative spread, (ask - bid) / mid, of DJX calls,
+DJX puts, SPX calls and SPX puts (<code class="docutils literal notranslate"><span class="pre">calc_bidask</span></code>).</p>
+<p>The paper finds an R² of 4.2%: spreads explain little of the gap, so mids
+are fine. A coefficient of 0.00026 means that doubling a spread (ln 2 = 0.69)
+moves the gap by about 0.00026 x 0.69 = 1.8bp. Our t-statistics use
+Newey-West standard errors, because the daily gap is autocorrelated.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bidask</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"bidask_daily.parquet"</span><span class="p">)</span>
+<span class="n">bidask</span><span class="p">[</span><span class="s2">"series"</span><span class="p">]</span> <span class="o">=</span> <span class="n">bidask</span><span class="p">[</span><span class="s2">"index"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">" "</span> <span class="o">+</span> <span class="n">bidask</span><span class="p">[</span><span class="s2">"cp"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="s2">"C"</span><span class="p">:</span> <span class="s2">"call"</span><span class="p">,</span> <span class="s2">"P"</span><span class="p">:</span> <span class="s2">"put"</span><span class="p">})</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">line</span><span class="p">(</span>
+    <span class="n">bidask</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">spread_pct</span><span class="o">=</span><span class="mi">100</span> <span class="o">*</span> <span class="n">bidask</span><span class="p">[</span><span class="s2">"med_rel_spread"</span><span class="p">]),</span>
+    <span class="n">x</span><span class="o">=</span><span class="s2">"date"</span><span class="p">,</span>
+    <span class="n">y</span><span class="o">=</span><span class="s2">"spread_pct"</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">"series"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"spread_pct"</span><span class="p">:</span> <span class="s2">"Median (ask - bid) / mid (%)"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"series"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"Daily median relative bid-ask spreads"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">template</span><span class="o">=</span><span class="s2">"plotly_white"</span><span class="p">,</span> <span class="n">hovermode</span><span class="o">=</span><span class="s2">"x unified"</span><span class="p">)</span>
+<span class="n">fig</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">frame</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">table7_frame</span><span class="p">(</span><span class="n">fixed</span><span class="p">,</span> <span class="n">bidask</span><span class="p">)</span>
+<span class="n">replication_frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ct</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"gap"</span><span class="p">],</span> <span class="s2">"replication"</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">table7_regression</span><span class="p">(</span><span class="n">replication_frame</span><span class="p">)</span>
+<span class="n">ours</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">table7_numbers</span><span class="p">(</span><span class="n">result</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"stat"</span><span class="p">)[</span><span class="s2">"value"</span><span class="p">]</span>
+<span class="n">paper7</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">paper_numbers</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"stat"</span><span class="p">)[</span><span class="s2">"value"</span><span class="p">]</span>
+<span class="n">table7</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"ours, 2004-2018"</span><span class="p">:</span> <span class="n">ours</span><span class="p">,</span> <span class="s2">"paper"</span><span class="p">:</span> <span class="n">paper7</span><span class="p">})</span>
+<span class="n">table7</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"n_obs"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">result</span><span class="p">[</span><span class="s2">"n_obs"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">]</span>
+<span class="n">table7</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ours, 2004-2018</th>
+      <th>paper</th>
+    </tr>
+    <tr>
+      <th>stat</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>coef_const</th>
+      <td>0.00255</td>
+      <td>0.00190</td>
+    </tr>
+    <tr>
+      <th>tstat_const</th>
+      <td>3.99755</td>
+      <td>6.51000</td>
+    </tr>
+    <tr>
+      <th>coef_ln_ba_djx_call</th>
+      <td>0.00035</td>
+      <td>0.00026</td>
+    </tr>
+    <tr>
+      <th>tstat_ln_ba_djx_call</th>
+      <td>3.14042</td>
+      <td>5.81000</td>
+    </tr>
+    <tr>
+      <th>coef_ln_ba_djx_put</th>
+      <td>0.00034</td>
+      <td>0.00022</td>
+    </tr>
+    <tr>
+      <th>tstat_ln_ba_djx_put</th>
+      <td>1.96227</td>
+      <td>4.90000</td>
+    </tr>
+    <tr>
+      <th>coef_ln_ba_spx_call</th>
+      <td>0.00007</td>
+      <td>-0.00004</td>
+    </tr>
+    <tr>
+      <th>tstat_ln_ba_spx_call</th>
+      <td>0.59167</td>
+      <td>-0.59000</td>
+    </tr>
+    <tr>
+      <th>coef_ln_ba_spx_put</th>
+      <td>0.00003</td>
+      <td>0.00020</td>
+    </tr>
+    <tr>
+      <th>tstat_ln_ba_spx_put</th>
+      <td>0.27171</td>
+      <td>3.37000</td>
+    </tr>
+    <tr>
+      <th>r2</th>
+      <td>0.03803</td>
+      <td>0.04200</td>
+    </tr>
+    <tr>
+      <th>n_obs</th>
+      <td>3,775.00000</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="the-extension-rates-a-trader-can-actually-get">
+<h2>6. The extension: rates a trader can actually get<a class="headerlink" href="#the-extension-rates-a-trader-can-actually-get" title="Link to this heading">#</a></h2>
+<p>Nobody trades at mids. A lender buys the box, paying the ask on the two legs
+bought and receiving the bid on the two sold, so the price is highest and the
+rate lowest (<code class="docutils literal notranslate"><span class="pre">rate_lend</span></code>). A borrower sells it at the opposite quotes and gets
+the highest rate (<code class="docutils literal notranslate"><span class="pre">rate_borrow</span></code>). The mid rate sits between them.</p>
+<p>The bid-ask cost is about the same for any box width, so narrow boxes carry a
+large cost per dollar. Real traders use wide boxes, so we keep strike pairs at
+least 20% wide relative to their strike level (about Cboe’s 1000-point SPX
+boxes), with 10% and 30% as sensitivity checks; these thresholds were fixed
+before the first real run.</p>
+<p>The question: is the Treasury yield still below the rate a lender earns after
+paying these costs? If so, the convenience yield survives trading costs.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">executable</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"box_executable_by_expiry.parquet"</span><span class="p">)</span>
+<span class="n">ext</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">with_treasury</span><span class="p">(</span><span class="n">ct</span><span class="o">.</span><span class="n">executable_fixed_tenor</span><span class="p">(</span><span class="n">executable</span><span class="p">),</span> <span class="n">benchmarks</span><span class="p">)</span>
+<span class="n">ct</span><span class="o">.</span><span class="n">extension_summary</span><span class="p">(</span><span class="n">ext</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>index</th>
+      <th>min_rel_width</th>
+      <th>sample</th>
+      <th>mid_minus_lend</th>
+      <th>borrow_minus_mid</th>
+      <th>borrow_minus_lend</th>
+      <th>n_days</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>DJX</td>
+      <td>0.10000</td>
+      <td>replication</td>
+      <td>442.59553</td>
+      <td>473.94398</td>
+      <td>916.53950</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>DJX</td>
+      <td>0.10000</td>
+      <td>update</td>
+      <td>1,214.37929</td>
+      <td>1,558.09305</td>
+      <td>2,772.47234</td>
+      <td>1661</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>DJX</td>
+      <td>0.20000</td>
+      <td>replication</td>
+      <td>378.86540</td>
+      <td>402.02419</td>
+      <td>780.88958</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>DJX</td>
+      <td>0.20000</td>
+      <td>update</td>
+      <td>980.11602</td>
+      <td>1,261.73093</td>
+      <td>2,241.84695</td>
+      <td>1663</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>DJX</td>
+      <td>0.30000</td>
+      <td>replication</td>
+      <td>335.89914</td>
+      <td>354.06882</td>
+      <td>689.96796</td>
+      <td>3746</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>DJX</td>
+      <td>0.30000</td>
+      <td>update</td>
+      <td>818.06671</td>
+      <td>971.22575</td>
+      <td>1,789.29246</td>
+      <td>1662</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>SPX</td>
+      <td>0.10000</td>
+      <td>replication</td>
+      <td>148.32390</td>
+      <td>150.95762</td>
+      <td>299.28151</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>SPX</td>
+      <td>0.10000</td>
+      <td>update</td>
+      <td>119.57985</td>
+      <td>121.70888</td>
+      <td>241.28874</td>
+      <td>1664</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>SPX</td>
+      <td>0.20000</td>
+      <td>replication</td>
+      <td>122.22384</td>
+      <td>124.09392</td>
+      <td>246.31775</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>SPX</td>
+      <td>0.20000</td>
+      <td>update</td>
+      <td>104.96991</td>
+      <td>106.55824</td>
+      <td>211.52815</td>
+      <td>1664</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>SPX</td>
+      <td>0.30000</td>
+      <td>replication</td>
+      <td>104.03609</td>
+      <td>105.35751</td>
+      <td>209.39360</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>SPX</td>
+      <td>0.30000</td>
+      <td>update</td>
+      <td>93.97678</td>
+      <td>95.27469</td>
+      <td>189.25147</td>
+      <td>1664</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ct</span><span class="o">.</span><span class="n">treasury_summary</span><span class="p">(</span><span class="n">ext</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>index</th>
+      <th>min_rel_width</th>
+      <th>sample</th>
+      <th>mid_minus_gsw</th>
+      <th>lend_minus_gsw</th>
+      <th>lend_above_pct</th>
+      <th>n_days</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>DJX</td>
+      <td>0.10000</td>
+      <td>replication</td>
+      <td>39.43241</td>
+      <td>-403.16312</td>
+      <td>0.00000</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>DJX</td>
+      <td>0.10000</td>
+      <td>update</td>
+      <td>54.19267</td>
+      <td>-1,160.18661</td>
+      <td>0.00000</td>
+      <td>1661</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>DJX</td>
+      <td>0.20000</td>
+      <td>replication</td>
+      <td>39.38957</td>
+      <td>-339.47582</td>
+      <td>0.00000</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>DJX</td>
+      <td>0.20000</td>
+      <td>update</td>
+      <td>56.48539</td>
+      <td>-923.63063</td>
+      <td>0.00000</td>
+      <td>1663</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>DJX</td>
+      <td>0.30000</td>
+      <td>replication</td>
+      <td>39.44387</td>
+      <td>-296.45527</td>
+      <td>0.00000</td>
+      <td>3746</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>DJX</td>
+      <td>0.30000</td>
+      <td>update</td>
+      <td>61.42038</td>
+      <td>-756.64633</td>
+      <td>0.00000</td>
+      <td>1662</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>SPX</td>
+      <td>0.10000</td>
+      <td>replication</td>
+      <td>36.81854</td>
+      <td>-111.50536</td>
+      <td>1.49453</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>SPX</td>
+      <td>0.10000</td>
+      <td>update</td>
+      <td>28.03806</td>
+      <td>-91.54180</td>
+      <td>0.06010</td>
+      <td>1664</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>SPX</td>
+      <td>0.20000</td>
+      <td>replication</td>
+      <td>36.83535</td>
+      <td>-85.38849</td>
+      <td>2.40192</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>SPX</td>
+      <td>0.20000</td>
+      <td>update</td>
+      <td>28.00480</td>
+      <td>-76.96511</td>
+      <td>0.30048</td>
+      <td>1664</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>SPX</td>
+      <td>0.30000</td>
+      <td>replication</td>
+      <td>36.89008</td>
+      <td>-67.14601</td>
+      <td>4.53696</td>
+      <td>3747</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>SPX</td>
+      <td>0.30000</td>
+      <td>update</td>
+      <td>27.95422</td>
+      <td>-66.02256</td>
+      <td>0.48077</td>
+      <td>1664</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">calc_box_executable</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIN_REL_WIDTH_MAIN</span>  <span class="c1"># noqa: E402</span>
+
+<span class="n">main</span> <span class="o">=</span> <span class="n">ext</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">ext</span><span class="p">[</span><span class="s2">"min_rel_width"</span><span class="p">],</span> <span class="n">MIN_REL_WIDTH_MAIN</span><span class="p">)]</span>
+<span class="n">spx_ext</span> <span class="o">=</span> <span class="n">main</span><span class="p">[</span><span class="n">main</span><span class="p">[</span><span class="s2">"index"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"SPX"</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">leg</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="n">ct</span><span class="o">.</span><span class="n">EXT_COLORS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">fig</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span>
+        <span class="n">go</span><span class="o">.</span><span class="n">Scatter</span><span class="p">(</span>
+            <span class="n">x</span><span class="o">=</span><span class="n">spx_ext</span><span class="p">[</span><span class="s2">"date"</span><span class="p">],</span>
+            <span class="n">y</span><span class="o">=</span><span class="mi">100</span> <span class="o">*</span> <span class="n">spx_ext</span><span class="p">[</span><span class="n">leg</span><span class="p">],</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">leg</span><span class="p">,</span>
+            <span class="n">line</span><span class="o">=</span><span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="n">color</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+            <span class="n">fill</span><span class="o">=</span><span class="s2">"tonexty"</span> <span class="k">if</span> <span class="n">leg</span> <span class="o">==</span> <span class="s2">"lend"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">fillcolor</span><span class="o">=</span><span class="s2">"rgba(150,150,150,0.25)"</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">add_trace</span><span class="p">(</span>
+    <span class="n">go</span><span class="o">.</span><span class="n">Scatter</span><span class="p">(</span>
+        <span class="n">x</span><span class="o">=</span><span class="n">spx_ext</span><span class="p">[</span><span class="s2">"date"</span><span class="p">],</span>
+        <span class="n">y</span><span class="o">=</span><span class="mi">100</span> <span class="o">*</span> <span class="n">spx_ext</span><span class="p">[</span><span class="s2">"gsw"</span><span class="p">],</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"Treasury (GSW)"</span><span class="p">,</span>
+        <span class="n">line</span><span class="o">=</span><span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#1b7837"</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"dash"</span><span class="p">:</span> <span class="s2">"dot"</span><span class="p">},</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"SPX, 12 months: lending, mid and borrowing rates against the Treasury"</span><span class="p">,</span>
+    <span class="n">yaxis_title</span><span class="o">=</span><span class="s2">"Rate (%)"</span><span class="p">,</span>
+    <span class="n">template</span><span class="o">=</span><span class="s2">"plotly_white"</span><span class="p">,</span>
+    <span class="n">hovermode</span><span class="o">=</span><span class="s2">"x unified"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">fig</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+</div>
+</div>
+</section>
+<section id="where-everything-goes">
+<h2>Where everything goes<a class="headerlink" href="#where-everything-goes" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Data, in <code class="docutils literal notranslate"><span class="pre">DATA_DIR</span></code>: <code class="docutils literal notranslate"><span class="pre">clean_option_pairs</span></code>, <code class="docutils literal notranslate"><span class="pre">box_rates_by_expiry</span></code>,
+<code class="docutils literal notranslate"><span class="pre">box_rates_fixed_tenor</span></code>, <code class="docutils literal notranslate"><span class="pre">bidask_daily</span></code>, <code class="docutils literal notranslate"><span class="pre">box_executable_by_expiry</span></code>,
+<code class="docutils literal notranslate"><span class="pre">benchmark_rates</span></code>, and the rest listed in <code class="docutils literal notranslate"><span class="pre">chartbook.toml</span></code>.</p></li>
+<li><p>Tables, in <code class="docutils literal notranslate"><span class="pre">OUTPUT_DIR/tables</span></code>: <code class="docutils literal notranslate"><span class="pre">table_{N}.tex</span></code> for the report and
+<code class="docutils literal notranslate"><span class="pre">table_{N}.parquet</span></code> for the replication tests, plus <code class="docutils literal notranslate"><span class="pre">extension.tex</span></code> and
+<code class="docutils literal notranslate"><span class="pre">extension_vs_treasury.tex</span></code>.</p></li>
+<li><p>The ChartBook site documents every dataframe and chart, with its sources.</p></li>
+</ul>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../../project_overview/methodology.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Methodology</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../../charts.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Chart List</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-box-spread-pays-a-fixed-amount">1. A box spread pays a fixed amount</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cleaning-the-quotes">2. Cleaning the quotes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#one-days-cross-section">3. One day’s cross-section</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#box-rates-over-time-and-the-convenience-yield">4. Box rates over time, and the convenience yield</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-7-do-bid-ask-spreads-distort-the-rates">5. Table 7: do bid-ask spreads distort the rates?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-extension-rates-a-trader-can-actually-get">6. The extension: rates a trader can actually get</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-everything-goes">Where everything goes</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Joe, Leila, Adam, Lamiya
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Joe, Leila, Adam, Lamiya.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

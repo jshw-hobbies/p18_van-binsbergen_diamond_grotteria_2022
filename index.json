@@ -1,0 +1,1290 @@
+{
+  "schema": "chartbook/index/v1",
+  "generated_at": "2026-12-10T16:36:43Z",
+  "generator": {
+    "name": "chartbook",
+    "version": "0.5.1"
+  },
+  "root": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+  "records": [
+    {
+      "kind": "Pipeline",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "finm32800_p18 Risk-Free Interest Rates",
+      "description": "Replication of van Binsbergen, Diamond and Grotteria (2022), Risk-free interest rates",
+      "maintainer": "Joe, Leila, Adam, Lamiya",
+      "contributors": [
+        "Joe, Leila, Adam, Lamiya"
+      ],
+      "repo_url": "https://github.com/jshw-hobbies/p18_van-binsbergen_diamond_grotteria_2022",
+      "copyright": "2026",
+      "os_compatibility": [
+        "Windows",
+        "Linux",
+        "macOS"
+      ],
+      "location": {
+        "kind": "path"
+      },
+      "scripts": {
+        "build": "doit"
+      },
+      "assets": [
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates",
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily",
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor",
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises",
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap",
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads",
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:chart/extension_band_12m",
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:notebook/pipeline_tour"
+      ],
+      "docs": {
+        "path": "./README.md",
+        "content_hash": "sha256:974259b89e52bf7804f95c7e96c20695e3e89b2255c75b14da1ea72b79267f9d"
+      },
+      "site_dir": {
+        "path": "docs_src/site"
+      },
+      "site_pages": [
+        "index_toc.md",
+        "project_overview.md",
+        "project_overview/data_sources.md",
+        "project_overview/goals.md",
+        "project_overview/methodology.md"
+      ],
+      "code_changed_at": "2026-12-10T16:14:33Z"
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "benchmark_rates"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "Benchmark rates",
+      "description": "Treasury, LIBOR-implied, T-bill, CMT, SOFR and EFFR rates on the box-rate tenors",
+      "location": {
+        "kind": "file",
+        "path": "./_data/benchmark_rates.parquet",
+        "modified_at": "2026-12-10T13:22:29Z"
+      },
+      "content_hash": "sha256:c1308e6fd624b12ddaafd76041b1e4d88e2337eb7095b231e8ae4f09ea26a509",
+      "size_bytes": 1116437,
+      "glimpse": "Rows: 121495\nColumns: 4\n$ date    <datetime[ns]> 2004-01-02 00:00:00, 2004-01-05 00:00:00, 2004-01-06 00:00:00, 2004-01-07 00:00:00, 2004-01-08 00:00:00\n$ source           <str> 'cmt', 'cmt', 'cmt', 'cmt', 'cmt'\n$ tenor_m          <i64> 3, 3, 3, 3, 3\n$ rate             <f64> 0.00927844429685, 0.00907936008406367, 0.00907936008406367, 0.00907936008406367, 0.00878069660258579\n\n",
+      "last_dates": {
+        "min": "2025-08-29 00:00:00",
+        "max": "2025-08-29 00:00:00"
+      },
+      "row_count": 121495,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "source",
+          "dtype": "string"
+        },
+        {
+          "name": "tenor_m",
+          "dtype": "int64"
+        },
+        {
+          "name": "rate",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2004-01-02T00:00:00",
+        "last": "2025-08-29T00:00:00"
+      },
+      "date_col": "date",
+      "pull_method": "src/pull_gsw.py, src/pull_fred.py, src/pull_zerocd.py; built by src/calc_benchmarks.py",
+      "sources": [
+        "Federal Reserve (GSW)",
+        "FRED",
+        "OptionMetrics zerocd (WRDS)",
+        "Bloomberg (optional)"
+      ],
+      "tags": [
+        "Rates",
+        "Treasury",
+        "Libor",
+        "Sofr",
+        "Benchmarks"
+      ],
+      "docs": {
+        "text": "Long format, one row per date x source x tenor_m, with column `rate`: a decimal,\ncontinuously compounded, on ACT/365. `tenor_m` is in months (0 for overnight rates).\nSources: `gsw`, `libor_om`, `tbill`, `cmt`, `sofr`, `effr`, and `ois_bbg` and `gc_repo`\nwhen the Bloomberg exports are present. The conversions are in the\n`src/calc_benchmarks.py` docstring.\n",
+        "content_hash": "sha256:0f302dabb9438262327808e9583a131147a8053f2bb580e774deb81516c788df"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates#source",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "benchmark_rates",
+        "part": "source"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates",
+      "column": "source",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates#tenor_m",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "benchmark_rates",
+        "part": "tenor_m"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates",
+      "column": "tenor_m",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates#rate",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "benchmark_rates",
+        "part": "rate"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates",
+      "column": "rate",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "bidask_daily"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "Daily bid-ask spreads",
+      "description": "Daily median relative bid-ask spread of SPX and DJX options, by calls and puts",
+      "location": {
+        "kind": "file",
+        "path": "./_data/bidask_daily.parquet",
+        "modified_at": "2026-12-10T12:58:11Z"
+      },
+      "content_hash": "sha256:55d7cb323b24d243d51094e488d91330db7d33a898420e11078dfc6d35a0003d",
+      "size_bytes": 260337,
+      "glimpse": "Rows: 21800\nColumns: 4\n$ date           <datetime[ns]> 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-05 00:00:00\n$ index                   <str> 'DJX', 'DJX', 'SPX', 'SPX', 'DJX'\n$ cp                      <str> 'C', 'P', 'C', 'P', 'C'\n$ med_rel_spread          <f64> 0.04405286343612335, 0.12389380530973454, 0.019502681618722574, 0.0898876404494383, 0.0555555555555556\n\n",
+      "last_dates": {
+        "min": "2025-08-29 00:00:00",
+        "max": "2025-08-29 00:00:00"
+      },
+      "row_count": 21800,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "index",
+          "dtype": "string"
+        },
+        {
+          "name": "cp",
+          "dtype": "string"
+        },
+        {
+          "name": "med_rel_spread",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2004-01-02T00:00:00",
+        "last": "2025-08-29T00:00:00"
+      },
+      "date_col": "date",
+      "pull_method": "src/pull_optionmetrics.py; computed by src/calc_bidask.py",
+      "sources": [
+        "OptionMetrics IvyDB US (WRDS)"
+      ],
+      "tags": [
+        "Options",
+        "Spx",
+        "Djx",
+        "Bid-Ask Spreads",
+        "Liquidity"
+      ],
+      "docs": {
+        "text": "One row per date x index x option type (`cp` is `C` or `P`): `med_rel_spread`, the\nmedian of (ask - bid) / mid over every strike and expiry in `clean_option_pairs`.\nA fraction, so 0.04 is a 4% spread. These are the regressors of Table 7. They come\nfrom end-of-day quotes after the cleaning filters, so they sit below the paper's\nspreads, which use all quotes.\n",
+        "content_hash": "sha256:06eff71ddfc26b3dd26d00b23bc9e56de592b736ae51861cb17b39566b219e82"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily#index",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "bidask_daily",
+        "part": "index"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily",
+      "column": "index",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily#cp",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "bidask_daily",
+        "part": "cp"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily",
+      "column": "cp",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily#med_rel_spread",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "bidask_daily",
+        "part": "med_rel_spread"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily",
+      "column": "med_rel_spread",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "Executable box rates (extension)",
+      "description": "SPX and DJX box rates at executable quotes: lending at the asks, borrowing at the bids",
+      "location": {
+        "kind": "file",
+        "path": "./_data/box_executable_by_expiry.parquet",
+        "modified_at": "2026-12-10T13:15:36Z"
+      },
+      "content_hash": "sha256:0d6caed1d17858332a8022219f1c9b37369169babd7e1bb09819d6d26a4885a7",
+      "size_bytes": 8847761,
+      "glimpse": "Rows: 293007\nColumns: 10\n$ date          <datetime[ns]> 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00\n$ index                  <str> 'DJX', 'DJX', 'DJX', 'DJX', 'DJX'\n$ exdate        <datetime[ns]> 2004-02-21 00:00:00, 2004-02-21 00:00:00, 2004-03-20 00:00:00, 2004-03-20 00:00:00, 2004-03-20 00:00:00\n$ min_rel_width          <f64> 0.1, 0.2, 0.1, 0.2, 0.3\n$ days                   <i64> 49, 49, 77, 77, 77\n$ ttm                    <f64> 0.13424657534246576, 0.13424657534246576, 0.210958904109589, 0.210958904109589, 0.210958904109589\n$ rate_mid               <f64> 0.018645765910474354, 0.02098013752930413, 0.02227220889957522, 0.0222722088995747, 0.024582214504069826\n$ rate_lend              <f64> -0.27686520961958355, -0.1629718078251113, -0.13250834842518172, -0.0813410571848264, -0.0608358932677333\n$ rate_borrow            <f64> 0.3140826016602873, 0.21701992954836552, 0.1813703155953698, 0.13353727393304055, 0.1103438102876991\n$ n_pairs                <i64> 60, 10, 124, 53, 22\n\n",
+      "last_dates": {
+        "min": "2025-08-29 00:00:00",
+        "max": "2025-08-29 00:00:00"
+      },
+      "row_count": 293007,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "index",
+          "dtype": "string"
+        },
+        {
+          "name": "exdate",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "min_rel_width",
+          "dtype": "float64"
+        },
+        {
+          "name": "days",
+          "dtype": "int64"
+        },
+        {
+          "name": "ttm",
+          "dtype": "float64"
+        },
+        {
+          "name": "rate_mid",
+          "dtype": "float64"
+        },
+        {
+          "name": "rate_lend",
+          "dtype": "float64"
+        },
+        {
+          "name": "rate_borrow",
+          "dtype": "float64"
+        },
+        {
+          "name": "n_pairs",
+          "dtype": "int64"
+        }
+      ],
+      "date_range": {
+        "first": "2004-01-02T00:00:00",
+        "last": "2025-08-29T00:00:00"
+      },
+      "date_col": "date",
+      "pull_method": "src/pull_optionmetrics.py; computed by src/calc_box_executable.py",
+      "sources": [
+        "OptionMetrics IvyDB US (WRDS)"
+      ],
+      "tags": [
+        "Options",
+        "Spx",
+        "Djx",
+        "Box Spreads",
+        "Interest Rates",
+        "Extension"
+      ],
+      "docs": {
+        "text": "One row per date x index x expiry x `min_rel_width` (0.10, 0.20 or 0.30; 0.20 is\nthe main threshold). `rate_lend` is the rate from buying the box at the asks,\n`rate_borrow` from selling it at the bids, and `rate_mid` from the mids, each the\nmedian over strike pairs at least `min_rel_width` wide relative to their strike\nlevel, so `rate_lend <= rate_mid <= rate_borrow` on a normal day. A pair whose\nprice is not positive counts as +inf; a median that is infinite is missing.\nContinuously compounded, ACT/365. The method is in the\n`src/calc_box_executable.py` docstring.\n",
+        "content_hash": "sha256:98f3dcf9bfd2b7b35a14b4669ac22b0b4cdefe840bfdb9488e046f157e8fbce4"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry#index",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry",
+        "part": "index"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "column": "index",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry#exdate",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry",
+        "part": "exdate"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "column": "exdate",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry#min_rel_width",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry",
+        "part": "min_rel_width"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "column": "min_rel_width",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry#days",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry",
+        "part": "days"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "column": "days",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry#ttm",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry",
+        "part": "ttm"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "column": "ttm",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry#rate_mid",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry",
+        "part": "rate_mid"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "column": "rate_mid",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry#rate_lend",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry",
+        "part": "rate_lend"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "column": "rate_lend",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry#rate_borrow",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry",
+        "part": "rate_borrow"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "column": "rate_borrow",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry#n_pairs",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_executable_by_expiry",
+        "part": "n_pairs"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry",
+      "column": "n_pairs",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "Box rates by expiry",
+      "description": "SPX and DJX box-spread rates for each date and expiry: Theil-Sen, with OLS diagnostics",
+      "location": {
+        "kind": "file",
+        "path": "./_data/box_rates_by_expiry.parquet",
+        "modified_at": "2026-12-10T12:56:19Z"
+      },
+      "content_hash": "sha256:a0b903d0c8f892d911b31bef88404561b11fb840da6ea481b684b94721e62e07",
+      "size_bytes": 4422677,
+      "glimpse": "Rows: 99645\nColumns: 11\n$ date      <datetime[ns]> 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00\n$ index              <str> 'DJX', 'DJX', 'DJX', 'DJX', 'DJX'\n$ exdate    <datetime[ns]> 2004-02-21 00:00:00, 2004-03-20 00:00:00, 2004-06-19 00:00:00, 2004-09-18 00:00:00, 2004-12-18 00:00:00\n$ rate_ts            <f64> 0.02331450914813411, 0.020654759216478854, 0.01514026369270274, 0.0177268552336059, 0.015005397628618343\n$ rate_ols           <f64> 0.016071159614443078, 0.02279246261572798, 0.01581604741110599, 0.017432839499878568, 0.015127578767117232\n$ r2_ols             <f64> 0.999969569599106, 0.999987023329286, 0.999995032094083, 0.9999936803260785, 0.999996366897878\n$ se_ols             <f64> 0.00996627275404303, 0.003818313663284877, 0.0013979148542977212, 0.0010681825163455028, 0.00048210312997972534\n$ n_strikes          <i64> 19, 22, 14, 13, 19\n$ n_pairs            <i64> 171, 231, 91, 78, 171\n$ days               <i64> 49, 77, 168, 259, 350\n$ ttm                <f64> 0.13424657534246576, 0.210958904109589, 0.4602739726027397, 0.7095890410958904, 0.958904109589041\n\n",
+      "last_dates": {
+        "min": "2025-08-29 00:00:00",
+        "max": "2025-08-29 00:00:00"
+      },
+      "row_count": 99645,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "index",
+          "dtype": "string"
+        },
+        {
+          "name": "exdate",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "rate_ts",
+          "dtype": "float64"
+        },
+        {
+          "name": "rate_ols",
+          "dtype": "float64"
+        },
+        {
+          "name": "r2_ols",
+          "dtype": "float64"
+        },
+        {
+          "name": "se_ols",
+          "dtype": "float64"
+        },
+        {
+          "name": "n_strikes",
+          "dtype": "int64"
+        },
+        {
+          "name": "n_pairs",
+          "dtype": "int64"
+        },
+        {
+          "name": "days",
+          "dtype": "int64"
+        },
+        {
+          "name": "ttm",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2004-01-02T00:00:00",
+        "last": "2025-08-29T00:00:00"
+      },
+      "date_col": "date",
+      "pull_method": "src/pull_optionmetrics.py; computed by src/calc_box_rates.py",
+      "sources": [
+        "OptionMetrics IvyDB US (WRDS)"
+      ],
+      "tags": [
+        "Options",
+        "Spx",
+        "Djx",
+        "Box Spreads",
+        "Interest Rates"
+      ],
+      "docs": {
+        "text": "One row per date x index x expiry. `rate_ts` is the paper's Estimator 2 (WP eqs.\n9-10): the median, over every pair of strikes, of the box rate implied by\nput-call parity. `rate_ols` is Estimator 1 (the slope of P - C on the strike),\nwith its R² (`r2_ols`) and the standard error of the rate (`se_ols`).\n`n_strikes` is the number of strikes and `n_pairs` the number of strike pairs.\nRates are decimals, continuously compounded, on ACT/365.\n",
+        "content_hash": "sha256:e34e2c4a328865dee874c617137dc08a94834bdb540265685850fea5e79779a9"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#index",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "index"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "index",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#exdate",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "exdate"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "exdate",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#rate_ts",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "rate_ts"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "rate_ts",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#rate_ols",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "rate_ols"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "rate_ols",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#r2_ols",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "r2_ols"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "r2_ols",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#se_ols",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "se_ols"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "se_ols",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#n_strikes",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "n_strikes"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "n_strikes",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#n_pairs",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "n_pairs"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "n_pairs",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#days",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "days"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "days",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry#ttm",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_by_expiry",
+        "part": "ttm"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry",
+      "column": "ttm",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_fixed_tenor"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "Box rates at fixed tenors",
+      "description": "SPX and DJX box rates at 3, 6, 12, 18 and 30 months, interpolated between expiries",
+      "location": {
+        "kind": "file",
+        "path": "./_data/box_rates_fixed_tenor.parquet",
+        "modified_at": "2026-12-10T12:56:19Z"
+      },
+      "content_hash": "sha256:5ca02796263444efacbf2439fc26b604ed6342417069556ff1a4a9a26204d681",
+      "size_bytes": 594410,
+      "glimpse": "Rows: 48140\nColumns: 4\n$ date    <datetime[ns]> 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-02 00:00:00, 2004-01-05 00:00:00\n$ index            <str> 'DJX', 'DJX', 'DJX', 'DJX', 'DJX'\n$ tenor_m          <i64> 3, 6, 12, 18, 3\n$ rate             <f64> 0.01979122557676666, 0.015552412894275221, 0.015228203563826113, 0.01829077164676351, 0.010975675473756392\n\n",
+      "last_dates": {
+        "min": "2025-08-29 00:00:00",
+        "max": "2025-08-29 00:00:00"
+      },
+      "row_count": 48140,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "index",
+          "dtype": "string"
+        },
+        {
+          "name": "tenor_m",
+          "dtype": "int64"
+        },
+        {
+          "name": "rate",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2004-01-02T00:00:00",
+        "last": "2025-08-29T00:00:00"
+      },
+      "date_col": "date",
+      "pull_method": "src/pull_optionmetrics.py; computed by src/calc_box_rates.py",
+      "sources": [
+        "OptionMetrics IvyDB US (WRDS)"
+      ],
+      "tags": [
+        "Options",
+        "Spx",
+        "Djx",
+        "Box Spreads",
+        "Interest Rates"
+      ],
+      "docs": {
+        "text": "One row per date x index x tenor (`tenor_m`, months): `rate_ts` interpolated\nlinearly between the two closest expiries around the tenor (WP footnote 7),\nat most 371 days (53 weeks) apart, never extrapolated. The robustness version after the\npaper's 1.5x quote rule is `box_rates_fixed_tenor_quote_rule.parquet`.\n",
+        "content_hash": "sha256:c8b385606d55d3c9a3764b3a347404147a133c44cbb42963dc93a4cb526ab39a"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor#index",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_fixed_tenor",
+        "part": "index"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor",
+      "column": "index",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor#tenor_m",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_fixed_tenor",
+        "part": "tenor_m"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor",
+      "column": "tenor_m",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor#rate",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "box_rates_fixed_tenor",
+        "part": "rate"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor",
+      "column": "rate",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "FOMC surprises",
+      "description": "Fed funds futures surprise at each FOMC announcement, with the 7-day rule",
+      "location": {
+        "kind": "file",
+        "path": "./_data/fomc_surprises.parquet",
+        "modified_at": "2026-12-10T13:54:37Z"
+      },
+      "content_hash": "sha256:cd384d23a2a05be52ca04145e7f568327e48a6fe02d1befa7a43be9d5d36a008",
+      "size_bytes": 6581,
+      "glimpse": "Rows: 123\nColumns: 7\n$ date          <datetime[ns]> 2010-06-23 00:00:00, 2010-08-10 00:00:00, 2010-09-21 00:00:00, 2010-11-03 00:00:00, 2010-12-14 00:00:00\n$ time_et                <str> '14:15', '14:15', '14:15', '14:15', '14:15'\n$ scheduled             <bool> True, True, True, True, True\n$ surprise               <f64> 0.010714285714275969, 0.003690476190493812, 0.00833333333332575, 0.00833333333332575, 0.00455882352940762\n$ contract_used          <str> 'ZQM0', 'ZQQ0', 'ZQU0', 'ZQX0', 'ZQZ0'\n$ method                 <str> 'intraday', 'intraday', 'intraday', 'intraday', 'intraday'\n$ source                 <str> 'databento', 'databento', 'databento', 'databento', 'databento'\n\n",
+      "last_dates": {
+        "min": "2025-07-30 00:00:00",
+        "max": "2025-07-30 00:00:00"
+      },
+      "row_count": 123,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "time_et",
+          "dtype": "string"
+        },
+        {
+          "name": "scheduled",
+          "dtype": "boolean"
+        },
+        {
+          "name": "surprise",
+          "dtype": "float64"
+        },
+        {
+          "name": "contract_used",
+          "dtype": "string"
+        },
+        {
+          "name": "method",
+          "dtype": "string"
+        },
+        {
+          "name": "source",
+          "dtype": "string"
+        }
+      ],
+      "date_range": {
+        "first": "2010-06-23T00:00:00",
+        "last": "2025-07-30T00:00:00"
+      },
+      "date_col": "date",
+      "pull_method": "built by src/calc_fomc_surprises.py from zq_event_trades and futures_daily",
+      "sources": [
+        "Databento (CME Globex, GLBX.MDP3)",
+        "Bloomberg (optional, before 2010-06)",
+        "Federal Reserve (announcement times, hand-built)"
+      ],
+      "tags": [
+        "Fed Funds",
+        "Fomc",
+        "Surprises",
+        "Table 9"
+      ],
+      "docs": {
+        "text": "One row per event: `date, time_et, scheduled, surprise, contract_used, method, source`.\n`surprise` is in percentage points (+0.05 is a surprise rate rise of 5 bp): the change\nin 100 - price of the current-month contract, scaled by D / (D - d), or, in the last\n7 days of the month, of the next-month contract, unscaled. `method` is `intraday`\n(last trade 10+ minutes before to first trade 20+ minutes after) or `daily` (close\nto close). Events before 2010-06 need the Bloomberg `FF1` and `FF2` export.\n",
+        "content_hash": "sha256:ea21f04b55a3de7730341065025ef90787cd436f96dc7588a30bddcd79bd4e67"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises#time_et",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises",
+        "part": "time_et"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises",
+      "column": "time_et",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises#scheduled",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises",
+        "part": "scheduled"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises",
+      "column": "scheduled",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises#surprise",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises",
+        "part": "surprise"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises",
+      "column": "surprise",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises#contract_used",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises",
+        "part": "contract_used"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises",
+      "column": "contract_used",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises#method",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises",
+        "part": "method"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises",
+      "column": "method",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises#source",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises",
+        "part": "source"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises",
+      "column": "source",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises_overlap"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "FOMC surprises, intraday against daily",
+      "description": "The events that have both an intraday and a daily Databento surprise, for the validation exhibit",
+      "location": {
+        "kind": "file",
+        "path": "./_data/fomc_surprises_overlap.parquet",
+        "modified_at": "2026-12-10T13:54:37Z"
+      },
+      "content_hash": "sha256:58c5981842c31d719a4c4345efe13c15a15c7f692e3fffa430aa5981aa039a6a",
+      "size_bytes": 5575,
+      "glimpse": "Rows: 115\nColumns: 4\n$ date              <datetime[ns]> 2010-06-23 00:00:00, 2010-08-10 00:00:00, 2010-09-21 00:00:00, 2010-11-03 00:00:00, 2010-12-14 00:00:00\n$ surprise_intraday          <f64> 0.010714285714275969, 0.003690476190493812, 0.00833333333332575, 0.00833333333332575, 0.00455882352940762\n$ surprise_daily             <f64> 0.0, -0.0036904761904728344, 0.0, 0.005555555555550503, 0.0\n$ contract_used              <str> 'ZQM0', 'ZQQ0', 'ZQU0', 'ZQX0', 'ZQZ0'\n\n",
+      "last_dates": {
+        "min": "2025-07-30 00:00:00",
+        "max": "2025-07-30 00:00:00"
+      },
+      "row_count": 115,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "surprise_intraday",
+          "dtype": "float64"
+        },
+        {
+          "name": "surprise_daily",
+          "dtype": "float64"
+        },
+        {
+          "name": "contract_used",
+          "dtype": "string"
+        }
+      ],
+      "date_range": {
+        "first": "2010-06-23T00:00:00",
+        "last": "2025-07-30T00:00:00"
+      },
+      "date_col": "date",
+      "pull_method": "built by src/calc_fomc_surprises.py",
+      "sources": [
+        "Databento (CME Globex, GLBX.MDP3)"
+      ],
+      "tags": [
+        "Fed Funds",
+        "Fomc",
+        "Validation"
+      ],
+      "docs": {
+        "text": "`date, surprise_intraday, surprise_daily, contract_used`. The correlation of the two\nversions between 2010-06 and 2018 is the validation exhibit of issue #21.\n",
+        "content_hash": "sha256:b60cc0cf8312dea1273e436bea6610e6ed129447ba15d690862264922b46a4b6"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap#surprise_intraday",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises_overlap",
+        "part": "surprise_intraday"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap",
+      "column": "surprise_intraday",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap#surprise_daily",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises_overlap",
+        "part": "surprise_daily"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap",
+      "column": "surprise_daily",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap#contract_used",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "fomc_surprises_overlap",
+        "part": "contract_used"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap",
+      "column": "contract_used",
+      "declared": false
+    },
+    {
+      "kind": "Dataframe",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "treasury_spreads"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "Treasury market spreads",
+      "description": "Daily Treasury spreads for Table 11, in basis points; so far the 6-month spread",
+      "location": {
+        "kind": "file",
+        "path": "./_data/treasury_spreads.parquet",
+        "modified_at": "2026-12-10T13:38:25Z"
+      },
+      "content_hash": "sha256:db9348369b160b3c7a19f9135309fcbcebccb527fba4c4a4eba63800054d67d6",
+      "size_bytes": 94236,
+      "glimpse": "Rows: 4934\nColumns: 3\n$ date     <datetime[ns]> 2004-04-05 00:00:00, 2004-04-06 00:00:00, 2004-04-07 00:00:00, 2004-04-08 00:00:00, 2004-04-12 00:00:00\n$ spread            <str> 'six_month', 'six_month', 'six_month', 'six_month', 'six_month'\n$ value_bp          <f64> 1.91462071075869, 2.4738637001126, 1.6693795968952645, 3.8781876807384914, 0.9428611428154154\n\n",
+      "last_dates": {
+        "min": "2025-08-29 00:00:00",
+        "max": "2025-08-29 00:00:00"
+      },
+      "row_count": 4934,
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "datetime[ns]"
+        },
+        {
+          "name": "spread",
+          "dtype": "string"
+        },
+        {
+          "name": "value_bp",
+          "dtype": "float64"
+        }
+      ],
+      "date_range": {
+        "first": "2004-04-05T00:00:00",
+        "last": "2025-08-29T00:00:00"
+      },
+      "date_col": "date",
+      "pull_method": "built by src/calc_treasury_arbitrage.py from crsp_tfz_dly and crsp_tfz_iss",
+      "sources": [
+        "CRSP US Treasury Database via WRDS (crspm.tfz_dly, crspm.tfz_iss)"
+      ],
+      "tags": [
+        "Treasuries",
+        "Crsp",
+        "Table 11"
+      ],
+      "docs": {
+        "text": "Long: one row per `date` x `spread`, with `value_bp` in basis points (10 is 0.10\npercentage points). `six_month` is the daily median, over the notes and bonds with 30 to\n180 days left that have a bill maturing on the same date, of the note or bond yield\nminus the bill yield. Yields are continuously compounded, from the mid quote plus\naccrued interest, and each of these securities has one cash flow left, so no model is\nused. The on-the-run and notes-versus-bonds spreads need the GSW curve and are not here\nyet; STRIPS are not in CRSP.\n",
+        "content_hash": "sha256:b4f0ad5e4d1503844b242fc6d0ced2aaf276f6cd2575a63dbe9bd371acc024c8"
+      }
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads#spread",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "treasury_spreads",
+        "part": "spread"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads",
+      "column": "spread",
+      "declared": false
+    },
+    {
+      "kind": "Series",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads#value_bp",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "dataframe",
+        "name": "treasury_spreads",
+        "part": "value_bp"
+      },
+      "dataframe": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads",
+      "column": "value_bp",
+      "declared": false
+    },
+    {
+      "kind": "Chart",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:chart/extension_band_12m",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "chart",
+        "name": "extension_band_12m"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "Executable box rates, 12 months (extension)",
+      "description": "SPX and DJX 12-month box rates at the asks (lending), mids and bids (borrowing)",
+      "location": {
+        "kind": "file",
+        "path": "./_output/extension_band_12m.html",
+        "modified_at": "2026-12-10T13:22:48Z"
+      },
+      "content_hash": "sha256:8ce541b68c0c298e527da71078429d83b4f6483a25659a88ba67f6244435c09c",
+      "size_bytes": 1775566,
+      "inputs": [
+        "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry"
+      ],
+      "frequency": "Daily",
+      "series": [
+        "borrow",
+        "mid",
+        "lend"
+      ],
+      "tags": [
+        "Box Spreads",
+        "Interest Rates",
+        "Bid-Ask Spreads",
+        "Extension"
+      ],
+      "units": "Percent, continuously compounded",
+      "docs": {
+        "text": "The extension. The paper prices box spreads at mid quotes, which nobody trades\nat. Here each box is also priced at executable quotes: a lender buys it at the\nasks, a borrower sells it at the bids. Each rate is the median over strike pairs\nat least 20% wide (about Cboe's 1000-point SPX boxes), interpolated to 12 months\nas the mid rates are. The shaded band is the cost of trading; if the Treasury\nyield sits below even the lending rate, the convenience yield survives trading\ncosts. The table of mean spreads by sample and width threshold is\n`extension.tex`.\n",
+        "content_hash": "sha256:60861e57f11ba3696ba7d080d9c8a7f31d77c00ade846ed1ba14d8f733cef008"
+      }
+    },
+    {
+      "kind": "Notebook",
+      "version": "chartbook/v1",
+      "id": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:notebook/pipeline_tour",
+      "ref": {
+        "scope": "jshw-hobbies",
+        "pipeline": "p18_van_binsbergen_diamond_grotteria_2022",
+        "kind": "notebook",
+        "name": "pipeline_tour"
+      },
+      "pipeline": "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022",
+      "name": "01. A tour of the pipeline: from option quotes to risk-free rates",
+      "description": "A tour of the pipeline: from option quotes to box rates, the convenience yield, Table 7 and the extension",
+      "location": {
+        "kind": "file",
+        "path": "./_output/01_pipeline_tour.ipynb",
+        "modified_at": "2026-12-10T16:36:32Z"
+      },
+      "content_hash": "sha256:dc2a24da5e69f581bfd3d17c0a0ab2562172eedbc724bacce87e02034c40ed81",
+      "size_bytes": 4013061
+    }
+  ]
+}

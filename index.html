@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>finm32800_p18 Risk-Free Interest Rates &#8212; finm32800_p18 Risk-Free Interest Rates</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="_static/documentation_options.js?v=b9472d72"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="_static/favicon.ico"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Project Overview" href="project_overview.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="#">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo.png" class="logo__image only-light" alt="finm32800_p18 Risk-Free Interest Rates - Home"/>
+    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="finm32800_p18 Risk-Free Interest Rates - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1 current active">
+                <a class="reference internal" href="#">
+                    finm32800_p18 Risk-Free Interest Rates
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="project_overview.html">Project Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/goals.html">Goals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/data_sources.html">Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/methodology.html">Methodology</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/01_pipeline_tour.html">01. A tour of the pipeline: from option quotes to risk-free rates</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/benchmark_rates.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates</span></code> - Benchmark rates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/bidask_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily</span></code> - Daily bid-ask spreads</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_executable_by_expiry.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry</span></code> - Executable box rates (extension)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_by_expiry.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry</span></code> - Box rates by expiry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_fixed_tenor.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor</span></code> - Box rates at fixed tenors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises</span></code> - FOMC surprises</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises_overlap.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap</span></code> - FOMC surprises, intraday against daily</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/treasury_spreads.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads</span></code> - Treasury market spreads</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="cb/charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="cb/charts/index/category/bid-ask-spreads.html">Bid-Ask Spreads (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/box-spreads.html">Box Spreads (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/extension.html">Extension (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/interest-rates.html">Interest Rates (1)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="cb/charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="cb/charts/index/tag/optionmetrics-ivydb-us-wrds.html">OptionMetrics IvyDB US (WRDS)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/index.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>finm32800_p18 Risk-Free Interest Rates</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-specs">Pipeline Specs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-paper">The paper</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-we-replicate">What we replicate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup-and-running">Setup and running</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prerequisites">Prerequisites</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#run">Run</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-sources">Data sources</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deviations-from-the-paper">Deviations from the paper</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extension">Extension</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repository-layout">Repository layout</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#team-and-domains">Team and domains</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="finm32800-p18-risk-free-interest-rates">
+<h1>finm32800_p18 Risk-Free Interest Rates<a class="headerlink" href="#finm32800-p18-risk-free-interest-rates" title="Link to this heading">#</a></h1>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T16:14:33+00:00" title="2026-12-10 16:14 UTC">2026-12-10</time></p><p>Last updated: 2026-12-10 16:36:47 UTC</p>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="project_overview.html">Project Overview</a></li>
+</ul>
+</div>
+<section id="table-of-contents">
+<h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading">#</a></h2>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/01_pipeline_tour.html">01. A tour of the pipeline: from option quotes to risk-free rates</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+</div>
+<ul class="postlist-style-none postlist simple">
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022.extension_band_12m.html">Chart: Executable box rates, 12 months (extension)</a></p></li>
+</ul>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/benchmark_rates.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates</span></code> - Benchmark rates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/bidask_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily</span></code> - Daily bid-ask spreads</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_executable_by_expiry.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry</span></code> - Executable box rates (extension)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_by_expiry.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry</span></code> - Box rates by expiry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_fixed_tenor.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor</span></code> - Box rates at fixed tenors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises</span></code> - FOMC surprises</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises_overlap.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap</span></code> - FOMC surprises, intraday against daily</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/treasury_spreads.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads</span></code> - Treasury market spreads</a></li>
+</ul>
+</div>
+</section>
+<section id="pipeline-specs">
+<h2>Pipeline Specs<a class="headerlink" href="#pipeline-specs" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pipeline Name</p></th>
+<th class="head"><p>finm32800_p18 Risk-Free Interest Rates</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pipeline ID</p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Maintainer</p></td>
+<td><p>Joe, Leila, Adam, Lamiya</p></td>
+</tr>
+<tr class="row-even"><td><p>Contributors</p></td>
+<td><p>Joe, Leila, Adam, Lamiya</p></td>
+</tr>
+<tr class="row-odd"><td><p>Repository</p></td>
+<td><p><a class="github reference external" href="https://github.com/jshw-hobbies/p18_van-binsbergen_diamond_grotteria_2022">jshw-hobbies/p18_van-binsbergen_diamond_grotteria_2022</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Date of Last Code Update</p></td>
+<td><p>2026-12-10 16:14:33 UTC</p></td>
+</tr>
+<tr class="row-odd"><td><p>OS Compatibility</p></td>
+<td><p>Windows, Linux, macOS</p></td>
+</tr>
+<tr class="row-even"><td><p>Linked Dataframes</p></td>
+<td><p><a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/benchmark_rates.html"><span class="std std-doc">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates</span></a><br>  <a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/bidask_daily.html"><span class="std std-doc">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily</span></a><br>  <a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_executable_by_expiry.html"><span class="std std-doc">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry</span></a><br>  <a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_by_expiry.html"><span class="std std-doc">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry</span></a><br>  <a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_fixed_tenor.html"><span class="std std-doc">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor</span></a><br>  <a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises.html"><span class="std std-doc">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises</span></a><br>  <a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises_overlap.html"><span class="std std-doc">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap</span></a><br>  <a class="reference internal" href="cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/treasury_spreads.html"><span class="std std-doc">jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads</span></a><br></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Build Commands:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">doit</span>
+</pre></div>
+</div>
+<p>FINM 32800 final project P18, University of Chicago.</p>
+<blockquote>
+<div><p><strong>Status (November 2026): setting up.</strong> The pipeline’s modules in <code class="docutils literal notranslate"><span class="pre">src/</span></code> are
+documented stubs that the team is filling in. For now, <code class="docutils literal notranslate"><span class="pre">doit</span></code> runs the tests and
+builds the template report and site. Each module’s task joins <code class="docutils literal notranslate"><span class="pre">doit</span></code> once the
+module is implemented.</p>
+</div></blockquote>
+</section>
+<section id="summary">
+<h2>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
+<p>A box spread combines four SPX (or DJX) options so that it pays a fixed amount at
+expiry, whatever the index does. Its price is therefore a risk-free discount factor,
+and the rate it implies carries no convenience yield. The paper estimates these box
+rates and compares them with Treasury, OIS, LIBOR and repo rates. The gap between the
+box rate and the Treasury yield measures the convenience yield on Treasuries: about
+40 basis points in the paper.</p>
+<p>We replicate the paper’s main tables with end-of-day OptionMetrics quotes, extend them
+to the latest date available, and add one extension.</p>
+</section>
+<section id="the-paper">
+<h2>The paper<a class="headerlink" href="#the-paper" title="Link to this heading">#</a></h2>
+<p>Jules H. van Binsbergen, William F. Diamond and Marco Grotteria, “Risk-free interest
+rates”, <em>Journal of Financial Economics</em> 143 (2022), 1–29.</p>
+<p>We work from the working-paper version, <a class="reference external" href="https://www.nber.org/papers/w26138">NBER Working Paper 26138</a>
+(August 2019). Table numbers here follow it; the JFE version numbers its tables
+differently.</p>
+</section>
+<section id="what-we-replicate">
+<h2>What we replicate<a class="headerlink" href="#what-we-replicate" title="Link to this heading">#</a></h2>
+<p>The replication sample runs from 2004-01-01 to 2018-12-31. The update repeats the
+same exhibits through 2025-08-29, the last date of OptionMetrics on WRDS as of
+November 2026.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Exhibit (WP numbering)</p></th>
+<th class="head"><p>Content</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Table 1</p></td>
+<td><p>SPX box rates at 6, 12 and 18 months, against LIBOR, Treasury (GSW) and OIS rates</p></td>
+</tr>
+<tr class="row-odd"><td><p>Table 2</p></td>
+<td><p>3-month rates: box, Treasury, OIS and GC repo</p></td>
+</tr>
+<tr class="row-even"><td><p>Table 3</p></td>
+<td><p>DJX box rates against Treasury yields</p></td>
+</tr>
+<tr class="row-odd"><td><p>Table 4</p></td>
+<td><p>DJX minus SPX box rates: mean, standard deviation and AR(1)</p></td>
+</tr>
+<tr class="row-even"><td><p>Table 7</p></td>
+<td><p>The DJX minus SPX spread regressed on log bid-ask spreads</p></td>
+</tr>
+<tr class="row-odd"><td><p>Table 9</p></td>
+<td><p>Responses of box and Treasury rates to FOMC policy surprises</p></td>
+</tr>
+<tr class="row-even"><td><p>Table 11</p></td>
+<td><p>Treasury market spreads: 6-month, on-the-run, and notes vs bonds</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="setup-and-running">
+<h2>Setup and running<a class="headerlink" href="#setup-and-running" title="Link to this heading">#</a></h2>
+<section id="prerequisites">
+<h3>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading">#</a></h3>
+<ul>
+<li><p><a class="reference external" href="https://docs.astral.sh/uv/">uv</a> and git. uv installs Python 3.12 (pinned in
+<code class="docutils literal notranslate"><span class="pre">.python-version</span></code>) and the exact package versions in <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code>.</p></li>
+<li><p>A LaTeX distribution with <code class="docutils literal notranslate"><span class="pre">xelatex</span></code> and <code class="docutils literal notranslate"><span class="pre">latexmk</span></code> (TeX Live, MiKTeX or TinyTeX).
+TinyTeX needs these extra packages:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tlmgr</span> <span class="n">install</span> <span class="n">preprint</span> <span class="n">accents</span> <span class="n">adjustbox</span> <span class="n">collectbox</span> <span class="n">appendix</span> <span class="n">appendixnumberbeamer</span> <span class="n">bbm</span> <span class="n">bbm</span><span class="o">-</span><span class="n">macros</span> <span class="n">cancel</span> <span class="n">caption</span> <span class="n">ccicons</span> <span class="n">jknapltx</span> <span class="n">bbold</span> <span class="n">bbold</span><span class="o">-</span><span class="n">type1</span> <span class="n">rsfs</span> <span class="n">mathtools</span> <span class="n">pbox</span> <span class="n">pdflscape</span> <span class="n">pgfplots</span> <span class="n">placeins</span> <span class="n">setspace</span> <span class="n">silence</span> <span class="n">siunitx</span> <span class="n">soul</span> <span class="n">tabulary</span> <span class="n">threeparttable</span> <span class="n">tocbibind</span> <span class="n">todonotes</span> <span class="n">xargs</span> <span class="n">xkeyval</span> <span class="n">beamer</span> <span class="n">translator</span> <span class="n">beamertheme</span><span class="o">-</span><span class="n">metropolis</span> <span class="n">pgfopts</span>
+</pre></div>
+</div>
+</li>
+<li><p>For the data pulls:</p>
+<ul class="simple">
+<li><p>a <strong>WRDS</strong> account with OptionMetrics and CRSP. Set up a <code class="docutils literal notranslate"><span class="pre">pgpass</span></code> file so that
+the pulls run without a password prompt. Each connection sends a Duo push;</p></li>
+<li><p>a <strong>Databento</strong> API key (the course subscription). The pulls use only free CME
+data and check the cost before every request.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="run">
+<h3>Run<a class="headerlink" href="#run" title="Link to this heading">#</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">github</span><span class="o">.</span><span class="n">com</span><span class="o">/</span><span class="n">jshw</span><span class="o">-</span><span class="n">hobbies</span><span class="o">/</span><span class="n">p18_van</span><span class="o">-</span><span class="n">binsbergen_diamond_grotteria_2022</span><span class="o">.</span><span class="n">git</span>
+<span class="n">cd</span> <span class="n">p18_van</span><span class="o">-</span><span class="n">binsbergen_diamond_grotteria_2022</span>
+<span class="n">uv</span> <span class="n">sync</span>
+<span class="n">cp</span> <span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">example</span> <span class="o">.</span><span class="n">env</span>        <span class="c1"># on Windows: copy .env.example .env</span>
+</pre></div>
+</div>
+<p>Fill in <code class="docutils literal notranslate"><span class="pre">WRDS_USERNAME</span></code> and <code class="docutils literal notranslate"><span class="pre">DATABENTO_API_KEY</span></code> in <code class="docutils literal notranslate"><span class="pre">.env</span></code>, then run:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="n">doit</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">doit</span></code> reruns only the tasks whose inputs changed. Other commands:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="n">doit</span> <span class="nb">list</span>         <span class="c1"># list every task in the pipeline</span>
+<span class="n">uv</span> <span class="n">run</span> <span class="n">doit</span> <span class="o">&lt;</span><span class="n">task</span><span class="o">&gt;</span>       <span class="c1"># run one task, e.g. uv run doit pull_gsw</span>
+<span class="n">uv</span> <span class="n">run</span> <span class="n">pytest</span>            <span class="c1"># run the tests that need no credentials</span>
+<span class="n">uv</span> <span class="n">run</span> <span class="n">pytest</span> <span class="o">-</span><span class="n">m</span> <span class="n">wrds</span>    <span class="c1"># run the tests that connect to WRDS (one Duo push each)</span>
+<span class="n">uv</span> <span class="n">run</span> <span class="n">ruff</span> <span class="n">check</span> <span class="o">.</span>      <span class="c1"># lint</span>
+</pre></div>
+</div>
+<p>The sample dates, security IDs and tenors are committed constants in
+<code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code>, not <code class="docutils literal notranslate"><span class="pre">.env</span></code> settings, so the same commit gives the same results on
+every machine. <code class="docutils literal notranslate"><span class="pre">.env</span></code> holds only credentials and, optionally, <code class="docutils literal notranslate"><span class="pre">DATA_DIR</span></code>.</p>
+</section>
+<section id="outputs">
+<h3>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">_data/</span></code>: pulled and cleaned data (gitignored).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">_output/tables/</span></code>: the tables, as LaTeX files.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reports/</span></code>: the LaTeX report and its PDF.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">docs/</span></code>: the ChartBook site.</p></li>
+</ul>
+</section>
+</section>
+<section id="data-sources">
+<h2>Data sources<a class="headerlink" href="#data-sources" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Source</p></th>
+<th class="head"><p>Data</p></th>
+<th class="head"><p>Access</p></th>
+<th class="head"><p>Used for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>OptionMetrics IvyDB US (WRDS)</p></td>
+<td><p>SPX (secid 108105) and DJX (secid 102456) option quotes; the zero-coupon curve <code class="docutils literal notranslate"><span class="pre">zerocd</span></code></p></td>
+<td><p>WRDS</p></td>
+<td><p>Box rates; LIBOR-implied benchmark</p></td>
+</tr>
+<tr class="row-odd"><td><p>Federal Reserve: Gürkaynak, Sack and Wright (2007)</p></td>
+<td><p>Treasury zero-coupon yields and Svensson parameters</p></td>
+<td><p>Free</p></td>
+<td><p>Government benchmark; model yields for Table 11</p></td>
+</tr>
+<tr class="row-even"><td><p>FRED</p></td>
+<td><p>SOFR, BGCR, TGCR, T-bill and constant-maturity Treasury yields</p></td>
+<td><p>Free</p></td>
+<td><p>Benchmarks, especially after 2018</p></td>
+</tr>
+<tr class="row-odd"><td><p>CRSP Treasury (WRDS)</p></td>
+<td><p>Daily Treasury quotes and issue information</p></td>
+<td><p>WRDS</p></td>
+<td><p>Table 11</p></td>
+</tr>
+<tr class="row-even"><td><p>Databento, CME Globex</p></td>
+<td><p>Fed funds (<code class="docutils literal notranslate"><span class="pre">ZQ</span></code>), SOFR (<code class="docutils literal notranslate"><span class="pre">SR1</span></code>, <code class="docutils literal notranslate"><span class="pre">SR3</span></code>) and Eurodollar (<code class="docutils literal notranslate"><span class="pre">GE</span></code>) futures; <code class="docutils literal notranslate"><span class="pre">ZQ</span></code> trades around FOMC announcements</p></td>
+<td><p>Course key, free</p></td>
+<td><p>Futures-implied rates; FOMC surprises from 2010</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bloomberg (manual export)</p></td>
+<td><p>OIS; GC repo before 2018; fed funds futures before 2010</p></td>
+<td><p>Lab terminal</p></td>
+<td><p>Benchmarks and surprises where no free source exists</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">data_manual/fomc_announcements.csv</span></code></p></td>
+<td><p>FOMC announcement dates and times</p></td>
+<td><p>Hand-built</p></td>
+<td><p>Table 9</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Raw Bloomberg data is copyrighted and never goes into git. The exports go to
+<code class="docutils literal notranslate"><span class="pre">DATA_DIR/manual/</span></code>, and the pipeline treats them as optional.</p>
+</section>
+<section id="deviations-from-the-paper">
+<h2>Deviations from the paper<a class="headerlink" href="#deviations-from-the-paper" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>End-of-day quotes instead of minute-level ones.</strong> The paper estimates a box rate
+every minute from CBOE quotes and takes the daily median. We use OptionMetrics’
+end-of-day quotes, so our rates are noisier day to day.</p></li>
+<li><p><strong>AM-settled SPX options only.</strong> The paper uses every CBOE quote and doesn’t say
+how it treated the PM-settled SPXW options. We keep the AM-settled ones, so that
+a box never mixes two settlement prices. PM-settled options grew after 2014,
+mostly at short maturities: through 2018 they carry at most 18% of SPX volume
+at 4 to 10 months and 5% at 10 to 20 months, but up to 39% at 1 to 4 months.
+DJX options are all AM-settled.</p></li>
+<li><p><strong>A few minimal filters of our own.</strong> Besides the paper’s 30-day minimum
+maturity, we drop quotes without a positive bid below the ask, expiries with
+fewer than 5 strikes, and maturities beyond 1278 days, the longest any of our
+tenors can use. As in the paper, there is no spread filter; the paper’s quote
+rule for Nikkei options (ask at most 1.5 times the bid) is a robustness check.
+The filter funnel and each filter’s rationale are in <code class="docutils literal notranslate"><span class="pre">src/clean_options.py</span></code>.</p></li>
+<li><p><strong>CRSP instead of GovPX</strong> for the Treasury spreads in Table 11. STRIPS are not in
+CRSP.</p></li>
+<li><p><strong>Table 9 is a daily adaptation</strong> (pending the professor’s approval). Our box rates
+are end-of-day, so their responses are measured over days, not minutes. The surprises use the paper’s intraday window
+from June 2010 (Databento). Earlier announcements have no surprise (see below).</p></li>
+<li><p><strong>FOMC surprises start in June 2010.</strong> The surprises come from Databento’s fed funds
+futures, which start in June 2010, so every announcement before 2010-06-23 is left
+out and Table 9 has no pre-2010 sample. The file holds 123 announcements, from
+2010-06-23 to 2025-07-30: 115 use the paper’s intraday window and 8 use a daily
+change instead. No Bloomberg data is used (see the Bloomberg entry below).</p></li>
+<li><p><strong>Futures-implied stand-ins.</strong> From 2010, rates implied by fed funds futures stand
+in for OIS where Bloomberg data is missing. Futures are not swaps: they settle on a
+monthly average rate and carry a small convexity bias.</p></li>
+<li><p><strong>No Bloomberg data: OIS and GC repo are n/a.</strong> The paper’s OIS and GC repo rates
+come from Bloomberg. Vendor data cannot be committed, so a fresh clone could not
+rebuild them; we leave those rows of Tables 1 and 2 empty and show the paper’s
+values beside them. Their replication tests fail as a result.</p></li>
+<li><p><strong>LIBOR from the OptionMetrics zero curve.</strong> The paper’s LIBOR rows are LIBOR
+quotes. We use OptionMetrics’ zero-coupon curve (<code class="docutils literal notranslate"><span class="pre">zerocd</span></code>), which is built from
+LIBOR deposits and Eurodollar futures. At 6 and 12 months it sits below the paper’s
+LIBOR, so the LIBOR rows of Table 1 miss the paper’s values and their replication
+tests fail (#43). Bloomberg’s 6- and 12-month LIBOR (<code class="docutils literal notranslate"><span class="pre">US0006M</span></code>, <code class="docutils literal notranslate"><span class="pre">US0012M</span></code>) would
+close the gap.</p></li>
+<li><p><strong>The update uses SOFR</strong>, because LIBOR ended in 2023.</p></li>
+<li><p><strong>Table 11 has one spread.</strong> Only the 6-month Treasury spread is built, from CRSP
+quotes: a note or bond with 30 to 180 days left has one cash flow left, so its yield
+needs no model, and it is paired with the bills that mature the same day. The
+on-the-run and notes-versus-bonds spreads need the GSW model yield and are not
+built; STRIPS are not in CRSP. Matching on the exact maturity date leaves a median
+day with about 3 pairs (2005 has only 103 days). <code class="docutils literal notranslate"><span class="pre">table_11</span></code> is a summary by sample,
+not a replication: Table 11’s values are not in <code class="docutils literal notranslate"><span class="pre">paper_values.py</span></code>, so no replication
+test exists for it yet.</p></li>
+<li><p><strong>Futures contract labels are checked only through 2025-08-29.</strong> A futures symbol is
+reused ten years on, so <code class="docutils literal notranslate"><span class="pre">contract_month</span></code> has to decide which contract a bar belongs
+to. GE needed a fix (#58): its successor starts trading a week or two after the old
+contract expires. In ZQ, SR1 and SR3 the largest day-to-day move within one label is
+2.00, 1.23 and 1.06 points, far below the 3 to 5 points GE showed before the fix, so
+we found no relisting there. We have not checked CME’s listing schedule after the
+sample ends; extending the sample needs the same check.</p></li>
+</ul>
+</section>
+<section id="extension">
+<h2>Extension<a class="headerlink" href="#extension" title="Link to this heading">#</a></h2>
+<p>To be agreed with the professor. The leading candidate asks whether the box rate’s
+convenience yield can actually be earned after trading costs, using executable
+(bid/ask) box rates, Cboe’s box spread quotes and the BOXX ETF.</p>
+</section>
+<section id="repository-layout">
+<h2>Repository layout<a class="headerlink" href="#repository-layout" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">src/</span></code>: the code. <code class="docutils literal notranslate"><span class="pre">settings.py</span></code> holds the paths and committed constants. The
+modules follow the stages <code class="docutils literal notranslate"><span class="pre">pull_*</span></code> (raw data), <code class="docutils literal notranslate"><span class="pre">clean_*</span></code> (tidy data), <code class="docutils literal notranslate"><span class="pre">calc_*</span></code>
+(analysis) and <code class="docutils literal notranslate"><span class="pre">calc_tables</span></code> (LaTeX tables).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dodo.py</span></code>: the pipeline. Every task declares its inputs and outputs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">data_manual/</span></code>: small hand-made inputs that are committed, such as the FOMC calendar.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reports/</span></code>: the LaTeX report.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">docs_src/</span></code> and <code class="docutils literal notranslate"><span class="pre">chartbook.toml</span></code>: the ChartBook site.</p></li>
+</ul>
+</section>
+<section id="team-and-domains">
+<h2>Team and domains<a class="headerlink" href="#team-and-domains" title="Link to this heading">#</a></h2>
+<p>Joe, Leila, Adam and Lamiya. Each member owns one data domain, from the pull to
+the tables, and reviews another domain’s pull requests. The review pairs follow
+the dependencies: A with D, and B with C. Break glass: from 6pm US Central on
+Wed 2026-12-09 until the code freeze, anyone may review anyone’s pull request,
+because time is short.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Domain</p></th>
+<th class="head"><p>Owner (GitHub)</p></th>
+<th class="head"><p>Modules</p></th>
+<th class="head"><p>Exhibits and other work</p></th>
+<th class="head"><p>Reviewer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A. OptionMetrics box-rate panel</p></td>
+<td><p>Joe (jshw-hobbies)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pull_optionmetrics</span></code>, <code class="docutils literal notranslate"><span class="pre">clean_options</span></code>, <code class="docutils literal notranslate"><span class="pre">calc_box_rates</span></code></p></td>
+<td><p>box rows of Tables 1 and 3; Table 4; the filter-funnel table; the options checks</p></td>
+<td><p>Leila</p></td>
+</tr>
+<tr class="row-odd"><td><p>B. Benchmark rates</p></td>
+<td><p>Adam (adamsun09)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pull_zerocd</span></code>, <code class="docutils literal notranslate"><span class="pre">pull_gsw</span></code>, <code class="docutils literal notranslate"><span class="pre">pull_fred</span></code>, <code class="docutils literal notranslate"><span class="pre">calc_benchmarks</span></code></p></td>
+<td><p>benchmark rows of Tables 1 to 3; the 2020–2023 update; the LaTeX report</p></td>
+<td><p>Lamiya</p></td>
+</tr>
+<tr class="row-even"><td><p>C. Treasuries and monetary policy</p></td>
+<td><p>Lamiya (lbadalova-un)</p></td>
+<td><p>the FOMC calendar, <code class="docutils literal notranslate"><span class="pre">pull_databento</span></code>, <code class="docutils literal notranslate"><span class="pre">pull_crsp_treasury</span></code>, <code class="docutils literal notranslate"><span class="pre">calc_fomc_surprises</span></code>, <code class="docutils literal notranslate"><span class="pre">calc_treasury_arbitrage</span></code></p></td>
+<td><p>Tables 9 and 11; CI</p></td>
+<td><p>Adam</p></td>
+</tr>
+<tr class="row-odd"><td><p>D. Microstructure and the extension</p></td>
+<td><p>Leila (lhuang28)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">calc_bidask</span></code>, <code class="docutils literal notranslate"><span class="pre">calc_box_executable</span></code></p></td>
+<td><p>Table 7; the extension; the ChartBook site and the notebook walkthrough</p></td>
+<td><p>Joe</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>We split the work by data domain, not by asset class or by function:</p>
+<ul class="simple">
+<li><p><strong>Not by asset class:</strong> SPX and DJX use the same code with a different
+security ID, so one person would duplicate the other’s work.</p></li>
+<li><p><strong>Not by function</strong> (cleaning, analysis, front end): that makes a chain in
+which the person cleaning the data blocks everyone, and whoever does the front
+end has the hardest time at the defense.</p></li>
+</ul>
+<p><a class="reference internal" href="#.github/CODEOWNERS"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">.github/CODEOWNERS</span></code></span></a> asks each domain’s owner and reviewer
+to review changes to its files. <a class="reference internal" href="#TASKS.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">TASKS.md</span></code></span></a> lists each domain’s
+issues and remaining tasks.</p>
+<p>The team’s working rules, which Claude Code sessions in this repo also follow, are in
+<a class="reference external" href="https://github.com/jshw-hobbies/p18_van-binsbergen_diamond_grotteria_2022/blob/main/CLAUDE.md"><code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code></a>.
+Every change goes through a pull request with the checklist in
+<a class="reference external" href="https://github.com/jshw-hobbies/p18_van-binsbergen_diamond_grotteria_2022/blob/main/.github/PULL_REQUEST_TEMPLATE.md"><code class="docutils literal notranslate"><span class="pre">.github/PULL_REQUEST_TEMPLATE.md</span></code></a>.</p>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="right-next"
+       href="project_overview.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Project Overview</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-specs">Pipeline Specs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-paper">The paper</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-we-replicate">What we replicate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup-and-running">Setup and running</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prerequisites">Prerequisites</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#run">Run</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-sources">Data sources</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deviations-from-the-paper">Deviations from the paper</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extension">Extension</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#repository-layout">Repository layout</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#team-and-domains">Team and domains</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Joe, Leila, Adam, Lamiya
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Joe, Leila, Adam, Lamiya.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
