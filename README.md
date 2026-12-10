@@ -173,9 +173,40 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
 
 ## Extension
 
-To be agreed with the professor. The leading candidate asks whether the box rate's
-convenience yield can actually be earned after trading costs, using executable
-(bid/ask) box rates, Cboe's box spread quotes and the BOXX ETF.
+**Question.** The paper prices box spreads at mid quotes, at which nobody can trade.
+Can its convenience yield actually be earned after trading costs? We never got an
+answer from the professor on scope, so we went with the team's plan.
+
+**Method** (`src/calc_box_executable.py`, tables and chart in `src/calc_tables.py`):
+
+- Every strike pair is priced at executable quotes. Lending means buying the box:
+  pay the ask on the legs you buy and get the bid on the legs you sell, which gives
+  the lowest rate. Borrowing means selling the box, which gives the highest rate.
+  The mid rate lies between them.
+- A pair whose price is not positive counts as an infinite rate, so it is not
+  dropped from the median.
+- The four legs' spreads cost about the same whatever the box's width, so narrow
+  boxes overstate the cost per dollar. Only pairs at least 20% of the strike level
+  wide count, about Cboe's 1000-point SPX boxes; 10% and 30% are sensitivity
+  checks. Each date and expiry needs at least five pairs. These thresholds were
+  committed before any run on real data.
+- Each leg's median rate is interpolated to 12 months like the mid rates, then
+  compared with the 12-month GSW Treasury yield.
+
+**Result.** No. On these wide pairs, the mid-quote convenience yield is close to the
+paper's. But the lending rate is below the Treasury yield on average at every width,
+for both indices, in both samples, and above it on only a small share of SPX days
+and no DJX day. DJX's trading costs are far larger than SPX's. The numbers are in
+`_output/tables/extension.tex` and `extension_vs_treasury.tex`, and in the report's
+extension section; the chart is `_output/extension_band_12m.html`.
+
+**Caveats.** Our lending rate is a lower bound: it trades each of the four legs
+separately at the quoted price, while boxes usually trade as one package order that
+can fill inside the combined spread. We did not use Cboe's box spread quotes or the
+BOXX ETF, which were candidates in the original plan.
+
+**Run it:** `doit calc_box_executable calc_tables:extension` (both are in
+`default_tasks`).
 
 ## Repository layout
 
