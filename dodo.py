@@ -303,6 +303,7 @@ def task_calc_fomc_surprises():
         "actions": ["python ./src/calc_fomc_surprises.py"],
         "file_dep": [
             "./src/calc_fomc_surprises.py",
+            "./src/pull_databento.py",
             FOMC_CALENDAR,
             ZQ_EVENT_TRADES,
             FUTURES_DAILY,
