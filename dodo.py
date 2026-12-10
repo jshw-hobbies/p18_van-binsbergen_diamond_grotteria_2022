@@ -41,6 +41,7 @@ DOIT_CONFIG = {
         "pull_databento",
         "calc_fomc_surprises",
         "pull_optionmetrics",
+        "pull_crsp_treasury",
         "clean_options",
         "calc_box_rates",
         "calc_tables:table_4",

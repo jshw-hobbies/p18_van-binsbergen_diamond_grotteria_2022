@@ -80,6 +80,31 @@ when the Bloomberg exports are present. The conversions are in the
 `src/calc_benchmarks.py` docstring.
 """
 
+[dataframes.crsp_tfz_dly]
+name = "CRSP Treasury daily quotes"
+description = "Daily bid, ask, accrued interest and yield of Treasury bills, notes and bonds"
+sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_dly)"]
+pull_method = "src/pull_crsp_treasury.py"
+tags = ["Treasuries", "CRSP", "Table 11"]
+date_col = "caldt"
+path = "./_data/crsp_tfz_dly.parquet"
+docs = """
+Raw `crspm.tfz_dly` rows for the issues of `crsp_tfz_iss`, from the sample start.
+`tdbid` and `tdask` are clean prices; the dirty price is their mean plus `tdaccint`.
+"""
+
+[dataframes.crsp_tfz_iss]
+name = "CRSP Treasury issue information"
+description = "Issue date, maturity, coupon and type of each Treasury bill, note and bond"
+sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_iss)"]
+pull_method = "src/pull_crsp_treasury.py"
+tags = ["Treasuries", "CRSP", "Table 11"]
+date_col = "tmatdt"
+path = "./_data/crsp_tfz_iss.parquet"
+docs = """
+Raw `crspm.tfz_iss`: noncallable bonds and notes (`itype` 1 and 2) and bills. The
+bill type is found from the data (longest original maturity of at most 400 days).
+"""
 [charts]
 
 [dataframes.futures_daily]
