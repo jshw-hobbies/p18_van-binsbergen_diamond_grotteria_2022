@@ -103,6 +103,9 @@ PARENTS = {
 MONTH_CODES = "FGHJKMNQUVXZ"
 OUTRIGHT = {parent: re.compile(rf"^{parent}[{MONTH_CODES}]\d$") for parent in PARENTS}
 MONTH_NUMBER = {code: n for n, code in enumerate(MONTH_CODES, start=1)}
+## How many months after its contract month a contract still trades. SR3's
+## reference quarter is the three months from its contract month.
+MONTHS_TRADED_AFTER = {"ZQ": 0, "SR1": 0, "SR3": 3, "GE": 0}
 
 
 def build_query(schema, start_date, end_date, parents=PARENTS):
@@ -181,21 +184,33 @@ def parent_of(symbol):
     return None
 
 
+def last_trading_day(year, month):
+    """Two days before the third Wednesday: the last day a GE contract trades."""
+    first = pd.Timestamp(year=year, month=month, day=1)
+    offset = (2 - first.weekday()) % 7 + 14
+    return first + pd.Timedelta(days=offset) - pd.Timedelta(days=2)
+
+
 def contract_month(symbol, bar_date):
     """First day of the contract month of an outright ``symbol`` traded on ``bar_date``.
 
     A symbol has one year digit, so it is reused every ten years: ``ZQF1`` is
-    January 2011 in 2010 and January 2021 in 2019. A contract does not trade
-    after its contract month, so its month is the first one with that month code
-    and year digit that is not before the bar's month.
+    January 2011 in 2010 and January 2021 in 2019. A contract trades until
+    ``MONTHS_TRADED_AFTER`` months after its contract month (none for ``ZQ``,
+    ``SR1`` and ``GE``; three for ``SR3``, whose reference quarter starts in the
+    contract month), so its month is the first one with that month code and year
+    digit that the bar is not too late for.
     """
     parent = parent_of(symbol)
     if parent is None:
         raise ValueError(f"Not an outright contract symbol: {symbol!r}")
     month = MONTH_NUMBER[symbol[len(parent)]]
-    bar = pd.Timestamp(bar_date)
+    bar = pd.Timestamp(bar_date) - pd.DateOffset(months=MONTHS_TRADED_AFTER[parent])
     year = bar.year + (int(symbol[-1]) - bar.year) % 10
     if (year, month) < (bar.year, bar.month):
+        year += 10
+    elif parent == "GE" and bar > last_trading_day(year, month):
+        # The symbol is reused ten years on: later bars belong to the successor.
         year += 10
     return pd.Timestamp(year=year, month=month, day=1)
 

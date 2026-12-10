@@ -40,10 +40,16 @@ DOIT_CONFIG = {
         "config",
         "pull_databento",
         "calc_fomc_surprises",
+        "calc_treasury_arbitrage",
         "pull_optionmetrics",
+        "pull_crsp_treasury",
         "clean_options",
         "calc_box_rates",
+        "calc_bidask",
+        "calc_box_executable",
         "calc_tables:table_4",
+        "calc_tables:table_7",
+        "calc_tables:extension",
         "calc_tables:filter_funnel",
         "calc_tables:box_r2_coverage",
         "calc_tables:box_quote_rule",
@@ -57,6 +63,7 @@ DOIT_CONFIG = {
         ## deviation); table_3 passes every replication test.
         "calc_tables:table_3",
         "calc_tables:gsw_vs_cmt",
+        "calc_tables:table_11",
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",
@@ -165,7 +172,7 @@ TREASURY_SPREADS = DATA_DIR / "treasury_spreads.parquet"
 TABLES_DIR = OUTPUT_DIR / "tables"
 FUNNEL_TABLE = TABLES_DIR / "filter_funnel.tex"
 ## The replication tests read these, so run_pytest reruns when they change.
-REPLICATION_TABLES = [TABLES_DIR / f"table_{n}.parquet" for n in (3, 4)]
+REPLICATION_TABLES = [TABLES_DIR / f"table_{n}.parquet" for n in (3, 4, 7)]
 
 
 def task_pull_optionmetrics():
@@ -308,6 +315,7 @@ def task_calc_fomc_surprises():
         "actions": ["python ./src/calc_fomc_surprises.py"],
         "file_dep": [
             "./src/calc_fomc_surprises.py",
+            "./src/pull_databento.py",
             FOMC_CALENDAR,
             ZQ_EVENT_TRADES,
             FUTURES_DAILY,
@@ -321,7 +329,12 @@ def task_calc_treasury_arbitrage():
     """Treasury market spreads for Table 11 (CRSP and GSW)"""
     return {
         "actions": ["python ./src/calc_treasury_arbitrage.py"],
-        "file_dep": ["./src/calc_treasury_arbitrage.py", *CRSP_TREASURY, GSW],
+        "file_dep": [
+            "./src/calc_treasury_arbitrage.py",
+            "./src/pull_crsp_treasury.py",
+            *CRSP_TREASURY,
+            GSW,
+        ],
         "targets": [TREASURY_SPREADS],
         "clean": True,
     }
@@ -350,6 +363,22 @@ TABLE_TASKS = {
     "table_4": (
         [BOX_RATES_FIXED_TENOR],
         [TABLES_DIR / "table_4.parquet", TABLES_DIR / "table_4.tex"],
+    ),
+    "table_11": (
+        [DATA_DIR / "treasury_spreads.parquet"],
+        [TABLES_DIR / "table_11.parquet", TABLES_DIR / "table_11.tex"],
+    ),
+    "table_7": (
+        [BOX_RATES_FIXED_TENOR, BIDASK_DAILY],
+        [TABLES_DIR / "table_7.parquet", TABLES_DIR / "table_7.tex"],
+    ),
+    "extension": (
+        [BOX_EXECUTABLE, BENCHMARK_RATES],
+        [
+            TABLES_DIR / "extension.tex",
+            TABLES_DIR / "extension_vs_treasury.tex",
+            OUTPUT_DIR / "extension_band_12m.html",
+        ],
     ),
     "filter_funnel": ([FILTER_FUNNEL], [FUNNEL_TABLE]),
     "box_r2_coverage": (
@@ -387,8 +416,24 @@ def task_calc_tables():
 
 
 ## Notebooks to run, keyed by file name, each with "path", "file_dep" and
-## "targets". Empty until the P18 notebooks exist.
-notebook_tasks = {}
+## "targets".
+notebook_tasks = {
+    "01_pipeline_tour.ipynb.py": {
+        "path": "./src/01_pipeline_tour.ipynb.py",
+        "file_dep": [
+            "./src/calc_box_rates.py",
+            "./src/calc_tables.py",
+            FILTER_FUNNEL,
+            CLEAN_OPTION_PAIRS,
+            BOX_RATES_BY_EXPIRY,
+            BOX_RATES_FIXED_TENOR,
+            BENCHMARK_RATES,
+            BIDASK_DAILY,
+            BOX_EXECUTABLE,
+        ],
+        "targets": [],
+    },
+}
 
 
 # fmt: off
@@ -482,6 +527,15 @@ def task_build_chartbook_site():
             "run_notebooks",
         ],
         "clean": True,
+    }
+
+
+def task_publish():
+    """Publish the built site to GitHub Pages (not a default task; run on purpose)"""
+    return {
+        "actions": ["python ./src/publish_site.py"],
+        "task_dep": ["build_chartbook_site"],
+        "verbosity": 2,
     }
 
 

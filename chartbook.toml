@@ -11,6 +11,10 @@ build = "doit"
 
 [notebooks]
 
+[notebooks.pipeline_tour]
+description = "A tour of the pipeline: from option quotes to box rates, the convenience yield, Table 7 and the extension"
+path = "./_output/01_pipeline_tour.ipynb"
+
 
 [dataframes]
 
@@ -80,7 +84,105 @@ when the Bloomberg exports are present. The conversions are in the
 `src/calc_benchmarks.py` docstring.
 """
 
+[dataframes.crsp_tfz_dly]
+name = "CRSP Treasury daily quotes"
+description = "Daily bid, ask, accrued interest and yield of Treasury bills, notes and bonds"
+sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_dly)"]
+pull_method = "src/pull_crsp_treasury.py"
+tags = ["Treasuries", "CRSP", "Table 11"]
+date_col = "caldt"
+path = "./_data/crsp_tfz_dly.parquet"
+docs = """
+Raw `crspm.tfz_dly` rows for the issues of `crsp_tfz_iss`, from the sample start.
+`tdbid` and `tdask` are clean prices; the dirty price is their mean plus `tdaccint`.
+"""
+
+[dataframes.crsp_tfz_iss]
+name = "CRSP Treasury issue information"
+description = "Issue date, maturity, coupon and type of each Treasury bill, note and bond"
+sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_iss)"]
+pull_method = "src/pull_crsp_treasury.py"
+tags = ["Treasuries", "CRSP", "Table 11"]
+date_col = "tmatdt"
+path = "./_data/crsp_tfz_iss.parquet"
+docs = """
+Raw `crspm.tfz_iss`: noncallable bonds and notes (`itype` 1 and 2) and bills. The
+bill type is found from the data (longest original maturity of at most 400 days).
+"""
+[dataframes.treasury_spreads]
+name = "Treasury market spreads"
+description = "Daily Treasury spreads for Table 11, in basis points; so far the 6-month spread"
+sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_dly, crspm.tfz_iss)"]
+pull_method = "built by src/calc_treasury_arbitrage.py from crsp_tfz_dly and crsp_tfz_iss"
+tags = ["Treasuries", "CRSP", "Table 11"]
+date_col = "date"
+path = "./_data/treasury_spreads.parquet"
+docs = """
+Long: one row per `date` x `spread`, with `value_bp` in basis points (10 is 0.10
+percentage points). `six_month` is the daily median, over the notes and bonds with 30 to
+180 days left that have a bill maturing on the same date, of the note or bond yield
+minus the bill yield. Yields are continuously compounded, from the mid quote plus
+accrued interest, and each of these securities has one cash flow left, so no model is
+used. The on-the-run and notes-versus-bonds spreads need the GSW curve and are not here
+yet; STRIPS are not in CRSP.
+"""
+
 [charts]
+
+[charts.extension_band_12m]
+name = "Executable box rates, 12 months (extension)"
+description = "SPX and DJX 12-month box rates at the asks (lending), mids and bids (borrowing)"
+dataframe = "box_executable_by_expiry"
+tags = ["Box spreads", "Interest rates", "Bid-ask spreads", "Extension"]
+frequency = "Daily"
+units = "Percent, continuously compounded"
+series = ["borrow", "mid", "lend"]
+path = "./_output/extension_band_12m.html"
+docs = """
+The extension. The paper prices box spreads at mid quotes, which nobody trades
+at. Here each box is also priced at executable quotes: a lender buys it at the
+asks, a borrower sells it at the bids. Each rate is the median over strike pairs
+at least 20% wide (about Cboe's 1000-point SPX boxes), interpolated to 12 months
+as the mid rates are. The shaded band is the cost of trading; if the Treasury
+yield sits below even the lending rate, the convenience yield survives trading
+costs. The table of mean spreads by sample and width threshold is
+`extension.tex`.
+"""
+
+[dataframes.bidask_daily]
+name = "Daily bid-ask spreads"
+description = "Daily median relative bid-ask spread of SPX and DJX options, by calls and puts"
+sources = ["OptionMetrics IvyDB US (WRDS)"]
+pull_method = "src/pull_optionmetrics.py; computed by src/calc_bidask.py"
+tags = ["Options", "SPX", "DJX", "Bid-ask spreads", "Liquidity"]
+date_col = "date"
+path = "./_data/bidask_daily.parquet"
+docs = """
+One row per date x index x option type (`cp` is `C` or `P`): `med_rel_spread`, the
+median of (ask - bid) / mid over every strike and expiry in `clean_option_pairs`.
+A fraction, so 0.04 is a 4% spread. These are the regressors of Table 7. They come
+from end-of-day quotes after the cleaning filters, so they sit below the paper's
+spreads, which use all quotes.
+"""
+
+[dataframes.box_executable_by_expiry]
+name = "Executable box rates (extension)"
+description = "SPX and DJX box rates at executable quotes: lending at the asks, borrowing at the bids"
+sources = ["OptionMetrics IvyDB US (WRDS)"]
+pull_method = "src/pull_optionmetrics.py; computed by src/calc_box_executable.py"
+tags = ["Options", "SPX", "DJX", "Box spreads", "Interest rates", "Extension"]
+date_col = "date"
+path = "./_data/box_executable_by_expiry.parquet"
+docs = """
+One row per date x index x expiry x `min_rel_width` (0.10, 0.20 or 0.30; 0.20 is
+the main threshold). `rate_lend` is the rate from buying the box at the asks,
+`rate_borrow` from selling it at the bids, and `rate_mid` from the mids, each the
+median over strike pairs at least `min_rel_width` wide relative to their strike
+level, so `rate_lend <= rate_mid <= rate_borrow` on a normal day. A pair whose
+price is not positive counts as +inf; a median that is infinite is missing.
+Continuously compounded, ACT/365. The method is in the
+`src/calc_box_executable.py` docstring.
+"""
 
 [dataframes.futures_daily]
 name = "Futures daily bars"
