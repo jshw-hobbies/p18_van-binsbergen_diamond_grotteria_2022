@@ -17,24 +17,11 @@ path = "./_output/01_pipeline_tour.ipynb"
 
 
 [dataframes]
-
-[dataframes.clean_option_pairs]
-name = "Clean option pairs"
-description = "SPX and DJX end-of-day quotes, as matched call-put pairs, after filters F1-F5"
-sources = ["OptionMetrics IvyDB US (WRDS)"]
-pull_method = "src/pull_optionmetrics.py; cleaned by src/clean_options.py"
-tags = ["Options", "SPX", "DJX", "Box spreads"]
-date_col = "date"
-path = "./_data/clean_option_pairs.parquet"
-docs = """
-One row per date x index x expiry x strike: the bid, ask and mid of the call and
-the put. Standard, AM-settled contracts only (no SPXW), with 30 to 1278 days to
-settlement (`days`, calendar days; `ttm = days / 365`), both legs quoted with a
-positive bid below the ask, and at least 5 strikes per date and expiry. There is
-no spread filter, as in the paper. The filter funnel is in
-`option_filter_funnel.parquet`, and each filter's rationale is in the
-`src/clean_options.py` docstring.
-"""
+# Raw vendor data (OptionMetrics clean_option_pairs, CRSP crsp_tfz_dly and
+# crsp_tfz_iss, Databento futures_daily and zq_event_trades) is deliberately
+# not registered here: each dataframe page shows a "DataFrame Glimpse" of
+# real values, and the site is public (CLAUDE.md rule 1). Only our own
+# results get pages.
 
 [dataframes.box_rates_by_expiry]
 name = "Box rates by expiry"
@@ -84,31 +71,6 @@ when the Bloomberg exports are present. The conversions are in the
 `src/calc_benchmarks.py` docstring.
 """
 
-[dataframes.crsp_tfz_dly]
-name = "CRSP Treasury daily quotes"
-description = "Daily bid, ask, accrued interest and yield of Treasury bills, notes and bonds"
-sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_dly)"]
-pull_method = "src/pull_crsp_treasury.py"
-tags = ["Treasuries", "CRSP", "Table 11"]
-date_col = "caldt"
-path = "./_data/crsp_tfz_dly.parquet"
-docs = """
-Raw `crspm.tfz_dly` rows for the issues of `crsp_tfz_iss`, from the sample start.
-`tdbid` and `tdask` are clean prices; the dirty price is their mean plus `tdaccint`.
-"""
-
-[dataframes.crsp_tfz_iss]
-name = "CRSP Treasury issue information"
-description = "Issue date, maturity, coupon and type of each Treasury bill, note and bond"
-sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_iss)"]
-pull_method = "src/pull_crsp_treasury.py"
-tags = ["Treasuries", "CRSP", "Table 11"]
-date_col = "tmatdt"
-path = "./_data/crsp_tfz_iss.parquet"
-docs = """
-Raw `crspm.tfz_iss`: noncallable bonds and notes (`itype` 1 and 2) and bills. The
-bill type is found from the data (longest original maturity of at most 400 days).
-"""
 [dataframes.treasury_spreads]
 name = "Treasury market spreads"
 description = "Daily Treasury spreads for Table 11, in basis points; so far the 6-month spread"
@@ -182,39 +144,6 @@ level, so `rate_lend <= rate_mid <= rate_borrow` on a normal day. A pair whose
 price is not positive counts as +inf; a median that is infinite is missing.
 Continuously compounded, ACT/365. The method is in the
 `src/calc_box_executable.py` docstring.
-"""
-
-[dataframes.futures_daily]
-name = "Futures daily bars"
-description = "Daily bars of the outright ZQ, SR1, SR3 and GE futures contracts, 2010-06-06 to 2025-08-29"
-sources = ["Databento (CME Globex, GLBX.MDP3)"]
-pull_method = "src/pull_databento.py"
-tags = ["Futures", "Fed funds", "SOFR", "Eurodollar"]
-date_col = "date"
-path = "./_data/futures_daily.parquet"
-docs = """
-One row per outright contract per UTC day, from `ohlcv-1d`: `date, parent, symbol,
-contract_month, open, high, low, close, volume`. Prices are index points (the
-implied rate in percent is `100 - price`). `date` is a UTC day, so `close` is the
-last trade before 8 pm ET, not the settlement price. `contract_month` resolves the
-one-digit year of the symbol, which is reused every ten years. Calendar spreads are
-dropped. The checks are in the `src/pull_databento.py` docstring.
-"""
-
-[dataframes.zq_event_trades]
-name = "ZQ trades around FOMC announcements"
-description = "Every outright ZQ trade within 120 minutes of each FOMC announcement from 2010-06-23"
-sources = ["Databento (CME Globex, GLBX.MDP3)", "Federal Reserve (announcement times, hand-built)"]
-pull_method = "src/pull_databento.py, windows from data_manual/fomc_announcements.csv"
-tags = ["Futures", "Fed funds", "FOMC", "Intraday"]
-date_col = "ts_utc"
-path = "./_data/zq_event_trades.parquet"
-docs = """
-`event_id, ts_utc, ts_et, symbol, price, size`. `event_id` is the announcement date
-as in the calendar; `ts_utc` and `ts_et` are the same instant in UTC and in US
-Eastern. 123 windows, 1,012,602 trades. 122 of the 123 have a trade at least 10
-minutes before and 20 minutes after the announcement; the exception is the Sunday
-2020-03-15 announcement, which comes before Globex reopens.
 """
 
 [dataframes.fomc_surprises]
