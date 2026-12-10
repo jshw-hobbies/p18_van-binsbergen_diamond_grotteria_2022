@@ -591,6 +591,55 @@ def build_box_vs_zerocd(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
 
 ## Running --------------------------------------------------------------------
 
+def table_11_summary(spreads):
+    """The 6-month Treasury spread in bp: days, mean, median and std by sample."""
+    s = spreads[spreads["spread"] == "six_month"].set_index("date")["value_bp"]
+    s = s.sort_index()
+    samples = {
+        "2004--2018": s.loc[:"2018-12-31"],
+        "2019--2025": s.loc["2019-01-01":],
+        "Full sample": s,
+    }
+    rows = [
+        {
+            "sample": name,
+            "days": len(v),
+            "mean_bp": v.mean(),
+            "median_bp": v.median(),
+            "std_bp": v.std(),
+        }
+        for name, v in samples.items()
+    ]
+    return pd.DataFrame(rows)
+
+
+def table_11_tex(table):
+    """The Table 11 summary as a ``tabular``: days, then moments in bp."""
+    lines = [
+        r"\begin{tabular}{lrrrr}",
+        r"\toprule",
+        r"Sample & Days & Mean & Median & Std.\ dev. \\",
+        r"\midrule",
+    ]
+    for r in table.itertuples():
+        cells = [f"{r.days:,}", f"{r.mean_bp:.1f}", f"{r.median_bp:.1f}"]
+        cells.append(f"{r.std_bp:.1f}")
+        lines.append(f"{r.sample} & " + " & ".join(cells).replace(",", "{,}") + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
+
+
+def build_table_11(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
+    """Table 11: Treasury market spreads (the 6-month spread only, for now)."""
+    spreads = pd.read_parquet(Path(data_dir) / "treasury_spreads.parquet")
+    table = table_11_summary(spreads)
+    tables_dir = Path(tables_dir)
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    table.to_parquet(tables_dir / "table_11.parquet", index=False)
+    with open(tables_dir / "table_11.tex", "w", encoding="utf-8", newline="\n") as f:
+        f.write(table_11_tex(table))
+
+
 BUILDERS = {
     "table_1": build_table_1,
     "table_2": build_table_2,
@@ -600,6 +649,7 @@ BUILDERS = {
     "box_r2_coverage": build_box_r2_coverage,
     "box_quote_rule": build_box_quote_rule,
     "box_vs_zerocd": build_box_vs_zerocd,
+    "table_11": build_table_11,
 }
 
 
