@@ -105,6 +105,24 @@ docs = """
 Raw `crspm.tfz_iss`: noncallable bonds and notes (`itype` 1 and 2) and bills. The
 bill type is found from the data (longest original maturity of at most 400 days).
 """
+[dataframes.treasury_spreads]
+name = "Treasury market spreads"
+description = "Daily Treasury spreads for Table 11, in basis points; so far the 6-month spread"
+sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_dly, crspm.tfz_iss)"]
+pull_method = "built by src/calc_treasury_arbitrage.py from crsp_tfz_dly and crsp_tfz_iss"
+tags = ["Treasuries", "CRSP", "Table 11"]
+date_col = "date"
+path = "./_data/treasury_spreads.parquet"
+docs = """
+Long: one row per `date` x `spread`, with `value_bp` in basis points (10 is 0.10
+percentage points). `six_month` is the daily median, over the notes and bonds with 30 to
+180 days left that have a bill maturing on the same date, of the note or bond yield
+minus the bill yield. Yields are continuously compounded, from the mid quote plus
+accrued interest, and each of these securities has one cash flow left, so no model is
+used. The on-the-run and notes-versus-bonds spreads need the GSW curve and are not here
+yet; STRIPS are not in CRSP.
+"""
+
 [charts]
 
 [dataframes.futures_daily]
