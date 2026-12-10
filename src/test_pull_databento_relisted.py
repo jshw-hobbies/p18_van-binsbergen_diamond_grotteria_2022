@@ -9,7 +9,7 @@ two after the old contract expires, still within the same calendar month.
 import pandas as pd
 import pytest
 
-from pull_databento import contract_month
+from pull_databento import contract_month, last_trading_day
 
 
 @pytest.mark.parametrize(
@@ -45,8 +45,6 @@ def test_other_labels_do_not_change(symbol, bar_date, expected):
 
 
 def test_last_trading_day_is_two_days_before_the_third_wednesday():
-    from pull_databento import last_trading_day
-
     assert last_trading_day(2013, 12) == pd.Timestamp("2013-12-16")
     assert last_trading_day(2010, 3) == pd.Timestamp("2010-03-15")
     assert last_trading_day(2012, 3) == pd.Timestamp("2012-03-19")

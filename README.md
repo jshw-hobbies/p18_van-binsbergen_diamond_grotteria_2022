@@ -135,7 +135,12 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
   CRSP.
 - **Table 9 is a daily adaptation** (pending the professor's approval). Our box rates
   are end-of-day, so their responses are measured over days, not minutes. The surprises use the paper's intraday window
-  from June 2010 (Databento) and daily data before that (Bloomberg).
+  from June 2010 (Databento). Earlier announcements have no surprise (see below).
+- **FOMC surprises start in June 2010.** The surprises come from Databento's fed funds
+  futures, which start in June 2010, so every announcement before 2010-06-23 is left
+  out and Table 9 has no pre-2010 sample. The file holds 123 announcements, from
+  2010-06-23 to 2025-07-30: 115 use the paper's intraday window and 8 use a daily
+  change instead. No Bloomberg data is used (see the Bloomberg entry below).
 - **Futures-implied stand-ins.** From 2010, rates implied by fed funds futures stand
   in for OIS where Bloomberg data is missing. Futures are not swaps: they settle on a
   monthly average rate and carry a small convexity bias.
@@ -150,6 +155,21 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
   tests fail (#43). Bloomberg's 6- and 12-month LIBOR (`US0006M`, `US0012M`) would
   close the gap.
 - **The update uses SOFR**, because LIBOR ended in 2023.
+- **Table 11 has one spread.** Only the 6-month Treasury spread is built, from CRSP
+  quotes: a note or bond with 30 to 180 days left has one cash flow left, so its yield
+  needs no model, and it is paired with the bills that mature the same day. The
+  on-the-run and notes-versus-bonds spreads need the GSW model yield and are not
+  built; STRIPS are not in CRSP. Matching on the exact maturity date leaves a median
+  day with about 3 pairs (2005 has only 103 days). `table_11` is a summary by sample,
+  not a replication: Table 11's values are not in `paper_values.py`, so no replication
+  test exists for it yet.
+- **Futures contract labels are checked only through 2025-08-29.** A futures symbol is
+  reused ten years on, so `contract_month` has to decide which contract a bar belongs
+  to. GE needed a fix (#58): its successor starts trading a week or two after the old
+  contract expires. In ZQ, SR1 and SR3 the largest day-to-day move within one label is
+  2.00, 1.23 and 1.06 points, far below the 3 to 5 points GE showed before the fix, so
+  we found no relisting there. We have not checked CME's listing schedule after the
+  sample ends; extending the sample needs the same check.
 
 ## Extension
 

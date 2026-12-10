@@ -205,13 +205,42 @@ chose this check before computing any box rate. Over 2004--2018 the rule barely
 moves either index; after 2019 it matters only for DJX, whose quotes thin out
 (Section~\ref{sec:update}).
 
+\paragraph{Do bid-ask spreads distort the box rates?} Our box rates use mid
+quotes. If wide bid-ask spreads made mids unreliable, the less liquid DJX box rate
+would drift away from the SPX one on days when spreads are wide.
+Table~\ref{tab:t7} tests this as the paper does: it regresses the daily 12-month
+DJX minus SPX spread on a constant and the logs of four daily median relative
+bid-ask spreads, $(\text{ask}-\text{bid})/\text{mid}$, for DJX calls, DJX puts, SPX
+calls and SPX puts (\path{src/calc_bidask.py}). The paper finds that spreads
+explain little of the gap. Because the daily gap is autocorrelated, our
+$t$-statistics use Newey--West standard errors, with the lag length set by the
+rule $\lfloor 4(T/100)^{2/9}\rfloor$; the paper does not state its standard
+errors, so its $t$-statistics are reported but not tested. Our spreads come from
+end-of-day quotes after the cleaning filters, while the paper's come from its
+intraday data, so their levels, and hence the constant, are not comparable. The
+replication tests therefore check the paper's conclusion rather than each number:
+the $R^2$ must be below 0.15 and each bid-ask coefficient below 10 basis points
+per unit of log spread in absolute value, tolerances committed before any Table~7
+result existed.
+
+Over 2004--2018 our results match the paper's conclusion and pass every Table~7
+replication test: the four spreads explain only a small share of the daily gap,
+and every coefficient is small. As in the paper, the DJX coefficients are positive:
+the DJX rate drifts up relative to SPX when DJX quotes are wide. Over the update
+sample the spreads explain much more of the gap, which fits the thinner DJX
+quoting discussed in Section~\ref{sec:update}, and is a further reason to rely on
+SPX there.
+
 \begin{table}[htbp]
   \centering
   \caption{Summary statistics of SPX option-implied interest rates}\label{tab:t1}
   \inputtable{table_1}
   \tablenote{SPX box rates at 6, 12 and 18 months against LIBOR-implied,
   government bond (GSW) and OIS rates. Differences are taken date by date.
-  The OIS rows need the Bloomberg export and read n/a without it.}
+  The OIS rows need the Bloomberg export and read n/a without it. The rows
+  labelled ``fed funds futures'' are ours, not the paper's: OIS rates implied by
+  fed funds futures (Databento), available from June 2010, so their 2004--2018
+  column covers only 2010--2018 and has no paper value to compare with.}
 \end{table}
 
 \begin{table}[htbp]
@@ -256,8 +285,13 @@ moves either index; after 2019 it matters only for DJX, whose quotes thin out
   \centering
   \caption{The DJX minus SPX spread and bid-ask spreads}\label{tab:t7}
   \inputtable{table_7}
-  \tablenote{The DJX minus SPX box-rate spread regressed on log daily median
-  relative bid-ask spreads of the two option markets.}
+  \tablenote{OLS regression of the daily 12-month DJX minus SPX box-rate spread on
+  a constant and the logs of the daily median relative bid-ask spreads,
+  $(\text{ask}-\text{bid})/\text{mid}$, of DJX and SPX calls and puts. Coefficients,
+  with $t$-statistics in parentheses (ours: Newey--West). Columns: ours over the
+  paper's sample, the paper's, and ours over the update sample. A coefficient is
+  the change in the spread, as a decimal rate, per unit of log spread: doubling a
+  spread raises its log by $\ln 2 \approx 0.69$.}
 \end{table}
 
 \begin{table}[htbp]
@@ -333,12 +367,54 @@ least 20\% of the index wide, following market practice for SPX boxes, and repor
 10\% and 30\% as sensitivity checks. These thresholds were fixed before the module
 was run on real data.
 
-% TODO (domain D): replace the placeholder name once calc_tables writes the
-% extension's table.
+Each leg is interpolated to a 12-month maturity exactly as the mid rates are, and
+a day enters only if all three legs exist. Table~\ref{tab:ext} reports the cost of
+trading, as the gap between the three rates; Table~\ref{tab:extust} answers the
+question. If the Treasury yield lies below even the lending rate, a lender who
+pays the full bid-ask cost still earns more on the box than on the Treasury, and
+the convenience yield survives trading costs. Figure \path{extension_band_12m} on
+the project site plots the three rates and the Treasury yield over time.
+
+The answer is no. On the mid quotes of these wide strike pairs the convenience
+yield is close to the paper's, so the result is not driven by the choice of pairs.
+But at every width, for both indices and in both samples, the lending rate lies
+below the Treasury yield on average. It rises above the Treasury yield on only a
+small share of SPX days, and on no DJX day. Buying a box at the asks costs more
+than the convenience yield is worth. Wider boxes cut the cost per dollar, as
+expected, and DJX's costs are far larger than SPX's, in line with its thinner
+quoting.
+
+Two readings of this result matter. First, the convenience yield is a property of
+the marginal price at which the market values a safe dollar, and the paper's
+argument does not require that anyone can earn it at quoted prices; our result
+says that it is not a free lunch for a lender who pays the full spread. Second,
+our lending rate is a lower bound on what a lender can earn: it assumes that each
+of the four legs is bought or sold separately at the quoted price, while box
+spreads are usually traded as a single package order, which can fill inside the
+combined quoted spread. The true cost lies somewhere between the mid and our
+executable rates, and our quotes cannot tell where.
+
 \begin{table}[htbp]
   \centering
-  \caption{Executable box rates against mid box rates and Treasury yields}\label{tab:ext}
-  \inputtable{box_executable}
+  \caption{The cost of trading box spreads at executable quotes}\label{tab:ext}
+  \inputtable{extension}
+  \tablenote{Mean gaps, in basis points, between the 12-month box rates at mid
+  quotes, at the asks (lending: buying the box) and at the bids (borrowing:
+  selling the box), by index and minimum box width relative to the strike level;
+  20\% is the main threshold. Each rate is the median over qualifying strike pairs
+  (at least five per date and expiry). A pair whose price is not positive counts
+  as an infinite rate, so it is not dropped from the median.}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Executable box rates against Treasury yields}\label{tab:extust}
+  \inputtable{extension_vs_treasury}
+  \tablenote{The 12-month box rates against the 12-month GSW Treasury yield, in
+  basis points, on the days both exist. Mid $-$ GSW is the paper's convenience
+  yield on these strike pairs; Lend $-$ GSW is what a lender who buys the box at
+  the asks earns over the Treasury; the next column is the share of days on which
+  the lending rate is above the Treasury yield.}
 \end{table}
 
 %======================================================================

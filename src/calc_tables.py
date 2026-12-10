@@ -22,6 +22,9 @@ Domain A's tables
   ``ois`` is ``ois_bbg``). A series that's missing, such as OIS without the
   Bloomberg export, gives no row, and its replication test fails: that is a
   finding to report, not a test to skip.
+  Table 1 also has two rows of our own (``EXTRA_ROWS``): the futures-implied
+  OIS stand-in (``ois_zq``, source ``zq_implied``, from June 2010) and the box
+  rate minus it. They aren't tested, since the paper's sample starts in 2004.
 - ``table_4``: DJX minus SPX.
 - ``filter_funnel``: the option quotes left after each filter, F0 to F5.
 - ``box_r2_coverage``: by year, the fit of the box-rate regressions and how
@@ -84,6 +87,7 @@ BENCHMARK_SERIES = {
     "gsw": "gsw",
     "ois": "ois_bbg",
     "gc_repo": "gc_repo",
+    "ois_zq": "zq_implied",
 }
 LABELS = {
     "box_spx": "Option implied SPX",
@@ -92,7 +96,13 @@ LABELS = {
     "gsw": "Government bond",
     "ois": "OIS",
     "gc_repo": "GC repo",
+    "ois_zq": "OIS, fed funds futures (2010--)",
 }
+## Rows we add to a paper table: not in paper_values.py, so the Paper column
+## reads n/a and test_replication.py doesn't test them. Table 1's OIS rows are
+## empty without Bloomberg, so the futures-implied stand-in (``zq_implied``,
+## from June 2010) gets rows of its own: its sample can't match the paper's.
+EXTRA_ROWS = {1: ("ois_zq", "box_spx_minus_ois_zq")}
 STAT_LABELS = {"mean": "Mean", "std": "St. dev.", "ar1": "AR(1), daily"}
 TABLE_COLUMNS = ["row", "tenor_m", "stat", "value"]
 
@@ -168,6 +178,15 @@ def paper_rows(number):
     return [(table["row"], tenor_m, stats) for tenor_m in table["tenors_m"]]
 
 
+def table_rows(number):
+    """``paper_rows`` plus ``EXTRA_ROWS`` at each of the table's tenors."""
+    rows = paper_rows(number)
+    stats = rows[0][2]
+    tenors = dict.fromkeys(t for _, t, _ in rows)
+    extra = [(row, t, stats) for t in tenors for row in EXTRA_ROWS.get(number, ())]
+    return rows + extra
+
+
 def box_row(number, tenor_m):
     """The box-rate row of Table ``number`` at ``tenor_m``, or None if it has none."""
     for row, t, _ in paper_rows(number):
@@ -185,7 +204,7 @@ def summarize(number, box, benchmarks, sample="replication"):
     lines.
     """
     lines = []
-    for row, tenor_m, stats in paper_rows(number):
+    for row, tenor_m, stats in table_rows(number):
         s = clip(series(row, tenor_m, box, benchmarks), sample)
         anchor = box_row(number, tenor_m)
         if row in BENCHMARK_SERIES and anchor is not None:
@@ -239,7 +258,7 @@ def comparison_tex(number, box, benchmarks, digits):
     lookup = {
         k: v.set_index(["row", "tenor_m", "stat"])["value"] for k, v in numbers.items()
     }
-    rows = paper_rows(number)
+    rows = table_rows(number)
     stats = rows[0][2]
     update_years = f"{UPDATE_START[:4]}--{END_DATE[:4]}"
     replication_years = f"{START_DATE[:4]}--{REPLICATION_END[:4]}"

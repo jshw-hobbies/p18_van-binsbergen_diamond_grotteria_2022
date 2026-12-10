@@ -300,9 +300,8 @@ def task_calc_benchmarks():
     """Benchmark rates on the box-rate tenors, in common units"""
     return {
         "actions": ["python ./src/calc_benchmarks.py"],
-        ## FUTURES_DAILY joins file_dep once pull_databento fixes its columns and
-        ## the futures-implied rates are built (see the calc_benchmarks docstring).
-        "file_dep": ["./src/calc_benchmarks.py", GSW, FRED, ZEROCD],
+        ## FUTURES_DAILY gives zq_implied, Table 1's OIS stand-in.
+        "file_dep": ["./src/calc_benchmarks.py", GSW, FRED, ZEROCD, FUTURES_DAILY],
         "targets": [BENCHMARK_RATES],
         "uptodate": [config_changed({"TENORS_M": TENORS_M})],
         "clean": True,
