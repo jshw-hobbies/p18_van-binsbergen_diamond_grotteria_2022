@@ -73,8 +73,7 @@ TABLE_1 = {
 
 ## Table 2 (domain B): 3-month rates, the box rate against government bonds,
 ## OIS and GC repo. Same layout as Table 1, with no spread lines (the printed
-## table has none). The numbers are None until typed in by hand from the PDF;
-## then add ``2: TABLE_2`` to ``TABLES``.
+## table has none).
 TABLE_2 = {
     "title": "Summary Statistics of Various (Implied) Interest Rates 2004-2018",
     "pages": "PDF p. 33 (printed p. 31)",
@@ -82,10 +81,10 @@ TABLE_2 = {
     "stats": ("mean", "std"),  # the columns: Mean, St. Dev.
     "rows": {
         # Zero Coupon Yields: 3-month maturity
-        ("box_spx", 3): (None, None),  # Option Implied SPX
-        ("gsw", 3): (None, None),  # Government Bond
-        ("ois", 3): (None, None),  # OIS
-        ("gc_repo", 3): (None, None),  # GC Repo
+        ("box_spx", 3): (0.0174, 0.0176),  # Option Implied SPX
+        ("gsw", 3): (0.0142, 0.0169),  # Government Bond
+        ("ois", 3): (0.0139, 0.0178),  # OIS
+        ("gc_repo", 3): (0.0154, 0.0176),  # GC Repo
     },
 }
 
@@ -149,7 +148,7 @@ TABLE_7 = {
     },
 }
 
-TABLES = {1: TABLE_1, 3: TABLE_3, 4: TABLE_4, 7: TABLE_7}
+TABLES = {1: TABLE_1, 2: TABLE_2, 3: TABLE_3, 4: TABLE_4, 7: TABLE_7}
 
 ## What one printed unit is worth, as a decimal rate.
 UNITS = {"decimal": 1.0, "percent": 0.01, "bp": 0.0001}
