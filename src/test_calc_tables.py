@@ -113,6 +113,19 @@ def test_table_1_follows_paper_values_and_a_missing_benchmark_gives_no_rows():
     assert r"Option implied SPX $-$ OIS & n/a & $0.0035$ & n/a" in tex
 
 
+def test_a_benchmark_level_uses_only_the_box_rate_dates():
+    """GSW has an extra date with no box rate, at 9%: it must not enter the mean."""
+    box = box_frame({"SPX": [0.020] * 3}, DATES[:3])
+    benchmarks = box_frame({"gsw": [0.016] * 3 + [0.09]}, DATES[:4]).rename(
+        columns={"index": "source"}
+    )
+    out = ct.summarize(1, box, benchmarks).set_index(["row", "tenor_m", "stat"])[
+        "value"
+    ]
+    assert out[("gsw", 6, "mean")] == pytest.approx(0.016)
+    assert out[("box_spx_minus_gsw", 6, "mean")] == pytest.approx(0.004)
+
+
 def test_table_3_uses_the_djx_box_rates():
     """Table 3's rows are paper_values.py's, built from DJX and GSW."""
     box = box_frame({"DJX": [0.019] * len(DATES), "SPX": [0.5] * len(DATES)}, DATES)
@@ -170,3 +183,42 @@ def test_r2_coverage_counts_days_with_an_interpolated_tenor():
 def test_main_rejects_an_unknown_table():
     with pytest.raises(SystemExit):
         ct.main(["table_99"])
+
+
+def test_clip_takes_a_sample_name_or_dates():
+    """A named sample and an explicit (start, end) pair give the same cut."""
+    s = pd.Series(1.0, index=pd.to_datetime(["2003-12-31", "2004-01-02", "2019-01-02"]))
+    assert list(ct.clip(s, "replication").index) == [pd.Timestamp("2004-01-02")]
+    assert list(ct.clip(s, ("2004-01-01", "2018-12-31")).index) == [
+        pd.Timestamp("2004-01-02")
+    ]
+
+
+def test_quote_rule_comparison_on_shared_days():
+    """The rule's rates are 2bp higher on 2 of the main 4 days: +2bp, 50% kept."""
+    main = box_frame({"SPX": [0.02] * 4, "DJX": [0.02] * 4}, DATES[:4])
+    robust = box_frame({"SPX": [0.0202] * 2, "DJX": [0.0202] * 2}, DATES[:2])
+    table = ct.quote_rule_comparison(main, robust, tenors=(12,))
+    row = table[(table["sample"] == "replication") & (table["index"] == "SPX")].iloc[0]
+    assert row["diff_bp"] == pytest.approx(2.0)
+    assert row["days_pct"] == pytest.approx(50.0)
+    assert row["mean_a"] == pytest.approx(0.02) and row["mean_b"] == pytest.approx(
+        0.0202
+    )
+    tex = ct.quote_rule_tex(table)
+    assert r"\textit{2004--2018}" in tex and r"\textit{2019--2025}" in tex
+    assert "SPX & 12m & $2.00$ & $2.02$ & $2.00$" in tex
+
+
+def test_box_vs_zerocd_splits_the_periods():
+    """Box 10bp above the zero curve in 2005, 50bp above in 2010."""
+    dates = pd.to_datetime(["2005-03-01", "2005-03-02", "2010-03-01", "2010-03-02"])
+    box = box_frame({"SPX": [0.031, 0.031, 0.015, 0.015]}, dates)
+    zero = box_frame({"libor_om": [0.030, 0.030, 0.010, 0.010]}, dates).rename(
+        columns={"index": "source"}
+    )
+    table = ct.box_vs_zerocd(box, zero, tenors=(6,)).set_index("period")
+    assert table.loc[[ct.ZEROCD_PERIODS[0]], "diff_bp"].iloc[0] == pytest.approx(10.0)
+    assert table.loc[[ct.ZEROCD_PERIODS[1]], "diff_bp"].iloc[0] == pytest.approx(50.0)
+    tex = ct.box_vs_zerocd_tex(ct.box_vs_zerocd(box, zero, tenors=(6,)))
+    assert "2004--2007 & 6m & $3.10$ & $3.00$ & $10.00$" in tex
