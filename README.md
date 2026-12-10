@@ -2,10 +2,13 @@
 
 FINM 32800 final project P18, University of Chicago.
 
-> **Status (November 2026): setting up.** The pipeline's modules in `src/` are
-> documented stubs that the team is filling in. For now, `doit` runs the tests and
-> builds the template report and site. Each module's task joins `doit` once the
-> module is implemented.
+> **Status (10 December 2026): final version for the course.** With WRDS and
+> Databento credentials (see [Prerequisites](#prerequisites)), `uv run doit` builds
+> everything from a fresh clone: the data pulls, the cleaned option panel, the box
+> rates, the benchmarks, the tables, the LaTeX report (`reports/report.pdf`) and the
+> ChartBook site. Some replication tests fail by design, where our data differ from
+> the paper's. They are reported, not hidden (see [Run](#run) and
+> [Deviations from the paper](#deviations-from-the-paper)).
 
 ## Summary
 
