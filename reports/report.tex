@@ -457,9 +457,14 @@ executable rates, and our quotes cannot tell where.
   \centering
   \caption{GSW zero-coupon yields against constant-maturity Treasury yields}\label{tab:gswcmt}
   \inputtable{gsw_vs_cmt}
-  \tablenote{The two Treasury curves should agree within a few basis points.
-  GSW fits the very short end less well, because the Svensson curve is fitted to
-  coupon securities with longer maturities.}
+  \tablenote{GSW zero-coupon yields (our government bond benchmark) minus
+  FRED's constant-maturity Treasury (CMT) yields, both continuously compounded,
+  on the days both exist. The two curves are built differently: GSW is a
+  Svensson curve fitted to off-the-run notes and bonds, while CMT yields are par
+  yields read off on-the-run securities, bills at the short end. So they should
+  be close but not equal. Takeaway: from 12 months on the two agree within a few
+  basis points on average. At 3 and 6 months GSW sits above CMT, consistent with
+  bills carrying an extra convenience yield.}
 \end{table}
 
 %======================================================================
@@ -515,6 +520,9 @@ needed for the pulls; Bloomberg exports are optional. The paper's numbers were
 typed by hand into \path{src/paper_values.py}, and the tolerance tests were
 committed before any result, so the repository's history shows that neither was
 tuned to our estimates.
+A failing unit test stops \texttt{doit}; a failing replication test does not.
+The replication tests run separately and their failures are listed and saved,
+because some fail by design (Section~\ref{sec:deviations}).
 
 \begin{thebibliography}{9}
 \bibitem{gsw2007}
