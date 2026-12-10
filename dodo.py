@@ -40,6 +40,7 @@ DOIT_CONFIG = {
         "config",
         "pull_databento",
         "calc_fomc_surprises",
+        "calc_treasury_arbitrage",
         "pull_optionmetrics",
         "pull_crsp_treasury",
         "clean_options",
@@ -307,6 +308,7 @@ def task_calc_fomc_surprises():
         "actions": ["python ./src/calc_fomc_surprises.py"],
         "file_dep": [
             "./src/calc_fomc_surprises.py",
+            "./src/pull_databento.py",
             FOMC_CALENDAR,
             ZQ_EVENT_TRADES,
             FUTURES_DAILY,
@@ -320,7 +322,12 @@ def task_calc_treasury_arbitrage():
     """Treasury market spreads for Table 11 (CRSP and GSW)"""
     return {
         "actions": ["python ./src/calc_treasury_arbitrage.py"],
-        "file_dep": ["./src/calc_treasury_arbitrage.py", *CRSP_TREASURY, GSW],
+        "file_dep": [
+            "./src/calc_treasury_arbitrage.py",
+            "./src/pull_crsp_treasury.py",
+            *CRSP_TREASURY,
+            GSW,
+        ],
         "targets": [TREASURY_SPREADS],
         "clean": True,
     }
