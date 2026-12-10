@@ -38,7 +38,11 @@ DOIT_CONFIG = {
     "dep_file": "./.doit-db.sqlite",
     "default_tasks": [
         "config",
+        "pull_databento",
+        "calc_fomc_surprises",
+        "calc_treasury_arbitrage",
         "pull_optionmetrics",
+        "pull_crsp_treasury",
         "clean_options",
         "calc_box_rates",
         "calc_bidask",
@@ -52,6 +56,10 @@ DOIT_CONFIG = {
         "pull_zerocd",
         "calc_benchmarks",
         "calc_tables:box_vs_zerocd",
+        ## table_1 waits for the team's decision on failing replication tests
+        ## (its OIS rows are empty without Bloomberg, and its LIBOR rows are a
+        ## deviation); table_3 passes every replication test.
+        "calc_tables:table_3",
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",
@@ -160,7 +168,7 @@ TREASURY_SPREADS = DATA_DIR / "treasury_spreads.parquet"
 TABLES_DIR = OUTPUT_DIR / "tables"
 FUNNEL_TABLE = TABLES_DIR / "filter_funnel.tex"
 ## The replication tests read these, so run_pytest reruns when they change.
-REPLICATION_TABLES = [TABLES_DIR / f"table_{n}.parquet" for n in (4, 7)]
+REPLICATION_TABLES = [TABLES_DIR / f"table_{n}.parquet" for n in (3, 4, 7)]
 
 
 def task_pull_optionmetrics():
@@ -301,8 +309,14 @@ def task_calc_fomc_surprises():
     """Fed funds futures surprises for each FOMC announcement"""
     return {
         "actions": ["python ./src/calc_fomc_surprises.py"],
-        "file_dep": ["./src/calc_fomc_surprises.py", FOMC_CALENDAR, ZQ_EVENT_TRADES],
-        "targets": [FOMC_SURPRISES],
+        "file_dep": [
+            "./src/calc_fomc_surprises.py",
+            "./src/pull_databento.py",
+            FOMC_CALENDAR,
+            ZQ_EVENT_TRADES,
+            FUTURES_DAILY,
+        ],
+        "targets": [FOMC_SURPRISES, DATA_DIR / "fomc_surprises_overlap.parquet"],
         "clean": True,
     }
 
@@ -311,7 +325,12 @@ def task_calc_treasury_arbitrage():
     """Treasury market spreads for Table 11 (CRSP and GSW)"""
     return {
         "actions": ["python ./src/calc_treasury_arbitrage.py"],
-        "file_dep": ["./src/calc_treasury_arbitrage.py", *CRSP_TREASURY, GSW],
+        "file_dep": [
+            "./src/calc_treasury_arbitrage.py",
+            "./src/pull_crsp_treasury.py",
+            *CRSP_TREASURY,
+            GSW,
+        ],
         "targets": [TREASURY_SPREADS],
         "clean": True,
     }
@@ -320,12 +339,18 @@ def task_calc_treasury_arbitrage():
 ## One calc_tables subtask per table, each depending only on its own inputs, so a
 ## table builds as soon as its inputs exist (`doit calc_tables:table_4`). To add a
 ## table: a builder in calc_tables.BUILDERS, a line here, and, once its inputs are
-## on main, its subtask in default_tasks. Tables 2, 7, 9 and 11 are still to come.
+## on main, its subtask in default_tasks. Tables 7, 9 and 11 are still to come.
 TABLE_TASKS = {
     # name: (inputs, targets)
     "table_1": (
         [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
         [TABLES_DIR / "table_1.parquet", TABLES_DIR / "table_1.tex"],
+    ),
+    ## table_2 stays out of default_tasks, like table_1: its OIS and GC repo rows
+    ## are n/a without Bloomberg, so their replication tests would fail doit.
+    "table_2": (
+        [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
+        [TABLES_DIR / "table_2.parquet", TABLES_DIR / "table_2.tex"],
     ),
     "table_3": (
         [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
@@ -415,38 +440,25 @@ def task_run_notebooks():
 
 
 def task_compile_latex_docs():
-    """Compile the LaTeX documents to PDFs"""
+    """Compile the LaTeX report to a PDF"""
+    # The report typesets a placeholder for any table that doesn't exist yet, so
+    # it compiles from a fresh clone. List a table here only once its subtask is in
+    # default_tasks: doit then builds it before the report. Listing one whose
+    # inputs aren't on main would make the report task fail.
     file_dep = [
-        "./reports/report_example.tex",
-        "./reports/my_article_header.sty",
-        "./reports/slides_example.tex",
-        "./reports/my_beamer_header.sty",
-        "./reports/my_common_header.sty",
-        "./reports/report_simple_example.tex",
-        "./reports/slides_simple_example.tex",
-        # Generated inputs go here (tables and charts in OUTPUT_DIR). The reports
-        # typeset a placeholder for a missing one instead of failing, so list
-        # them here to have doit build them first.
+        "./reports/report.tex",
+        TABLES_DIR / "table_4.tex",
+        FUNNEL_TABLE,
+        TABLES_DIR / "box_r2_coverage.tex",
+        TABLES_DIR / "box_quote_rule.tex",
+        TABLES_DIR / "box_vs_zerocd.tex",
     ]
-    targets = [
-        "./reports/report_example.pdf",
-        "./reports/slides_example.pdf",
-        "./reports/report_simple_example.pdf",
-        "./reports/slides_simple_example.pdf",
-    ]
+    targets = ["./reports/report.pdf"]
 
     return {
         "actions": [
-            # My custom LaTeX templates
-            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/report_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_example.tex",  # Clean
-            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/slides_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_example.tex",  # Clean
-            # Simple templates based on small adjustments to Overleaf templates
-            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/report_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_simple_example.tex",  # Clean
-            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/slides_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_simple_example.tex",  # Clean
+            "latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd ./reports/report.tex",  # Compile
+            "latexmk -xelatex -halt-on-error -c -cd ./reports/report.tex",  # Clean
         ],
         "targets": targets,
         "file_dep": file_dep,

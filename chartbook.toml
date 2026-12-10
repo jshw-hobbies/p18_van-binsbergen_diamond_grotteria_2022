@@ -80,5 +80,110 @@ when the Bloomberg exports are present. The conversions are in the
 `src/calc_benchmarks.py` docstring.
 """
 
+[dataframes.crsp_tfz_dly]
+name = "CRSP Treasury daily quotes"
+description = "Daily bid, ask, accrued interest and yield of Treasury bills, notes and bonds"
+sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_dly)"]
+pull_method = "src/pull_crsp_treasury.py"
+tags = ["Treasuries", "CRSP", "Table 11"]
+date_col = "caldt"
+path = "./_data/crsp_tfz_dly.parquet"
+docs = """
+Raw `crspm.tfz_dly` rows for the issues of `crsp_tfz_iss`, from the sample start.
+`tdbid` and `tdask` are clean prices; the dirty price is their mean plus `tdaccint`.
+"""
+
+[dataframes.crsp_tfz_iss]
+name = "CRSP Treasury issue information"
+description = "Issue date, maturity, coupon and type of each Treasury bill, note and bond"
+sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_iss)"]
+pull_method = "src/pull_crsp_treasury.py"
+tags = ["Treasuries", "CRSP", "Table 11"]
+date_col = "tmatdt"
+path = "./_data/crsp_tfz_iss.parquet"
+docs = """
+Raw `crspm.tfz_iss`: noncallable bonds and notes (`itype` 1 and 2) and bills. The
+bill type is found from the data (longest original maturity of at most 400 days).
+"""
+[dataframes.treasury_spreads]
+name = "Treasury market spreads"
+description = "Daily Treasury spreads for Table 11, in basis points; so far the 6-month spread"
+sources = ["CRSP US Treasury Database via WRDS (crspm.tfz_dly, crspm.tfz_iss)"]
+pull_method = "built by src/calc_treasury_arbitrage.py from crsp_tfz_dly and crsp_tfz_iss"
+tags = ["Treasuries", "CRSP", "Table 11"]
+date_col = "date"
+path = "./_data/treasury_spreads.parquet"
+docs = """
+Long: one row per `date` x `spread`, with `value_bp` in basis points (10 is 0.10
+percentage points). `six_month` is the daily median, over the notes and bonds with 30 to
+180 days left that have a bill maturing on the same date, of the note or bond yield
+minus the bill yield. Yields are continuously compounded, from the mid quote plus
+accrued interest, and each of these securities has one cash flow left, so no model is
+used. The on-the-run and notes-versus-bonds spreads need the GSW curve and are not here
+yet; STRIPS are not in CRSP.
+"""
+
 [charts]
 
+[dataframes.futures_daily]
+name = "Futures daily bars"
+description = "Daily bars of the outright ZQ, SR1, SR3 and GE futures contracts, 2010-06-06 to 2025-08-29"
+sources = ["Databento (CME Globex, GLBX.MDP3)"]
+pull_method = "src/pull_databento.py"
+tags = ["Futures", "Fed funds", "SOFR", "Eurodollar"]
+date_col = "date"
+path = "./_data/futures_daily.parquet"
+docs = """
+One row per outright contract per UTC day, from `ohlcv-1d`: `date, parent, symbol,
+contract_month, open, high, low, close, volume`. Prices are index points (the
+implied rate in percent is `100 - price`). `date` is a UTC day, so `close` is the
+last trade before 8 pm ET, not the settlement price. `contract_month` resolves the
+one-digit year of the symbol, which is reused every ten years. Calendar spreads are
+dropped. The checks are in the `src/pull_databento.py` docstring.
+"""
+
+[dataframes.zq_event_trades]
+name = "ZQ trades around FOMC announcements"
+description = "Every outright ZQ trade within 120 minutes of each FOMC announcement from 2010-06-23"
+sources = ["Databento (CME Globex, GLBX.MDP3)", "Federal Reserve (announcement times, hand-built)"]
+pull_method = "src/pull_databento.py, windows from data_manual/fomc_announcements.csv"
+tags = ["Futures", "Fed funds", "FOMC", "Intraday"]
+date_col = "ts_utc"
+path = "./_data/zq_event_trades.parquet"
+docs = """
+`event_id, ts_utc, ts_et, symbol, price, size`. `event_id` is the announcement date
+as in the calendar; `ts_utc` and `ts_et` are the same instant in UTC and in US
+Eastern. 123 windows, 1,012,602 trades. 122 of the 123 have a trade at least 10
+minutes before and 20 minutes after the announcement; the exception is the Sunday
+2020-03-15 announcement, which comes before Globex reopens.
+"""
+
+[dataframes.fomc_surprises]
+name = "FOMC surprises"
+description = "Fed funds futures surprise at each FOMC announcement, with the 7-day rule"
+sources = ["Databento (CME Globex, GLBX.MDP3)", "Bloomberg (optional, before 2010-06)", "Federal Reserve (announcement times, hand-built)"]
+pull_method = "built by src/calc_fomc_surprises.py from zq_event_trades and futures_daily"
+tags = ["Fed funds", "FOMC", "Surprises", "Table 9"]
+date_col = "date"
+path = "./_data/fomc_surprises.parquet"
+docs = """
+One row per event: `date, time_et, scheduled, surprise, contract_used, method, source`.
+`surprise` is in percentage points (+0.05 is a surprise rate rise of 5 bp): the change
+in 100 - price of the current-month contract, scaled by D / (D - d), or, in the last
+7 days of the month, of the next-month contract, unscaled. `method` is `intraday`
+(last trade 10+ minutes before to first trade 20+ minutes after) or `daily` (close
+to close). Events before 2010-06 need the Bloomberg `FF1` and `FF2` export.
+"""
+
+[dataframes.fomc_surprises_overlap]
+name = "FOMC surprises, intraday against daily"
+description = "The events that have both an intraday and a daily Databento surprise, for the validation exhibit"
+sources = ["Databento (CME Globex, GLBX.MDP3)"]
+pull_method = "built by src/calc_fomc_surprises.py"
+tags = ["Fed funds", "FOMC", "Validation"]
+date_col = "date"
+path = "./_data/fomc_surprises_overlap.parquet"
+docs = """
+`date, surprise_intraday, surprise_daily, contract_used`. The correlation of the two
+versions between 2010-06 and 2018 is the validation exhibit of issue #21.
+"""
