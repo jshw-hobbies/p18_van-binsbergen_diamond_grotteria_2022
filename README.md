@@ -115,7 +115,7 @@ every machine. `.env` holds only credentials and, optionally, `DATA_DIR`.
 | FRED | SOFR, BGCR, TGCR, T-bill and constant-maturity Treasury yields | Free | Benchmarks, especially after 2018 |
 | CRSP Treasury (WRDS) | Daily Treasury quotes and issue information | WRDS | Table 11 |
 | Databento, CME Globex | Fed funds (`ZQ`), SOFR (`SR1`, `SR3`) and Eurodollar (`GE`) futures; `ZQ` trades around FOMC announcements | Course key, free | Futures-implied rates; FOMC surprises from 2010 |
-| Bloomberg (manual export) | OIS; GC repo before 2018; fed funds futures before 2010 | Lab terminal | Benchmarks and surprises where no free source exists |
+| Bloomberg (manual export) | OIS; GC repo before 2018 | Lab terminal | Benchmarks where no free source exists |
 | `data_manual/fomc_announcements.csv` | FOMC announcement dates and times | Hand-built | FOMC surprises (Table 9 is not built) |
 
 Raw Bloomberg data is copyrighted and never goes into git. The exports go to
