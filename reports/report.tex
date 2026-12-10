@@ -489,8 +489,13 @@ executable rates, and our quotes cannot tell where.
   Table~\ref{tab:t11}. STRIPS are not in CRSP.
   \item \textbf{Table~\ref{tab:t9} is a daily adaptation.} Our box rates are
   end-of-day, so their responses are measured over days, not minutes. The
-  surprises use the paper's intraday window from June 2010 (Databento) and daily
-  data before that (Bloomberg).
+  surprises use the paper's intraday window from June 2010 (Databento). Earlier
+  announcements have no surprise (next item).
+  \item \textbf{FOMC surprises start in June 2010.} The surprises come from
+  Databento's fed funds futures, which start in June 2010, so every announcement
+  before that is left out and Table~\ref{tab:t9} has no pre-2010 sample. A few
+  announcements use a daily change instead of the intraday window. No Bloomberg
+  data is used.
   \item \textbf{Futures-implied stand-ins.} From 2010, rates implied by fed funds
   futures stand in for OIS where Bloomberg data is missing. Futures are not swaps:
   they settle on a monthly average rate and carry a small convexity bias.
@@ -507,6 +512,21 @@ executable rates, and our quotes cannot tell where.
   Bloomberg's 6- and 12-month LIBOR (\texttt{US0006M}, \texttt{US0012M}) would
   close the gap.
   \item \textbf{The update uses SOFR}, because LIBOR ended in 2023.
+  \item \textbf{Table~\ref{tab:t11} builds one of the paper's five spreads.} Only
+  the 6-month Treasury spread is built, from CRSP quotes: a note or bond with 30
+  to 180 days left has one cash flow left, so its yield needs no model, and it is
+  paired with the bills that mature the same day. The on-the-run and
+  notes-versus-bonds spreads need a model yield and are not built; STRIPS are not
+  in CRSP. Matching on the exact maturity date leaves few pairs a day, especially
+  before 2007. Our 6-month spread averages well below the paper's; the one
+  difference we know of is the data (GovPX in the paper, CRSP end-of-day quotes
+  here). The replication tests of the four rows we do not build fail by design.
+  \item \textbf{Futures contract labels are checked only through the end of our
+  sample.} CME reuses a futures symbol ten years on, so each daily bar has to be
+  assigned to the right contract. Eurodollar (GE) futures needed a fix: the
+  successor starts trading a week or two after the old contract expires. We found
+  no such relisting in the fed funds and SOFR futures within our sample;
+  extending the sample needs the same check.
 \end{itemize}
 
 %======================================================================
