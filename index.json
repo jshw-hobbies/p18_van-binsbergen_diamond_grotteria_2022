@@ -1,6 +1,6 @@
 {
   "schema": "chartbook/index/v1",
-  "generated_at": "2026-12-10T16:36:43Z",
+  "generated_at": "2026-12-10T19:19:41Z",
   "generator": {
     "name": "chartbook",
     "version": "0.5.1"
@@ -44,7 +44,7 @@
       ],
       "docs": {
         "path": "./README.md",
-        "content_hash": "sha256:974259b89e52bf7804f95c7e96c20695e3e89b2255c75b14da1ea72b79267f9d"
+        "content_hash": "sha256:aac5e1d86906a94d4882556983e6feeb035d8edefb1640eb94ec167b519b22a5"
       },
       "site_dir": {
         "path": "docs_src/site"
@@ -56,7 +56,7 @@
         "project_overview/goals.md",
         "project_overview/methodology.md"
       ],
-      "code_changed_at": "2026-12-10T16:14:33Z"
+      "code_changed_at": "2026-12-10T17:37:13Z"
     },
     {
       "kind": "Dataframe",
@@ -74,7 +74,7 @@
       "location": {
         "kind": "file",
         "path": "./_data/benchmark_rates.parquet",
-        "modified_at": "2026-12-10T13:22:29Z"
+        "modified_at": "2026-12-10T19:17:05Z"
       },
       "content_hash": "sha256:c1308e6fd624b12ddaafd76041b1e4d88e2337eb7095b231e8ae4f09ea26a509",
       "size_bytes": 1116437,
@@ -187,7 +187,7 @@
       "location": {
         "kind": "file",
         "path": "./_data/bidask_daily.parquet",
-        "modified_at": "2026-12-10T12:58:11Z"
+        "modified_at": "2026-12-10T18:59:06Z"
       },
       "content_hash": "sha256:55d7cb323b24d243d51094e488d91330db7d33a898420e11078dfc6d35a0003d",
       "size_bytes": 260337,
@@ -297,7 +297,7 @@
       "location": {
         "kind": "file",
         "path": "./_data/box_executable_by_expiry.parquet",
-        "modified_at": "2026-12-10T13:15:36Z"
+        "modified_at": "2026-12-10T19:14:37Z"
       },
       "content_hash": "sha256:0d6caed1d17858332a8022219f1c9b37369169babd7e1bb09819d6d26a4885a7",
       "size_bytes": 8847761,
@@ -522,7 +522,7 @@
       "location": {
         "kind": "file",
         "path": "./_data/box_rates_by_expiry.parquet",
-        "modified_at": "2026-12-10T12:56:19Z"
+        "modified_at": "2026-12-10T18:58:22Z"
       },
       "content_hash": "sha256:a0b903d0c8f892d911b31bef88404561b11fb840da6ea481b684b94721e62e07",
       "size_bytes": 4422677,
@@ -765,7 +765,7 @@
       "location": {
         "kind": "file",
         "path": "./_data/box_rates_fixed_tenor.parquet",
-        "modified_at": "2026-12-10T12:56:19Z"
+        "modified_at": "2026-12-10T18:58:22Z"
       },
       "content_hash": "sha256:5ca02796263444efacbf2439fc26b604ed6342417069556ff1a4a9a26204d681",
       "size_bytes": 594410,
@@ -875,7 +875,7 @@
       "location": {
         "kind": "file",
         "path": "./_data/fomc_surprises.parquet",
-        "modified_at": "2026-12-10T13:54:37Z"
+        "modified_at": "2026-12-10T18:52:05Z"
       },
       "content_hash": "sha256:cd384d23a2a05be52ca04145e7f568327e48a6fe02d1befa7a43be9d5d36a008",
       "size_bytes": 6581,
@@ -1043,7 +1043,7 @@
       "location": {
         "kind": "file",
         "path": "./_data/fomc_surprises_overlap.parquet",
-        "modified_at": "2026-12-10T13:54:37Z"
+        "modified_at": "2026-12-10T18:52:05Z"
       },
       "content_hash": "sha256:58c5981842c31d719a4c4345efe13c15a15c7f692e3fffa430aa5981aa039a6a",
       "size_bytes": 5575,
@@ -1151,7 +1151,7 @@
       "location": {
         "kind": "file",
         "path": "./_data/treasury_spreads.parquet",
-        "modified_at": "2026-12-10T13:38:25Z"
+        "modified_at": "2026-12-10T18:52:58Z"
       },
       "content_hash": "sha256:db9348369b160b3c7a19f9135309fcbcebccb527fba4c4a4eba63800054d67d6",
       "size_bytes": 94236,
@@ -1240,9 +1240,9 @@
       "location": {
         "kind": "file",
         "path": "./_output/extension_band_12m.html",
-        "modified_at": "2026-12-10T13:22:48Z"
+        "modified_at": "2026-12-10T19:17:31Z"
       },
-      "content_hash": "sha256:8ce541b68c0c298e527da71078429d83b4f6483a25659a88ba67f6244435c09c",
+      "content_hash": "sha256:4714b96f102a6d39c811753cb9ae4548b1167485cef5e50f28a99d61d6c45217",
       "size_bytes": 1775566,
       "inputs": [
         "jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry"
@@ -1281,10 +1281,10 @@
       "location": {
         "kind": "file",
         "path": "./_output/01_pipeline_tour.ipynb",
-        "modified_at": "2026-12-10T16:36:32Z"
+        "modified_at": "2026-12-10T19:19:14Z"
       },
-      "content_hash": "sha256:dc2a24da5e69f581bfd3d17c0a0ab2562172eedbc724bacce87e02034c40ed81",
-      "size_bytes": 4013061
+      "content_hash": "sha256:a9344670cd1dfdaf3468cd7344a736f4b2c622807016669841a2edef1e6bf639",
+      "size_bytes": 2647152
     }
   ]
 }

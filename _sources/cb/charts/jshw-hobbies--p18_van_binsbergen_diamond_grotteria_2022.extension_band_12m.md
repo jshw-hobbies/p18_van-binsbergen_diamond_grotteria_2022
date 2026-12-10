@@ -1,5 +1,5 @@
 ---
-date: "2026-12-10 07:22:48"
+date: "2026-12-10 13:17:31"
 tags: "OptionMetrics IvyDB US (WRDS)"
 category: "Box Spreads, Interest Rates, Bid-Ask Spreads, Extension"
 ---
@@ -9,7 +9,7 @@ SPX and DJX 12-month box rates at the asks (lending), mids and bids (borrowing)
 
 
 ```{raw} html
-<p class="cb-freshness">Chart updated <time class="cb-relative-time" datetime="2026-12-10T13:22:48+00:00" title="2026-12-10 13:22 UTC">2026-12-10</time> · Data updated <time class="cb-relative-time" datetime="2026-12-10T13:15:36+00:00" title="2026-12-10 13:15 UTC">2026-12-10</time></p>
+<p class="cb-freshness">Chart updated <time class="cb-relative-time" datetime="2026-12-10T19:17:31+00:00" title="2026-12-10 19:17 UTC">2026-12-10</time> · Data updated <time class="cb-relative-time" datetime="2026-12-10T19:14:37+00:00" title="2026-12-10 19:14 UTC">2026-12-10</time></p>
 ```
 
 
@@ -46,7 +46,7 @@ What this is, where it is, what made it and from what, as `index.json` records i
 |--------------------------------|--------------------------------------------------------------------------------------|
 | What                           | Chart `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:chart/extension_band_12m`, of pipeline `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022`     |
 | Where                          | `./_output/extension_band_12m.html`                                                                 |
-| Content                        | `sha256:8ce541b68c0c298e527da71078429d83b4f6483a25659a88ba67f6244435c09c` · 1,775,566 bytes                                                               |
+| Content                        | `sha256:4714b96f102a6d39c811753cb9ae4548b1167485cef5e50f28a99d61d6c45217` · 1,775,566 bytes                                                               |
 | Built by                       | `doit` in `jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022`                                 |
 
 

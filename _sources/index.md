@@ -2,7 +2,7 @@
 
 
 ```{raw} html
-<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T16:14:33+00:00" title="2026-12-10 16:14 UTC">2026-12-10</time></p>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T17:37:13+00:00" title="2026-12-10 17:37 UTC">2026-12-10</time></p>
 ```
 
 
@@ -68,7 +68,7 @@ cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/treasury_s
 | Maintainer                      | Joe, Leila, Adam, Lamiya               |
 | Contributors                    | Joe, Leila, Adam, Lamiya |
 | Repository                     | https://github.com/jshw-hobbies/p18_van-binsbergen_diamond_grotteria_2022                  |
-| Date of Last Code Update        | 2026-12-10 16:14:33 UTC           |
+| Date of Last Code Update        | 2026-12-10 17:37:13 UTC           |
 | OS Compatibility                | Windows, Linux, macOS |
 | Linked Dataframes               |  [jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:benchmark_rates](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/benchmark_rates.md)<br>  [jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:bidask_daily](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/bidask_daily.md)<br>  [jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_executable_by_expiry](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_executable_by_expiry.md)<br>  [jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_by_expiry](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_by_expiry.md)<br>  [jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:box_rates_fixed_tenor](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/box_rates_fixed_tenor.md)<br>  [jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises.md)<br>  [jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:fomc_surprises_overlap](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/fomc_surprises_overlap.md)<br>  [jshw-hobbies/p18_van_binsbergen_diamond_grotteria_2022:treasury_spreads](cb/dataframes/jshw-hobbies--p18_van_binsbergen_diamond_grotteria_2022/treasury_spreads.md)<br>  |
 
@@ -81,10 +81,13 @@ doit
 
 FINM 32800 final project P18, University of Chicago.
 
-> **Status (November 2026): setting up.** The pipeline's modules in `src/` are
-> documented stubs that the team is filling in. For now, `doit` runs the tests and
-> builds the template report and site. Each module's task joins `doit` once the
-> module is implemented.
+> **Status (10 December 2026): final version for the course.** With WRDS and
+> Databento credentials (see [Prerequisites](#prerequisites)), `uv run doit` builds
+> everything from a fresh clone: the data pulls, the cleaned option panel, the box
+> rates, the benchmarks, the tables, the LaTeX report (`reports/report.pdf`) and the
+> ChartBook site. Some replication tests fail by design, where our data differ from
+> the paper's. They are reported, not hidden (see [Run](#run) and
+> [Deviations from the paper](#deviations-from-the-paper)).
 
 ## Summary
 
@@ -120,7 +123,7 @@ November 2026.
 | Table 3 | DJX box rates against Treasury yields |
 | Table 4 | DJX minus SPX box rates: mean, standard deviation and AR(1) |
 | Table 7 | The DJX minus SPX spread regressed on log bid-ask spreads |
-| Table 9 | Responses of box and Treasury rates to FOMC policy surprises |
+| Table 9 | Responses of box and Treasury rates to FOMC policy surprises (not built; see the deviations below) |
 | Table 11 | Treasury market spreads: 6-month, on-the-run, and notes vs bonds |
 
 ## Setup and running
@@ -157,7 +160,14 @@ Fill in `WRDS_USERNAME` and `DATABENTO_API_KEY` in `.env`, then run:
 uv run doit
 ```
 
-`doit` reruns only the tasks whose inputs changed. Other commands:
+`doit` reruns only the tasks whose inputs changed. Its last step runs the tests.
+A failing unit test stops `doit`. The replication tests (`src/test_replication.py`,
+our tables against the paper's numbers) run separately and never stop it: some fail
+by design (see the deviations below), and a failure is a finding to report. Their
+failures are listed at the end of the run and saved to
+`_output/replication_results.xml`.
+
+Other commands:
 
 ```
 uv run doit list         # list every task in the pipeline
@@ -187,8 +197,8 @@ every machine. `.env` holds only credentials and, optionally, `DATA_DIR`.
 | FRED | SOFR, BGCR, TGCR, T-bill and constant-maturity Treasury yields | Free | Benchmarks, especially after 2018 |
 | CRSP Treasury (WRDS) | Daily Treasury quotes and issue information | WRDS | Table 11 |
 | Databento, CME Globex | Fed funds (`ZQ`), SOFR (`SR1`, `SR3`) and Eurodollar (`GE`) futures; `ZQ` trades around FOMC announcements | Course key, free | Futures-implied rates; FOMC surprises from 2010 |
-| Bloomberg (manual export) | OIS; GC repo before 2018; fed funds futures before 2010 | Lab terminal | Benchmarks and surprises where no free source exists |
-| `data_manual/fomc_announcements.csv` | FOMC announcement dates and times | Hand-built | Table 9 |
+| Bloomberg (manual export) | OIS; GC repo before 2018 | Lab terminal | Benchmarks where no free source exists |
+| `data_manual/fomc_announcements.csv` | FOMC announcement dates and times | Hand-built | FOMC surprises (Table 9 is not built) |
 
 Raw Bloomberg data is copyrighted and never goes into git. The exports go to
 `DATA_DIR/manual/`, and the pipeline treats them as optional.
@@ -212,12 +222,13 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
   The filter funnel and each filter's rationale are in `src/clean_options.py`.
 - **CRSP instead of GovPX** for the Treasury spreads in Table 11. STRIPS are not in
   CRSP.
-- **Table 9 is a daily adaptation** (pending the professor's approval). Our box rates
-  are end-of-day, so their responses are measured over days, not minutes. The surprises use the paper's intraday window
-  from June 2010 (Databento). Earlier announcements have no surprise (see below).
+- **Table 9 is not built.** Its minute-level windows around each FOMC announcement
+  need intraday option quotes, and OptionMetrics is end-of-day only. A daily version
+  would be a different exhibit, so it is left as an extension. The FOMC surprises
+  it would use are built (see below).
 - **FOMC surprises start in June 2010.** The surprises come from Databento's fed funds
   futures, which start in June 2010, so every announcement before 2010-06-23 is left
-  out and Table 9 has no pre-2010 sample. The file holds 123 announcements, from
+  out and the surprise series has no pre-2010 sample. The file holds 123 announcements, from
   2010-06-23 to 2025-07-30: 115 use the paper's intraday window and 8 use a daily
   change instead. No Bloomberg data is used (see the Bloomberg entry below).
 - **Futures-implied stand-ins.** From 2010, rates implied by fed funds futures stand
@@ -234,14 +245,29 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
   tests fail (#43). Bloomberg's 6- and 12-month LIBOR (`US0006M`, `US0012M`) would
   close the gap.
 - **The update uses SOFR**, because LIBOR ended in 2023.
-- **Table 11 has one spread.** Only the 6-month Treasury spread is built, from CRSP
-  quotes: a note or bond with 30 to 180 days left has one cash flow left, so its yield
-  needs no model, and it is paired with the bills that mature the same day. The
-  on-the-run and notes-versus-bonds spreads need the GSW model yield and are not
-  built; STRIPS are not in CRSP. Matching on the exact maturity date leaves a median
-  day with about 3 pairs (2005 has only 103 days). `table_11` is a summary by sample,
-  not a replication: Table 11's values are not in `paper_values.py`, so no replication
-  test exists for it yet.
+- **Table 11 builds one of the paper's five spreads.** Only the 6-month Treasury
+  spread is built, from CRSP quotes: a note or bond with 30 to 180 days left has one
+  cash flow left, so its yield needs no model, and it is paired with the bills that
+  mature the same day. The on-the-run and notes-versus-bonds spreads need the GSW
+  model yield and are not built; STRIPS are not in CRSP. Matching on the exact
+  maturity date leaves a median day with about 3 pairs (2005 has only 103 days). The
+  table shows the paper's five rows beside ours, with n/a for the four we do not
+  build. Over 2004 to 2018 our 6-month mean is 3.58bp against the paper's 6.44bp
+  (44% lower) and our standard deviation is 6.50bp against 6.95bp. In 2004 to 2006 the
+  average day has only 1.0, 1.4 and 2.0 note-bill pairs, and 2005 has a spread on only
+  103 of 250 days. The paper's text defines this spread as we do: notes and bonds
+  against bills that mature on the same date, both as continuously compounded yields,
+  with a daily median. In a one-off diagnostic that is not part of the pipeline we tried
+  the choices open to us: the mean instead of the median of the day's pairs (+0.03bp),
+  other maturity windows (-0.5 to +0.3bp), and dropping our 30-day floor, which the
+  paper's text does not mention. A lower floor raises the mean (3.76bp at 21 days,
+  5.69bp at 1 day) but also the standard deviation (7.17bp and 22.14bp, against the
+  paper's 6.95bp), because end-of-day quotes close to maturity give some pair spreads of
+  several hundred basis points. None of the settings we tried reproduces both the
+  paper's mean and its standard deviation, so we keep the 30-day floor and report the
+  gap. The remaining difference we know of is the data: the paper uses GovPX and we use
+  CRSP end-of-day quotes. The replication tests for the four unbuilt rows fail by design, as for OIS in Table 1;
+  `doit` lists these failures and carries on.
 - **Futures contract labels are checked only through 2025-08-29.** A futures symbol is
   reused ten years on, so `contract_month` has to decide which contract a bar belongs
   to. GE needed a fix (#58): its successor starts trading a week or two after the old
@@ -252,9 +278,40 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
 
 ## Extension
 
-To be agreed with the professor. The leading candidate asks whether the box rate's
-convenience yield can actually be earned after trading costs, using executable
-(bid/ask) box rates, Cboe's box spread quotes and the BOXX ETF.
+**Question.** The paper prices box spreads at mid quotes, at which nobody can trade.
+Can its convenience yield actually be earned after trading costs? We never got an
+answer from the professor on scope, so we went with the team's plan.
+
+**Method** (`src/calc_box_executable.py`, tables and chart in `src/calc_tables.py`):
+
+- Every strike pair is priced at executable quotes. Lending means buying the box:
+  pay the ask on the legs you buy and get the bid on the legs you sell, which gives
+  the lowest rate. Borrowing means selling the box, which gives the highest rate.
+  The mid rate lies between them.
+- A pair whose price is not positive counts as an infinite rate, so it is not
+  dropped from the median.
+- The four legs' spreads cost about the same whatever the box's width, so narrow
+  boxes overstate the cost per dollar. Only pairs at least 20% of the strike level
+  wide count, about Cboe's 1000-point SPX boxes; 10% and 30% are sensitivity
+  checks. Each date and expiry needs at least five pairs. These thresholds were
+  committed before any run on real data.
+- Each leg's median rate is interpolated to 12 months like the mid rates, then
+  compared with the 12-month GSW Treasury yield.
+
+**Result.** No. On these wide pairs, the mid-quote convenience yield is close to the
+paper's. But the lending rate is below the Treasury yield on average at every width,
+for both indices, in both samples, and above it on only a small share of SPX days
+and no DJX day. DJX's trading costs are far larger than SPX's. The numbers are in
+`_output/tables/extension.tex` and `extension_vs_treasury.tex`, and in the report's
+extension section; the chart is `_output/extension_band_12m.html`.
+
+**Caveats.** Our lending rate is a lower bound: it trades each of the four legs
+separately at the quoted price, while boxes usually trade as one package order that
+can fill inside the combined spread. We did not use Cboe's box spread quotes or the
+BOXX ETF, which were candidates in the original plan.
+
+**Run it:** `doit calc_box_executable calc_tables:extension` (both are in
+`default_tasks`).
 
 ## Repository layout
 
