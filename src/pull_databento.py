@@ -184,6 +184,13 @@ def parent_of(symbol):
     return None
 
 
+def last_trading_day(year, month):
+    """Two days before the third Wednesday: the last day a GE contract trades."""
+    first = pd.Timestamp(year=year, month=month, day=1)
+    offset = (2 - first.weekday()) % 7 + 14
+    return first + pd.Timedelta(days=offset) - pd.Timedelta(days=2)
+
+
 def contract_month(symbol, bar_date):
     """First day of the contract month of an outright ``symbol`` traded on ``bar_date``.
 
@@ -201,6 +208,9 @@ def contract_month(symbol, bar_date):
     bar = pd.Timestamp(bar_date) - pd.DateOffset(months=MONTHS_TRADED_AFTER[parent])
     year = bar.year + (int(symbol[-1]) - bar.year) % 10
     if (year, month) < (bar.year, bar.month):
+        year += 10
+    elif parent == "GE" and bar > last_trading_day(year, month):
+        # The symbol is reused ten years on: later bars belong to the successor.
         year += 10
     return pd.Timestamp(year=year, month=month, day=1)
 
