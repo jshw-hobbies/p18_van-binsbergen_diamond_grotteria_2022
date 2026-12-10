@@ -251,6 +251,205 @@ def test_main_rejects_an_unknown_table():
         ct.main(["table_99"])
 
 
+## Table 7 (domain D) ---------------------------------------------------------
+
+
+def table7_inputs(n=400, seed=0, betas=(0.0003, 0.0002, 0.0, 0.0001), const=0.002):
+    """Synthetic box rates and bid-ask spreads with a known Table 7 regression.
+
+    Each day's four spreads are drawn at random; the DJX - SPX 12-month gap is
+    ``const + sum(beta * ln(spread)) + noise``. SPX sits at 2% throughout, so
+    DJX = 2% + gap. The dates straddle 2019, so both samples have data.
+    """
+    rng = np.random.default_rng(seed)
+    dates = pd.bdate_range("2018-03-01", periods=n)
+    spreads = np.exp(rng.normal(np.log(0.05), 0.4, size=(n, 4)))
+    gap = const + np.log(spreads) @ np.array(betas) + rng.normal(0, 1e-5, n)
+    box = pd.concat(
+        [
+            box_frame({"SPX": np.full(n, 0.02)}, dates, tenors=(12,)),
+            box_frame({"DJX": 0.02 + gap}, dates, tenors=(12,)),
+        ]
+    )
+    keys = list(ct.T7_REGRESSORS.values())
+    bidask = pd.DataFrame(
+        [
+            (date, index, cp, spreads[i, j])
+            for i, date in enumerate(dates)
+            for j, (index, cp) in enumerate(keys)
+        ],
+        columns=["date", "index", "cp", "med_rel_spread"],
+    )
+    return box, bidask
+
+
+def test_table7_regression_recovers_planted_coefficients():
+    """With little noise, OLS finds the constant and betas we planted, R² near 1.
+
+    The constant gets a looser check: the log spreads sit near ln(0.05) = -3,
+    far from 0, so the constant is estimated less precisely than the slopes.
+    """
+    betas = (0.0003, 0.0002, 0.0, 0.0001)
+    box, bidask = table7_inputs(betas=betas)
+    result = ct.table7_regression(ct.table7_frame(box, bidask))
+    assert result["coef"]["const"] == pytest.approx(0.002, abs=5e-5)
+    for name, beta in zip(ct.T7_REGRESSORS, betas):
+        assert result["coef"][name] == pytest.approx(beta, abs=1e-5)
+    assert result["r2"] > 0.99
+    assert result["n_obs"] == 400
+
+
+def test_table7_frame_drops_dates_missing_a_spread_or_with_a_zero_spread():
+    """A date enters only with the gap and all four positive spreads."""
+    box, bidask = table7_inputs(n=10)
+    dates = sorted(bidask["date"].unique())
+    no_put = (bidask["date"] == dates[0]) & (bidask["cp"] == "P")
+    bidask = bidask[~(no_put & (bidask["index"] == "DJX"))].copy()
+    zero = (bidask["date"] == dates[1]) & (bidask["index"] == "SPX")
+    bidask.loc[zero, "med_rel_spread"] = 0.0
+    box = box[box["date"] != dates[2]]  # no gap on the third date
+    df = ct.table7_frame(box, bidask)
+    assert list(df.index) == dates[3:]
+    assert list(df.columns) == ["gap", *ct.T7_REGRESSORS]
+
+
+def test_newey_west_lags_rule():
+    """floor(4 (T/100)^(2/9)): 4 lags at T = 100, 8 at T = 3,000."""
+    assert ct.newey_west_lags(100) == 4
+    assert ct.newey_west_lags(3000) == 8
+
+
+def test_table_7_files_are_what_the_replication_tests_read(tmp_path):
+    """table_7.parquet has every stat paper_values lists, over 2004-2018 only."""
+    box, bidask = table7_inputs()
+    ct.write_table_7(box, bidask, tmp_path)
+    ours = pd.read_parquet(tmp_path / "table_7.parquet")
+    assert list(ours.columns) == ct.TABLE_COLUMNS
+    assert set(ours["stat"]) == set(pv.TABLES[7]["rows"])
+    assert set(ours["row"]) == {"box_djx_minus_box_spx"}
+    assert set(ours["tenor_m"]) == {12}
+    tex = (tmp_path / "table_7.tex").read_text(encoding="utf-8")
+    assert r"\begin{tabular}" in tex and "Constant" in tex and "$R^2$" in tex
+    assert "n/a" not in tex  # both samples have data, and the paper column is typed
+
+
+def test_table_7_uses_only_the_replication_sample():
+    """The parquet's R² changes if we add noise after 2018, but not before."""
+    box, bidask = table7_inputs()
+    base = ct.table7_numbers(
+        ct.table7_regression(
+            ct.table7_frame(box, bidask).loc[: ct.REPLICATION_END]
+        )
+    )
+    noisy = box.copy()
+    late = (noisy["index"] == "DJX") & (noisy["date"] > ct.REPLICATION_END)
+    noisy.loc[late, "rate"] += np.random.default_rng(1).normal(0, 0.01, late.sum())
+    df = ct.table7_frame(noisy, bidask)
+    same = ct.table7_numbers(
+        ct.table7_regression(df.loc[ct.clip(df["gap"], "replication").index])
+    )
+    pd.testing.assert_frame_equal(base, same)
+
+
+## The extension (domain D) ---------------------------------------------------
+
+
+def executable_by_expiry(dates, widths=(0.1, 0.2), spread=0.002):
+    """Synthetic ``box_executable_by_expiry``: expiries at 6 and 18 months.
+
+    Mid is 2% at 6 months and 3% at 18, so the 12-month mid is 2.5% by linear
+    interpolation. Lending sits ``spread`` below the mid and borrowing
+    ``spread`` above, at every expiry.
+    """
+    rows = []
+    for date in dates:
+        for days, mid in ((182, 0.02), (548, 0.03)):
+            for width in widths:
+                for index in ("SPX", "DJX"):
+                    rows.append(
+                        {
+                            "date": pd.Timestamp(date),
+                            "index": index,
+                            "exdate": pd.Timestamp(date) + pd.Timedelta(days=days),
+                            "min_rel_width": width,
+                            "days": days,
+                            "ttm": days / 365,
+                            "rate_mid": mid,
+                            "rate_lend": mid - spread,
+                            "rate_borrow": mid + spread,
+                            "n_pairs": 10,
+                        }
+                    )
+    return pd.DataFrame(rows)
+
+
+def test_executable_fixed_tenor_interpolates_each_leg():
+    """12-month mid 2.5%, lend 2.3%, borrow 2.7% on every date, index and width."""
+    fixed = ct.executable_fixed_tenor(executable_by_expiry(DATES[:3]))
+    assert len(fixed) == 3 * 2 * 2
+    assert np.allclose(fixed["mid"], 0.025, atol=1e-4)
+    assert np.allclose(fixed["mid"] - fixed["lend"], 0.002)
+    assert np.allclose(fixed["borrow"] - fixed["mid"], 0.002)
+
+
+def test_executable_fixed_tenor_needs_all_three_legs():
+    """A date whose 12-month borrowing rate is missing drops out entirely."""
+    by_expiry = executable_by_expiry(DATES[:2])
+    first = by_expiry["date"] == DATES[0]
+    by_expiry.loc[first, "rate_borrow"] = np.nan
+    fixed = ct.executable_fixed_tenor(by_expiry)
+    assert set(fixed["date"]) == {DATES[1]}
+
+
+def test_extension_files(tmp_path):
+    """The summary is 20bp, 20bp and 40bp by construction; the files are written."""
+    dates = list(DATES[:3]) + list(pd.bdate_range("2020-01-02", periods=2))
+    chart = tmp_path / "chart.html"
+    ct.write_extension(executable_by_expiry(dates), None, tmp_path, chart)
+    fixed = ct.executable_fixed_tenor(executable_by_expiry(dates))
+    summary = ct.extension_summary(fixed)
+    assert np.allclose(summary["mid_minus_lend"], 20)
+    assert np.allclose(summary["borrow_minus_lend"], 40)
+    assert set(summary["sample"]) == {"replication", "update"}
+    tex = (tmp_path / "extension.tex").read_text(encoding="utf-8")
+    assert r"\begin{tabular}" in tex and r"20\%" in tex and "n/a" not in tex
+    assert chart.exists() and "plotly" in chart.read_text(encoding="utf-8")
+
+
+def test_extension_against_treasury(tmp_path):
+    """GSW at 2.4%: mid is 10bp above it, lend 10bp below, on every day.
+
+    So the convenience yield on mids (10bp) does not survive buying at the asks
+    (-10bp), and the lending rate is above the Treasury on no day.
+    """
+    dates = list(DATES[:3]) + list(pd.bdate_range("2020-01-02", periods=2))
+    by_expiry = executable_by_expiry(dates, spread=0.002)
+    gsw = box_frame({"gsw": [0.024] * len(dates)}, dates, tenors=(12,)).rename(
+        columns={"index": "source"}
+    )
+    fixed = ct.with_treasury(ct.executable_fixed_tenor(by_expiry), gsw)
+    summary = ct.treasury_summary(fixed)
+    assert np.allclose(summary["mid_minus_gsw"], 10, atol=0.5)
+    assert np.allclose(summary["lend_minus_gsw"], -10, atol=0.5)
+    assert (summary["lend_above_pct"] == 0).all()
+
+    chart = tmp_path / "chart.html"
+    ct.write_extension(by_expiry, gsw, tmp_path, chart)
+    tex = (tmp_path / "extension_vs_treasury.tex").read_text(encoding="utf-8")
+    assert "Lend $-$ GSW" in tex and "n/a" not in tex
+    assert "Treasury (GSW)" in chart.read_text(encoding="utf-8")
+
+
+def test_extension_keeps_only_days_with_a_treasury_yield():
+    """A day with no GSW yield drops out of the Treasury comparison."""
+    by_expiry = executable_by_expiry(DATES[:3])
+    gsw = box_frame({"gsw": [0.024] * 2}, DATES[:2], tenors=(12,)).rename(
+        columns={"index": "source"}
+    )
+    fixed = ct.with_treasury(ct.executable_fixed_tenor(by_expiry), gsw)
+    assert set(fixed["date"]) == set(DATES[:2])
+
+
 def test_clip_takes_a_sample_name_or_dates():
     """A named sample and an explicit (start, end) pair give the same cut."""
     s = pd.Series(1.0, index=pd.to_datetime(["2003-12-31", "2004-01-02", "2019-01-02"]))

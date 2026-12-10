@@ -94,8 +94,8 @@ def test_noisy_chain_returns_3pct_within_2bp():
 def test_synthetic_chain_satisfies_parity():
     """The fixture itself: P - C equals K e^{-rT} - S e^{-qT} at every strike.
 
-    This runs now (no xfail), so a bug in ``make_synthetic_pairs`` can't hide
-    behind the xfail markers on the estimator tests.
+    If the fixture were wrong, the estimator tests above would test against a
+    wrong answer, so the fixture gets its own check.
     """
     pairs = make_synthetic_pairs()
     disc_fwd = SPOT * np.exp(-Q_DIV * pairs["ttm"]) - pairs["strike"] * np.exp(
