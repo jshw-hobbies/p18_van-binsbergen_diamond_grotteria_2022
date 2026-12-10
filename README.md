@@ -135,7 +135,12 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
   CRSP.
 - **Table 9 is a daily adaptation** (pending the professor's approval). Our box rates
   are end-of-day, so their responses are measured over days, not minutes. The surprises use the paper's intraday window
-  from June 2010 (Databento) and daily data before that (Bloomberg).
+  from June 2010 (Databento). Earlier announcements have no surprise (see below).
+- **FOMC surprises start in June 2010.** The surprises come from Databento's fed funds
+  futures, which start in June 2010, so every announcement before 2010-06-23 is left
+  out and Table 9 has no pre-2010 sample. The file holds 123 announcements, from
+  2010-06-23 to 2025-07-30: 115 use the paper's intraday window and 8 use a daily
+  change instead. No Bloomberg data is used (see the Bloomberg entry below).
 - **Futures-implied stand-ins.** From 2010, rates implied by fed funds futures stand
   in for OIS where Bloomberg data is missing. Futures are not swaps: they settle on a
   monthly average rate and carry a small convexity bias.
