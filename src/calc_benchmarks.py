@@ -66,11 +66,14 @@ Optional, gitignored, in ``DATA_DIR/manual/``:
 
 Futures-implied rates
 ---------------------
-The formulas are built and tested (``chain_forwards`` and its helpers). Wiring
-them to data waits for ``pull_databento`` (domain C) to fix the columns of
-``futures_daily.parquet``; ``FUTURES_DAILY`` joins this task's ``file_dep``
-then, and the sources ``zq_implied``, ``sofr_fut_implied`` and ``ge_implied``
-join the output.
+``zq_implied`` is built from ``futures_daily.parquet`` (``pull_databento``, from
+June 2010): Table 1's stand-in for OIS, since Bloomberg isn't pulled
+(``zq_rates``). Fed funds futures settle on the same overnight rate that a fed
+funds OIS swaps, so the chained ZQ forwards approximate the OIS rate. A deferred
+contract that didn't trade on a day keeps its last close for up to
+``MAX_STALE_ROWS`` trading days; past that, a horizon it covers is NaN. The
+formulas for ``sofr_fut_implied`` and ``ge_implied`` are built and tested but
+not wired to data yet.
 
 Every contract implies a continuously compounded forward rate over a span of
 days:
@@ -129,6 +132,7 @@ CMT_MONTHS = {
 }
 OVERNIGHT = {"sofr": "SOFR", "effr": "EFFR"}
 BLOOMBERG = {"ois_bbg": "bloomberg_ois.csv", "gc_repo": "bloomberg_gc_repo.csv"}
+MAX_STALE_ROWS = 5  # a ZQ contract's last close stands in for up to 5 trading days
 
 
 def tenor_days(tenor_m):
@@ -268,7 +272,8 @@ def load_bloomberg(source, manual_dir=MANUAL_DIR):
     return out.dropna(subset=["rate"])[COLUMNS]
 
 
-## Futures-implied rates: formulas only, until futures_daily exists.
+## Futures-implied rates. ZQ is wired to futures_daily (zq_rates); SR1, SR3 and GE
+## are formulas only.
 
 
 def imm_date(year, month):
@@ -323,8 +328,40 @@ def chain_forwards(quote_date, horizon_days, segments):
     return weighted / horizon_days if covered == horizon_days else np.nan
 
 
-def build_benchmarks(gsw, fred, zerocd, manual_dir=MANUAL_DIR, tenors=TENORS_M):
-    """Every benchmark source, stacked into one long frame with COLUMNS."""
+def zq_rates(futures, tenors=TENORS_M, max_stale=MAX_STALE_ROWS):
+    """OIS stand-in: term rates implied by fed funds futures, source ``zq_implied``.
+
+    ``futures`` is ``futures_daily`` (``date, parent, contract_month, close``, ...).
+    On each date, every ZQ contract gives its month's forward (``month_segment``),
+    and ``chain_forwards`` averages them over the tenor's days, rounded to whole
+    days. A contract without a bar that day keeps its last close for up to
+    ``max_stale`` trading days. A horizon with an uncovered month is NaN, so long
+    tenors appear only on days when enough deferred contracts have prices.
+    """
+    zq = futures[futures["parent"] == "ZQ"]
+    if zq.empty:
+        return pd.DataFrame(columns=COLUMNS)
+    closes = zq.pivot_table(
+        index="date", columns="contract_month", values="close", aggfunc="last"
+    ).sort_index()
+    closes = closes.ffill(limit=max_stale)
+    horizons = [int(round(float(tenor_days(m)))) for m in tenors]
+    rows = []
+    for date, prices in closes.iterrows():
+        segments = [month_segment(month, p) for month, p in prices.dropna().items()]
+        rows.append([date, *(chain_forwards(date, h, segments) for h in horizons)])
+    wide = pd.DataFrame(rows, columns=["date", *tenors])
+    return _long(wide, "zq_implied")
+
+
+def build_benchmarks(
+    gsw, fred, zerocd, manual_dir=MANUAL_DIR, tenors=TENORS_M, futures=None
+):
+    """Every benchmark source, stacked into one long frame with COLUMNS.
+
+    ``futures`` (``futures_daily``) is optional: without it there is no
+    ``zq_implied``.
+    """
     frames = [
         gsw_rates(gsw, tenors),
         zerocd_rates(zerocd, tenors),
@@ -332,6 +369,8 @@ def build_benchmarks(gsw, fred, zerocd, manual_dir=MANUAL_DIR, tenors=TENORS_M):
         cmt_rates(fred, tenors),
         overnight_rates(fred),
     ]
+    if futures is not None:
+        frames.append(zq_rates(futures, tenors))
     for source in BLOOMBERG:
         frame = load_bloomberg(source, manual_dir)
         if frame is not None:
@@ -360,7 +399,11 @@ if __name__ == "__main__":
     from pull_gsw import load_gsw
     from pull_zerocd import load_zerocd
 
-    bench = build_benchmarks(load_gsw(), load_fred(), load_zerocd())
+    futures_path = DATA_DIR / "futures_daily.parquet"
+    futures = pd.read_parquet(futures_path) if futures_path.exists() else None
+    if futures is None:
+        print(f"no {futures_path}: zq_implied is left out")
+    bench = build_benchmarks(load_gsw(), load_fred(), load_zerocd(), futures=futures)
     bench.to_parquet(DATA_DIR / OUTPUT_FILE, index=False)
     print(f"benchmarks: wrote {len(bench)} rows to {DATA_DIR / OUTPUT_FILE}")
     print(bench.groupby(["source", "tenor_m"])["rate"].describe().round(4))

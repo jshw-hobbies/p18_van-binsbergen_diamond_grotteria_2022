@@ -268,3 +268,23 @@ def test_box_vs_zerocd_splits_the_periods():
     assert table.loc[[ct.ZEROCD_PERIODS[1]], "diff_bp"].iloc[0] == pytest.approx(50.0)
     tex = ct.box_vs_zerocd_tex(ct.box_vs_zerocd(box, zero, tenors=(6,)))
     assert "2004--2007 & 6m & $3.10$ & $3.00$ & $10.00$" in tex
+
+
+def test_table_1_adds_the_futures_ois_rows_untested_with_no_paper_value():
+    """zq_implied gives Table 1 its own OIS rows; the Paper column reads n/a."""
+    box = box_frame({"SPX": [0.020] * len(DATES)}, DATES)
+    benchmarks = pd.concat(
+        [
+            box_frame({"gsw": [0.016] * len(DATES)}, DATES),
+            box_frame({"zq_implied": [0.017] * len(DATES)}, DATES),
+        ]
+    ).rename(columns={"index": "source"})
+    out = ct.summarize(1, box, benchmarks).set_index(["row", "tenor_m", "stat"])[
+        "value"
+    ]
+    assert out[("ois_zq", 6, "mean")] == pytest.approx(0.017)
+    assert out[("box_spx_minus_ois_zq", 18, "mean")] == pytest.approx(0.003)
+    assert ("ois_zq", 6) not in pv.TABLE_1["rows"]  # ours only: never tested
+
+    tex = ct.comparison_tex(1, box, benchmarks, 4)
+    assert r"OIS, fed funds futures (2010--) & $0.0170$ & n/a" in tex
