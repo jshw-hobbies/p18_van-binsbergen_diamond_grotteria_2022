@@ -113,6 +113,52 @@ def test_table_1_follows_paper_values_and_a_missing_benchmark_gives_no_rows():
     assert r"Option implied SPX $-$ OIS & n/a & $0.0035$ & n/a" in tex
 
 
+def _with_table_2(monkeypatch):
+    """Register TABLE_2's rows with synthetic paper values, typed in or not."""
+    rows = {key: (0.0150, 0.0170) for key in pv.TABLE_2["rows"]}
+    monkeypatch.setitem(pv.TABLES, 2, dict(pv.TABLE_2, rows=rows))
+
+
+def test_table_2_without_bloomberg_has_box_and_gsw_and_prints_n_a(monkeypatch):
+    """3-month rows; OIS and GC repo have no data without Bloomberg, so print n/a."""
+    _with_table_2(monkeypatch)
+    box = box_frame({"SPX": [0.020] * len(DATES)}, DATES, tenors=(3,))
+    benchmarks = box_frame({"gsw": [0.016] * len(DATES)}, DATES, tenors=(3,))
+    benchmarks = benchmarks.rename(columns={"index": "source"})
+    out = ct.summarize(2, box, benchmarks).set_index(["row", "tenor_m", "stat"])[
+        "value"
+    ]
+    assert out[("box_spx", 3, "mean")] == pytest.approx(0.020)
+    assert out[("gsw", 3, "mean")] == pytest.approx(0.016)
+    assert set(out.index.get_level_values("row")) == {"box_spx", "gsw"}
+
+    tex = ct.comparison_tex(2, box, benchmarks, 4)
+    assert r"OIS & n/a & $0.0150$ & n/a" in tex
+    assert r"GC repo & n/a & $0.0150$ & n/a" in tex
+
+
+def test_table_2_reads_a_gc_repo_export_when_there_is_one(monkeypatch):
+    """With a ``gc_repo`` series in benchmark_rates, its row is filled in."""
+    _with_table_2(monkeypatch)
+    box = box_frame({"SPX": [0.020] * len(DATES)}, DATES, tenors=(3,))
+    benchmarks = box_frame(
+        {"gsw": [0.016] * len(DATES), "gc_repo": [0.017] * len(DATES)},
+        DATES,
+        tenors=(3,),
+    ).rename(columns={"index": "source"})
+    out = ct.summarize(2, box, benchmarks).set_index(["row", "tenor_m", "stat"])[
+        "value"
+    ]
+    assert out[("gc_repo", 3, "mean")] == pytest.approx(0.017)
+
+
+def test_build_table_2_asks_for_the_paper_values_first(monkeypatch, tmp_path):
+    """Until TABLE_2 is in TABLES, the builder says what to do instead of a KeyError."""
+    monkeypatch.delitem(pv.TABLES, 2, raising=False)
+    with pytest.raises(RuntimeError, match="paper values"):
+        ct.build_table_2(tmp_path, tmp_path)
+
+
 def test_a_benchmark_level_uses_only_the_box_rate_dates():
     """GSW has an extra date with no box rate, at 9%: it must not enter the mean."""
     box = box_frame({"SPX": [0.020] * 3}, DATES[:3])
