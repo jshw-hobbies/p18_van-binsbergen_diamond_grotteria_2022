@@ -38,6 +38,7 @@ DOIT_CONFIG = {
     "dep_file": "./.doit-db.sqlite",
     "default_tasks": [
         "config",
+        "pull_databento",
         "pull_optionmetrics",
         "clean_options",
         "calc_box_rates",
