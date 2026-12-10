@@ -52,6 +52,10 @@ DOIT_CONFIG = {
         "pull_zerocd",
         "calc_benchmarks",
         "calc_tables:box_vs_zerocd",
+        ## table_1 waits for the team's decision on failing replication tests
+        ## (its OIS rows are empty without Bloomberg, and its LIBOR rows are a
+        ## deviation); table_3 passes every replication test.
+        "calc_tables:table_3",
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",
@@ -160,7 +164,7 @@ TREASURY_SPREADS = DATA_DIR / "treasury_spreads.parquet"
 TABLES_DIR = OUTPUT_DIR / "tables"
 FUNNEL_TABLE = TABLES_DIR / "filter_funnel.tex"
 ## The replication tests read these, so run_pytest reruns when they change.
-REPLICATION_TABLES = [TABLES_DIR / "table_4.parquet"]
+REPLICATION_TABLES = [TABLES_DIR / f"table_{n}.parquet" for n in (3, 4)]
 
 
 def task_pull_optionmetrics():
