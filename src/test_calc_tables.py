@@ -487,3 +487,33 @@ def test_box_vs_zerocd_splits_the_periods():
     assert table.loc[[ct.ZEROCD_PERIODS[1]], "diff_bp"].iloc[0] == pytest.approx(50.0)
     tex = ct.box_vs_zerocd_tex(ct.box_vs_zerocd(box, zero, tenors=(6,)))
     assert "2004--2007 & 6m & $3.10$ & $3.00$ & $10.00$" in tex
+
+
+def test_gsw_vs_cmt_is_gsw_minus_cmt_by_sample_and_tenor():
+    """GSW 20bp above CMT in 2010 and 5bp below in 2020; days only where both exist."""
+    dates = pd.to_datetime(["2010-03-01", "2010-03-02", "2020-03-02", "2020-03-03"])
+    bench = pd.concat(
+        [
+            box_frame({"gsw": [0.012, 0.012, 0.010, 0.010]}, dates, tenors=(3,)),
+            box_frame({"cmt": [0.010, 0.010, 0.0105, 0.0105]}, dates, tenors=(3,)),
+            box_frame({"cmt": [0.02]}, pd.to_datetime(["2010-03-03"]), tenors=(3,)),
+        ]
+    ).rename(columns={"index": "source"})
+    table = ct.gsw_vs_cmt(bench, tenors=(3,)).set_index("sample")
+    assert table.loc["replication", "diff_bp"] == pytest.approx(20.0)
+    assert table.loc["update", "diff_bp"] == pytest.approx(-5.0)
+    assert table.loc["update", "max_abs_bp"] == pytest.approx(5.0)
+    assert table.loc["replication", "n_both"] == 2  # the CMT-only day is left out
+
+    tex = ct.gsw_vs_cmt_tex(ct.gsw_vs_cmt(bench, tenors=(3,)))
+    assert "2004--2018 & 3m & $1.20$ & $1.00$ & $20.0$" in tex
+    assert "2019--2025 & 3m & $1.00$ & $1.05$ & $-5.0$" in tex
+
+
+def test_gsw_vs_cmt_prints_n_a_for_a_tenor_with_no_data():
+    """A tenor with no CMT rows gives n/a, not an error."""
+    bench = box_frame({"gsw": [0.01] * len(DATES)}, DATES, tenors=(3,)).rename(
+        columns={"index": "source"}
+    )
+    tex = ct.gsw_vs_cmt_tex(ct.gsw_vs_cmt(bench, tenors=(3,)))
+    assert "& 3m & n/a & n/a & n/a" in tex
