@@ -35,6 +35,13 @@ Domain A's tables
 - ``box_vs_zerocd``: validation (#7). SPX box rates against the OptionMetrics
   zero curve, before 2008 and from 2008 on.
 
+Domain C's table
+----------------
+- ``table_11``: the paper's five Treasury arbitrage spreads (Table 11), mean and
+  standard deviation in bp, ours beside the paper's. Only the 6-month spread is
+  built. STRIP, on-the-run and notes-vs-bonds rows give no row in
+  ``table_11.parquet``, so their replication tests fail: a finding to report.
+
 Domain D's table
 ----------------
 - ``table_7``: an OLS regression of the daily 12-month DJX - SPX gap on a
@@ -1049,56 +1056,110 @@ def build_box_vs_zerocd(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
     print(f"[calc_tables] wrote box_vs_zerocd: {len(table)} lines")
 
 
-## Running --------------------------------------------------------------------
+## Table 11 (domain C) ---------------------------------------------------------
 
-def table_11_summary(spreads):
-    """The 6-month Treasury spread in bp: days, mean, median and std by sample."""
-    s = spreads[spreads["spread"] == "six_month"].set_index("date")["value_bp"]
-    s = s.sort_index()
-    samples = {
-        "2004--2018": s.loc[:"2018-12-31"],
-        "2019--2025": s.loc["2019-01-01":],
-        "Full sample": s,
-    }
+## Our series for each row of Table 11 in paper_values.py, by its name in
+## ``treasury_spreads``. A row missing here is not built (STRIP, on-the-run, notes
+## vs bonds): it gets no row in table_11.parquet, so its replication test fails.
+TABLE_11_OURS = {"six_month_spread": "six_month"}
+
+TABLE_11_LABELS = {
+    "six_month_spread": "6 month spread",
+    "strip_spread": "STRIP spread",
+    "on_the_run_all_bonds": "On the run, all bonds",
+    "on_the_run_10y_bond": "On the run, 10 year bond",
+    "notes_vs_bonds": "Notes vs bonds",
+}
+
+
+def table_11_stats(spreads, sample):
+    """Mean and standard deviation, in bp, of each Table 11 spread we build.
+
+    ``spreads`` is ``treasury_spreads`` (``date, spread, value_bp``) and ``sample``
+    a ``(start, end)`` pair of ISO dates, both ends included. Returns
+    ``{row: {"mean": ..., "std": ...}}`` for the rows in ``TABLE_11_OURS``; a row
+    with no data in the sample gives NaN.
+    """
+    out = {}
+    for row, name in TABLE_11_OURS.items():
+        s = spreads.loc[spreads["spread"] == name].set_index("date")["value_bp"]
+        s = clip(s.sort_index(), sample)
+        out[row] = {"mean": s.mean(), "std": s.std()}
+    return out
+
+
+def table_11_rows(stats):
+    """The replication-sample numbers as ``row, tenor_m, stat, value`` (decimals).
+
+    ``tenor_m`` comes from ``paper_values``, so our rows line up with the paper's.
+    ``stats`` is in bp; the values here are decimal rates, as the tests read them.
+    A paper row we do not build has no row here.
+    """
+    import paper_values as pv
+
     rows = [
-        {
-            "sample": name,
-            "days": len(v),
-            "mean_bp": v.mean(),
-            "median_bp": v.median(),
-            "std_bp": v.std(),
-        }
-        for name, v in samples.items()
+        {"row": row, "tenor_m": tenor_m, "stat": stat, "value": value * pv.UNITS["bp"]}
+        for (row, tenor_m) in pv.TABLES[11]["rows"]
+        for stat, value in stats.get(row, {}).items()
     ]
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=["row", "tenor_m", "stat", "value"])
 
 
-def table_11_tex(table):
-    """The Table 11 summary as a ``tabular``: days, then moments in bp."""
+def table_11_tex(ours, paper, update):
+    """Table 11 as a ``tabular``: the paper's five spreads, mean and std in bp.
+
+    ``ours`` and ``update`` come from ``table_11_stats`` over the paper's sample
+    and the update sample; ``paper`` maps each row to its printed ``(mean, std)``
+    in bp. Each statistic has three columns: ours, the paper's, ours in the update.
+    A row we do not build shows n/a for ours and for the update.
+    """
     lines = [
-        r"\begin{tabular}{lrrrr}",
+        r"\begin{tabular}{lrrrrrr}",
         r"\toprule",
-        r"Sample & Days & Mean & Median & Std.\ dev. \\",
+        r" & \multicolumn{3}{c}{Mean (bp)} & \multicolumn{3}{c}{St.\ dev.\ (bp)} \\",
+        r"Spread & Ours & Paper & Update & Ours & Paper & Update \\",
         r"\midrule",
     ]
-    for r in table.itertuples():
-        cells = [f"{r.days:,}", f"{r.mean_bp:.1f}", f"{r.median_bp:.1f}"]
-        cells.append(f"{r.std_bp:.1f}")
-        lines.append(f"{r.sample} & " + " & ".join(cells).replace(",", "{,}") + r" \\")
+    for row, (paper_mean, paper_std) in paper.items():
+        cells = []
+        for stat, paper_value in (("mean", paper_mean), ("std", paper_std)):
+            cells += [
+                fmt(ours.get(row, {}).get(stat), 2),
+                fmt(paper_value, 2),
+                fmt(update.get(row, {}).get(stat), 2),
+            ]
+        lines.append(f"{TABLE_11_LABELS[row]} & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
 
 
 def build_table_11(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
-    """Table 11: Treasury market spreads (the 6-month spread only, for now)."""
+    """Table 11: government bond arbitrages, ours beside the paper's.
+
+    Only the 6-month spread is built: STRIPS are not in CRSP, and the on-the-run
+    and notes-vs-bonds spreads are not built yet. ``table_11.parquet`` holds our
+    numbers over the paper's sample, for ``test_replication.py``; ``table_11.tex``
+    shows all five rows, with the paper's values beside our n/a.
+    """
+    import paper_values as pv
+
     spreads = pd.read_parquet(Path(data_dir) / "treasury_spreads.parquet")
-    table = table_11_summary(spreads)
+    ours = table_11_stats(spreads, (START_DATE, REPLICATION_END))
+    update = table_11_stats(spreads, (UPDATE_START, END_DATE))
+    table = pv.TABLES[11]
+    to_bp = pv.UNITS[table["units"]] / pv.UNITS["bp"]
+    paper = {
+        row: tuple(v * to_bp for v in values)
+        for (row, _), values in table["rows"].items()
+    }
     tables_dir = Path(tables_dir)
     tables_dir.mkdir(parents=True, exist_ok=True)
-    table.to_parquet(tables_dir / "table_11.parquet", index=False)
+    table_11_rows(ours).to_parquet(tables_dir / "table_11.parquet", index=False)
     with open(tables_dir / "table_11.tex", "w", encoding="utf-8", newline="\n") as f:
-        f.write(table_11_tex(table))
+        f.write(table_11_tex(ours, paper, update))
 
+
+## Running --------------------------------------------------------------------
 
 BUILDERS = {
     "table_1": build_table_1,

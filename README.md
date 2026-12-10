@@ -155,14 +155,20 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
   tests fail (#43). Bloomberg's 6- and 12-month LIBOR (`US0006M`, `US0012M`) would
   close the gap.
 - **The update uses SOFR**, because LIBOR ended in 2023.
-- **Table 11 has one spread.** Only the 6-month Treasury spread is built, from CRSP
-  quotes: a note or bond with 30 to 180 days left has one cash flow left, so its yield
-  needs no model, and it is paired with the bills that mature the same day. The
-  on-the-run and notes-versus-bonds spreads need the GSW model yield and are not
-  built; STRIPS are not in CRSP. Matching on the exact maturity date leaves a median
-  day with about 3 pairs (2005 has only 103 days). `table_11` is a summary by sample,
-  not a replication: Table 11's values are not in `paper_values.py`, so no replication
-  test exists for it yet.
+- **Table 11 builds one of the paper's five spreads.** Only the 6-month Treasury
+  spread is built, from CRSP quotes: a note or bond with 30 to 180 days left has one
+  cash flow left, so its yield needs no model, and it is paired with the bills that
+  mature the same day. The on-the-run and notes-versus-bonds spreads need the GSW
+  model yield and are not built; STRIPS are not in CRSP. Matching on the exact
+  maturity date leaves a median day with about 3 pairs (2005 has only 103 days). The
+  table shows the paper's five rows beside ours, with n/a for the four we do not
+  build. Over 2004 to 2018 our 6-month mean is 3.58bp against the paper's 6.44bp
+  (44% lower) and our standard deviation is 6.50bp against 6.95bp. The shortfall sits
+  in the early years (2004 to 2007 average -1.14bp, 2008 to 2018 average 4.88bp); we
+  have not found the cause. Candidates are GovPX against CRSP end-of-day quotes, our
+  pairing rule and the thin early days. The replication tests for the four unbuilt
+  rows fail by design, as for OIS in Table 1, so `table_11` stays out of the default
+  `doit` tasks.
 - **Futures contract labels are checked only through 2025-08-29.** A futures symbol is
   reused ten years on, so `contract_month` has to decide which contract a bar belongs
   to. GE needed a fix (#58): its successor starts trading a week or two after the old

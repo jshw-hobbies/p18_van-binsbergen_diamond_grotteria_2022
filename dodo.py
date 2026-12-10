@@ -62,7 +62,9 @@ DOIT_CONFIG = {
         ## (its OIS rows are empty without Bloomberg, and its LIBOR rows are a
         ## deviation); table_3 passes every replication test.
         "calc_tables:table_3",
-        "calc_tables:table_11",
+        ## table_11 stays out of default_tasks, like table_1 and table_2: its STRIP,
+        ## on-the-run and notes-vs-bonds rows are not built, so their replication
+        ## tests would fail doit. Build it with `doit calc_tables:table_11`.
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",

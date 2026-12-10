@@ -148,7 +148,23 @@ TABLE_7 = {
     },
 }
 
-TABLES = {1: TABLE_1, 2: TABLE_2, 3: TABLE_3, 4: TABLE_4, 7: TABLE_7}
+TABLE_11 = {
+    "title": "Summary Statistics of Government Bond Arbitrages 2004-2018",
+    "pages": "PDF p. 52 (printed p. 50)",
+    "units": "bp",  # Mean is printed "(in bp)"; St. Dev. is assumed to be in bp too
+    "stats": ("mean", "std"),  # the columns: Mean (in bp), St. Dev.
+    "rows": {
+        # tenor_m is the maturity where a row has one (6 months, the 10-year
+        # bond) and 0 where it spans maturities.
+        ("six_month_spread", 6): (6.4388, 6.9544),  # 6 month Spread
+        ("strip_spread", 0): (3.8696, 8.8144),  # STRIP Spread
+        ("on_the_run_all_bonds", 0): (0.4945, 1.9194),  # On the Run Spread: All Bonds
+        ("on_the_run_10y_bond", 120): (2.1587, 2.4044),  # On the Run Spread: 10 year Bond
+        ("notes_vs_bonds", 0): (0.3576, 0.9573),  # Notes vs Bonds
+    },
+}
+
+TABLES = {1: TABLE_1, 2: TABLE_2, 3: TABLE_3, 4: TABLE_4, 7: TABLE_7, 11: TABLE_11}
 
 ## What one printed unit is worth, as a decimal rate.
 UNITS = {"decimal": 1.0, "percent": 0.01, "bp": 0.0001}
