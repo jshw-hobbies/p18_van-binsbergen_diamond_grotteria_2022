@@ -28,6 +28,7 @@ from calc_benchmarks import (
     tbill_rates,
     tenor_days,
     zerocd_rates,
+    zq_rates,
 )
 
 R = 0.03  # the known continuous rate of the round trips
@@ -246,3 +247,71 @@ def test_sofr_chain_sr1_stub_then_sr3():
     sr3 = quarter_segment(2024, 3, 100 - (np.exp(R * 91 / 365) - 1) * 360 / 91 * 100)
     rate = chain_forwards("2024-02-10", 91, [stub, march, sr3])
     assert rate == pytest.approx(R, abs=1e-12)
+
+
+## zq_implied: Table 1's OIS stand-in, from futures_daily
+
+
+def zq_bars(dates, months, price, parent="ZQ"):
+    """A futures_daily frame: one bar per date and contract month, all at ``price``."""
+    rows = [
+        (pd.Timestamp(d), parent, f"{parent}?", pd.Timestamp(m), price)
+        for d in dates
+        for m in months
+    ]
+    return pd.DataFrame(
+        rows, columns=["date", "parent", "symbol", "contract_month", "close"]
+    )
+
+
+MONTHS_2024 = pd.date_range("2024-01-01", periods=24, freq="MS")  # to Dec 2025
+
+
+def test_zq_rates_flat_curve_gives_back_r_and_no_extrapolation():
+    """Every month at the same rate: each tenor the months cover returns it."""
+    bars = zq_bars(["2024-01-15", "2024-01-16"], MONTHS_2024, zq_price(R))
+    out = zq_rates(bars, tenors=(3, 6, 12, 18, 30)).set_index(["date", "tenor_m"])
+    assert set(out["source"]) == {"zq_implied"}
+    for tenor_m in (3, 6, 12, 18):
+        rate = out.loc[(pd.Timestamp("2024-01-15"), tenor_m), "rate"]
+        assert rate == pytest.approx(R, abs=1e-12)
+    assert 30 not in out.index.get_level_values("tenor_m")  # beyond Dec 2025
+
+
+def test_zq_rates_carries_a_stale_close_only_up_to_the_limit():
+    """A deferred month with no bar keeps its close for max_stale trading days."""
+    days = ["2024-01-15", "2024-01-16", "2024-01-17"]
+    bars = zq_bars(days, MONTHS_2024, zq_price(R))
+    june = (bars["contract_month"] == "2024-06-01") & (bars["date"] > "2024-01-15")
+    out = zq_rates(bars[~june], tenors=(6,), max_stale=1).set_index("date")["rate"]
+    assert out[pd.Timestamp("2024-01-16")] == pytest.approx(R, abs=1e-12)  # filled
+    assert pd.Timestamp("2024-01-17") not in out.index  # too stale: no rate
+
+
+def test_zq_rates_ignores_other_futures_families():
+    bars = pd.concat(
+        [
+            zq_bars(["2024-01-15"], MONTHS_2024, zq_price(R)),
+            zq_bars(["2024-01-15"], MONTHS_2024, 50.0, parent="SR3"),
+        ]
+    )
+    out = zq_rates(bars, tenors=(6,))
+    assert out["rate"].iloc[0] == pytest.approx(R, abs=1e-12)
+    assert zq_rates(bars[bars["parent"] == "SR3"], tenors=(6,)).empty
+
+
+def test_build_benchmarks_adds_zq_implied_when_futures_are_given(tmp_path):
+    gsw = pd.DataFrame(
+        {"date": DATES, "BETA0": 3.0, "BETA1": 0.0, "BETA2": 0.0, "BETA3": 0.0}
+        | {"TAU1": 1.0, "TAU2": 10.0}
+    )
+    codes = ["DTB3", "DTB6", "DTB1YR", "DGS1MO", "DGS3MO", "DGS6MO", "DGS1", "DGS2"]
+    fred = pd.DataFrame(
+        {"date": DATES, "SOFR": 3.0, "EFFR": 3.0, "DGS3": 3.0}
+        | dict.fromkeys(codes, 3.0)
+    )
+    zerocd = pd.DataFrame({"date": DATES[0], "days": [10, 1000], "rate": 3.0})
+    futures = zq_bars(["2024-01-15"], MONTHS_2024, zq_price(R))
+    out = build_benchmarks(gsw, fred, zerocd, manual_dir=tmp_path, futures=futures)
+    assert "zq_implied" in set(out["source"])
+    assert not out.duplicated(["date", "source", "tenor_m"]).any()
