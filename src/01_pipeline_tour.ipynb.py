@@ -31,14 +31,22 @@
 # otherwise.
 
 # %%
-import numpy as np
-import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
+import warnings
 
-import calc_box_rates as cbr
-import calc_tables as ct
-from settings import REPLICATION_END, START_DATE, config
+# Kaleido (plotly's static-image engine) warns that its version doesn't match
+# plotly's. We never export static images here, and the warning prints the
+# local path of the installed package, which must not end up on the published
+# site. So hide it before plotly loads kaleido.
+warnings.filterwarnings("ignore", category=UserWarning, module="kaleido")
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import plotly.express as px  # noqa: E402
+import plotly.graph_objects as go  # noqa: E402
+
+import calc_box_rates as cbr  # noqa: E402
+import calc_tables as ct  # noqa: E402
+from settings import REPLICATION_END, START_DATE, config  # noqa: E402
 
 DATA_DIR = config("DATA_DIR")
 pd.set_option("display.float_format", lambda x: f"{x:,.5f}")

@@ -78,7 +78,14 @@ Fill in `WRDS_USERNAME` and `DATABENTO_API_KEY` in `.env`, then run:
 uv run doit
 ```
 
-`doit` reruns only the tasks whose inputs changed. Other commands:
+`doit` reruns only the tasks whose inputs changed. Its last step runs the tests.
+A failing unit test stops `doit`. The replication tests (`src/test_replication.py`,
+our tables against the paper's numbers) run separately and never stop it: some fail
+by design (see the deviations below), and a failure is a finding to report. Their
+failures are listed at the end of the run and saved to
+`_output/replication_results.xml`.
+
+Other commands:
 
 ```
 uv run doit list         # list every task in the pipeline

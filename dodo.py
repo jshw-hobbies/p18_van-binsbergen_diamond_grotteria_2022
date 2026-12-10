@@ -58,10 +58,13 @@ DOIT_CONFIG = {
         "pull_zerocd",
         "calc_benchmarks",
         "calc_tables:box_vs_zerocd",
-        ## table_1 waits for the team's decision on failing replication tests
-        ## (its OIS rows are empty without Bloomberg, and its LIBOR rows are a
-        ## deviation); table_3 passes every replication test.
+        ## Tables 1 and 2 have replication tests that fail by design (OIS and GC
+        ## repo are n/a without Bloomberg; LIBOR is the zerocd curve). run_pytest
+        ## reports replication results without failing doit, so they build here.
+        "calc_tables:table_1",
+        "calc_tables:table_2",
         "calc_tables:table_3",
+        "calc_tables:gsw_vs_cmt",
         "calc_tables:table_11",
         "run_notebooks",
         "compile_latex_docs",
@@ -171,7 +174,7 @@ TREASURY_SPREADS = DATA_DIR / "treasury_spreads.parquet"
 TABLES_DIR = OUTPUT_DIR / "tables"
 FUNNEL_TABLE = TABLES_DIR / "filter_funnel.tex"
 ## The replication tests read these, so run_pytest reruns when they change.
-REPLICATION_TABLES = [TABLES_DIR / f"table_{n}.parquet" for n in (3, 4, 7)]
+REPLICATION_TABLES = [TABLES_DIR / f"table_{n}.parquet" for n in (1, 2, 3, 4, 7, 11)]
 
 
 def task_pull_optionmetrics():
@@ -348,8 +351,7 @@ TABLE_TASKS = {
         [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
         [TABLES_DIR / "table_1.parquet", TABLES_DIR / "table_1.tex"],
     ),
-    ## table_2 stays out of default_tasks, like table_1: its OIS and GC repo rows
-    ## are n/a without Bloomberg, so their replication tests would fail doit.
+    ## Table 2's OIS and GC repo rows are n/a without Bloomberg (see run_pytest).
     "table_2": (
         [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
         [TABLES_DIR / "table_2.parquet", TABLES_DIR / "table_2.tex"],
@@ -391,6 +393,7 @@ TABLE_TASKS = {
         [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
         [TABLES_DIR / "box_vs_zerocd.tex"],
     ),
+    "gsw_vs_cmt": ([BENCHMARK_RATES], [TABLES_DIR / "gsw_vs_cmt.tex"]),
 }
 
 ## The report's tables: the .tex of every calc_tables subtask in default_tasks.
@@ -565,25 +568,54 @@ def task_publish():
     }
 
 
+## The replication tests: our tables against the paper's numbers.
+REPLICATION_TESTS = "src/test_replication.py"
+
+
 def task_run_pytest():
-    """Run pytest and save results to OUTPUT_DIR"""
+    """Run the unit tests (a failure stops doit), then report the replication tests
+
+    The two kinds of test fail for different reasons. A unit test that fails is a
+    bug, so doit stops. A replication test that fails is a finding to report
+    (CLAUDE.md rule 5): some fail by design, such as Table 1's OIS rows without
+    Bloomberg data. So they run separately, their failures are listed (``-rf``) and
+    saved to ``replication_results.xml``, and doit carries on. Only a crash of the
+    replication run itself (no results at all) stops doit.
+    """
     src_py_files = list(Path("./src").glob("*.py"))
     test_output = OUTPUT_DIR / "pytest_results.xml"
+    replication_output = OUTPUT_DIR / "replication_results.xml"
 
     def run_pytest():
         import subprocess
 
-        result = subprocess.run(
-            ["pytest", f"--junitxml={test_output}"],
+        unit = subprocess.run(
+            ["pytest", f"--ignore={REPLICATION_TESTS}", f"--junitxml={test_output}"],
         )
-        if result.returncode != 0:
+        if unit.returncode != 0:
             # Remove the XML so doit won't consider the target up-to-date
             Path(test_output).unlink(missing_ok=True)
-            raise RuntimeError(f"pytest failed with exit code {result.returncode}")
+            raise RuntimeError(f"unit tests failed with exit code {unit.returncode}")
+
+        replication = subprocess.run(
+            ["pytest", REPLICATION_TESTS, "-rf", f"--junitxml={replication_output}"],
+        )
+        # pytest exits with 0 if every test passed and 1 if some failed; anything
+        # else means the run itself broke (an error, an interruption, no tests).
+        if replication.returncode not in (0, 1):
+            Path(replication_output).unlink(missing_ok=True)
+            raise RuntimeError(
+                f"replication tests did not run: exit code {replication.returncode}"
+            )
+        if replication.returncode == 1:
+            print(
+                "[run_pytest] some replication tests fail: findings to report, "
+                f"not a doit failure. Details: {replication_output}"
+            )
 
     return {
         "actions": [run_pytest],
-        "targets": [test_output],
+        "targets": [test_output, replication_output],
         "file_dep": [*src_py_files, *REPLICATION_TABLES],
         "clean": True,
         "verbosity": 2,
