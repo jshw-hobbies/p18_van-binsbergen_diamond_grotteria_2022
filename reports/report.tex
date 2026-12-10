@@ -223,6 +223,14 @@ the $R^2$ must be below 0.15 and each bid-ask coefficient below 10 basis points
 per unit of log spread in absolute value, tolerances committed before any Table~7
 result existed.
 
+Over 2004--2018 our results match the paper's conclusion and pass every Table~7
+replication test: the four spreads explain only a small share of the daily gap,
+and every coefficient is small. As in the paper, the DJX coefficients are positive:
+the DJX rate drifts up relative to SPX when DJX quotes are wide. Over the update
+sample the spreads explain much more of the gap, which fits the thinner DJX
+quoting discussed in Section~\ref{sec:update}, and is a further reason to rely on
+SPX there.
+
 \begin{table}[htbp]
   \centering
   \caption{Summary statistics of SPX option-implied interest rates}\label{tab:t1}
@@ -366,6 +374,25 @@ question. If the Treasury yield lies below even the lending rate, a lender who
 pays the full bid-ask cost still earns more on the box than on the Treasury, and
 the convenience yield survives trading costs. Figure \path{extension_band_12m} on
 the project site plots the three rates and the Treasury yield over time.
+
+The answer is no. On the mid quotes of these wide strike pairs the convenience
+yield is close to the paper's, so the result is not driven by the choice of pairs.
+But at every width, for both indices and in both samples, the lending rate lies
+below the Treasury yield on average. It rises above the Treasury yield on only a
+small share of SPX days, and on no DJX day. Buying a box at the asks costs more
+than the convenience yield is worth. Wider boxes cut the cost per dollar, as
+expected, and DJX's costs are far larger than SPX's, in line with its thinner
+quoting.
+
+Two readings of this result matter. First, the convenience yield is a property of
+the marginal price at which the market values a safe dollar, and the paper's
+argument does not require that anyone can earn it at quoted prices; our result
+says that it is not a free lunch for a lender who pays the full spread. Second,
+our lending rate is a lower bound on what a lender can earn: it assumes that each
+of the four legs is bought or sold separately at the quoted price, while box
+spreads are usually traded as a single package order, which can fill inside the
+combined quoted spread. The true cost lies somewhere between the mid and our
+executable rates, and our quotes cannot tell where.
 
 \begin{table}[htbp]
   \centering
