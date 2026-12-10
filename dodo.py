@@ -318,12 +318,18 @@ def task_calc_treasury_arbitrage():
 ## One calc_tables subtask per table, each depending only on its own inputs, so a
 ## table builds as soon as its inputs exist (`doit calc_tables:table_4`). To add a
 ## table: a builder in calc_tables.BUILDERS, a line here, and, once its inputs are
-## on main, its subtask in default_tasks. Tables 2, 7, 9 and 11 are still to come.
+## on main, its subtask in default_tasks. Tables 7, 9 and 11 are still to come.
 TABLE_TASKS = {
     # name: (inputs, targets)
     "table_1": (
         [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
         [TABLES_DIR / "table_1.parquet", TABLES_DIR / "table_1.tex"],
+    ),
+    ## table_2 stays out of default_tasks, like table_1: its OIS and GC repo rows
+    ## are n/a without Bloomberg, so their replication tests would fail doit.
+    "table_2": (
+        [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],
+        [TABLES_DIR / "table_2.parquet", TABLES_DIR / "table_2.tex"],
     ),
     "table_3": (
         [BOX_RATES_FIXED_TENOR, BENCHMARK_RATES],

@@ -30,13 +30,13 @@ line. ``pages`` gives the page in the WP's PDF, then the printed page number.
 Names
 -----
 Levels: ``box_spx`` and ``box_djx`` (box rates), ``libor`` (LIBOR implied),
-``gsw`` (government bond: the GSW zero-coupon yield) and ``ois``. A spread is
+``gsw`` (government bond: the GSW zero-coupon yield), ``ois`` and ``gc_repo``. A spread is
 named ``a_minus_b``, for a minus b: ``box_spx_minus_gsw``. Statistics:
 ``mean``, ``std`` and ``ar1`` (the daily AR(1) coefficient). ``tenor_m`` is the
 maturity in months.
 
-Tables 1, 3 and 4 are here (domain A; Table 1 is shared with domain B), and
-Table 7 (domain D). To add another table, follow the same layout and add it to
+Tables 1, 3 and 4 are here (domain A; Table 1 is shared with domain B),
+Table 2 (domain B) and Table 7 (domain D). To add another table, follow the same layout and add it to
 ``TABLES``.
 """
 
@@ -68,6 +68,24 @@ TABLE_1 = {
         ("gsw", 18): (0.0157, 0.0159),  # Government Bond
         ("box_spx_minus_gsw", 18): (0.0037, 0.0021),  # Option Implied SPX - Government Bond
         ("box_spx_minus_ois", 18): (0.0037, 0.0017),  # Option Implied SPX - OIS
+    },
+}
+
+## Table 2 (domain B): 3-month rates, the box rate against government bonds,
+## OIS and GC repo. Same layout as Table 1, with no spread lines (the printed
+## table has none). The numbers are None until typed in by hand from the PDF;
+## then add ``2: TABLE_2`` to ``TABLES``.
+TABLE_2 = {
+    "title": "Summary Statistics of Various (Implied) Interest Rates 2004-2018",
+    "pages": "PDF p. 33 (printed p. 31)",
+    "units": "decimal",  # as printed: "decimal", "percent" or "bp"
+    "stats": ("mean", "std"),  # the columns: Mean, St. Dev.
+    "rows": {
+        # Zero Coupon Yields: 3-month maturity
+        ("box_spx", 3): (None, None),  # Option Implied SPX
+        ("gsw", 3): (None, None),  # Government Bond
+        ("ois", 3): (None, None),  # OIS
+        ("gc_repo", 3): (None, None),  # GC Repo
     },
 }
 
