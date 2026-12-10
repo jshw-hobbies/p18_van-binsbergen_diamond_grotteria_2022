@@ -43,6 +43,15 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import plotly.express as px  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
+import plotly.io as pio  # noqa: E402
+from plotly.io.base_renderers import HtmlRenderer  # noqa: E402
+
+# Show each figure as plain HTML that loads plotly.js from its CDN. Without a
+# renderer, a notebook run by nbconvert saves figures only as plotly JSON, which
+# the ChartBook site (Sphinx with myst-nb) can't display. Plotly's "notebook"
+# renderer needs require.js, which the site doesn't load.
+pio.renderers["site_html"] = HtmlRenderer(connected=True, requirejs=False)
+pio.renderers.default = "site_html"
 
 import calc_box_rates as cbr  # noqa: E402
 import calc_tables as ct  # noqa: E402
