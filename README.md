@@ -162,14 +162,29 @@ Raw Bloomberg data is copyrighted and never goes into git. The exports go to
   tests fail (#43). Bloomberg's 6- and 12-month LIBOR (`US0006M`, `US0012M`) would
   close the gap.
 - **The update uses SOFR**, because LIBOR ended in 2023.
-- **Table 11 has one spread.** Only the 6-month Treasury spread is built, from CRSP
-  quotes: a note or bond with 30 to 180 days left has one cash flow left, so its yield
-  needs no model, and it is paired with the bills that mature the same day. The
-  on-the-run and notes-versus-bonds spreads need the GSW model yield and are not
-  built; STRIPS are not in CRSP. Matching on the exact maturity date leaves a median
-  day with about 3 pairs (2005 has only 103 days). `table_11` is a summary by sample,
-  not a replication: Table 11's values are not in `paper_values.py`, so no replication
-  test exists for it yet.
+- **Table 11 builds one of the paper's five spreads.** Only the 6-month Treasury
+  spread is built, from CRSP quotes: a note or bond with 30 to 180 days left has one
+  cash flow left, so its yield needs no model, and it is paired with the bills that
+  mature the same day. The on-the-run and notes-versus-bonds spreads need the GSW
+  model yield and are not built; STRIPS are not in CRSP. Matching on the exact
+  maturity date leaves a median day with about 3 pairs (2005 has only 103 days). The
+  table shows the paper's five rows beside ours, with n/a for the four we do not
+  build. Over 2004 to 2018 our 6-month mean is 3.58bp against the paper's 6.44bp
+  (44% lower) and our standard deviation is 6.50bp against 6.95bp. In 2004 to 2006 the
+  average day has only 1.0, 1.4 and 2.0 note-bill pairs, and 2005 has a spread on only
+  103 of 250 days. The paper's text defines this spread as we do: notes and bonds
+  against bills that mature on the same date, both as continuously compounded yields,
+  with a daily median. In a one-off diagnostic that is not part of the pipeline we tried
+  the choices open to us: the mean instead of the median of the day's pairs (+0.03bp),
+  other maturity windows (-0.5 to +0.3bp), and dropping our 30-day floor, which the
+  paper's text does not mention. A lower floor raises the mean (3.76bp at 21 days,
+  5.69bp at 1 day) but also the standard deviation (7.17bp and 22.14bp, against the
+  paper's 6.95bp), because end-of-day quotes close to maturity give some pair spreads of
+  several hundred basis points. None of the settings we tried reproduces both the
+  paper's mean and its standard deviation, so we keep the 30-day floor and report the
+  gap. The remaining difference we know of is the data: the paper uses GovPX and we use
+  CRSP end-of-day quotes. The replication tests for the four unbuilt rows fail by design, as for OIS in Table 1;
+  `doit` lists these failures and carries on.
 - **Futures contract labels are checked only through 2025-08-29.** A futures symbol is
   reused ten years on, so `contract_month` has to decide which contract a bar belongs
   to. GE needed a fix (#58): its successor starts trading a week or two after the old
