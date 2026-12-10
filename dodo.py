@@ -62,6 +62,7 @@ DOIT_CONFIG = {
         ## (its OIS rows are empty without Bloomberg, and its LIBOR rows are a
         ## deviation); table_3 passes every replication test.
         "calc_tables:table_3",
+        "calc_tables:table_11",
         "run_notebooks",
         "compile_latex_docs",
         "build_chartbook_site",
@@ -361,6 +362,10 @@ TABLE_TASKS = {
     "table_4": (
         [BOX_RATES_FIXED_TENOR],
         [TABLES_DIR / "table_4.parquet", TABLES_DIR / "table_4.tex"],
+    ),
+    "table_11": (
+        [DATA_DIR / "treasury_spreads.parquet"],
+        [TABLES_DIR / "table_11.parquet", TABLES_DIR / "table_11.tex"],
     ),
     "table_7": (
         [BOX_RATES_FIXED_TENOR, BIDASK_DAILY],
