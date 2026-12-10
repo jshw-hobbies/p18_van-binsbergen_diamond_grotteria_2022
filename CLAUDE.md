@@ -115,7 +115,7 @@ real data exists.
 | `benchmark_rates` (long) | date × source × tenor_m | `rate`; `source` ∈ {gsw, libor_om, ois_bbg, tbill, gc_repo, sofr, zq_implied, sofr_fut_implied, ge_implied, …} |
 | `bidask_daily` | date × index × cp | `med_rel_spread` |
 | `zq_event_trades` | event × trade | `event_id, ts_utc, ts_et, symbol, price, size` (announcement windows only) |
-| `fomc_surprises` | event | `date, time_et, scheduled, surprise, contract_used, method ∈ {intraday, daily}, source ∈ {databento, bloomberg}` |
+| `fomc_surprises` | event | `date, time_et, scheduled, surprise, contract_used, method ∈ {intraday, daily}, source ∈ {databento, bloomberg}`; `surprise` is in percentage points (+0.05 is a surprise rise of 5 bp), not a decimal |
 | `treasury_spreads` (long) | date × spread | `value_bp` |
 | `tables/table_{N}` (in `OUTPUT_DIR`) | row × tenor_m × stat | `value`: the table's numbers over the paper's sample, rates as decimals, names as in `paper_values.py`. `test_replication.py` reads it |
 
