@@ -139,3 +139,33 @@ Eastern. 123 windows, 1,012,602 trades. 122 of the 123 have a trade at least 10
 minutes before and 20 minutes after the announcement; the exception is the Sunday
 2020-03-15 announcement, which comes before Globex reopens.
 """
+
+[dataframes.fomc_surprises]
+name = "FOMC surprises"
+description = "Fed funds futures surprise at each FOMC announcement, with the 7-day rule"
+sources = ["Databento (CME Globex, GLBX.MDP3)", "Bloomberg (optional, before 2010-06)", "Federal Reserve (announcement times, hand-built)"]
+pull_method = "built by src/calc_fomc_surprises.py from zq_event_trades and futures_daily"
+tags = ["Fed funds", "FOMC", "Surprises", "Table 9"]
+date_col = "date"
+path = "./_data/fomc_surprises.parquet"
+docs = """
+One row per event: `date, time_et, scheduled, surprise, contract_used, method, source`.
+`surprise` is in percentage points (+0.05 is a surprise rate rise of 5 bp): the change
+in 100 - price of the current-month contract, scaled by D / (D - d), or, in the last
+7 days of the month, of the next-month contract, unscaled. `method` is `intraday`
+(last trade 10+ minutes before to first trade 20+ minutes after) or `daily` (close
+to close). Events before 2010-06 need the Bloomberg `FF1` and `FF2` export.
+"""
+
+[dataframes.fomc_surprises_overlap]
+name = "FOMC surprises, intraday against daily"
+description = "The events that have both an intraday and a daily Databento surprise, for the validation exhibit"
+sources = ["Databento (CME Globex, GLBX.MDP3)"]
+pull_method = "built by src/calc_fomc_surprises.py"
+tags = ["Fed funds", "FOMC", "Validation"]
+date_col = "date"
+path = "./_data/fomc_surprises_overlap.parquet"
+docs = """
+`date, surprise_intraday, surprise_daily, contract_used`. The correlation of the two
+versions between 2010-06 and 2018 is the validation exhibit of issue #21.
+"""
