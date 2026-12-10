@@ -96,35 +96,32 @@ Branch protection applies to everyone, admins included:
 - **Also owns** the LaTeX report (#20).
 - **Depends on** C's `pull_databento` for the futures-implied rates.
 
-**Status, as of 2026-12-09, 2pm:**
+**Status, as of 2026-12-09, 9:30pm:**
 
-- `calc_benchmarks` (#24) is approved, but it has merge conflicts with `main`.
-- `pull_zerocd` (#25), `pull_fred` (#27) and `pull_gsw` (#28) are open and also have conflicts.
-  - #24 contains #25, #27 and #28, so close either #24 or the other three.
-  - `pull_zerocd` hasn't been run against WRDS yet.
-- The `settings.config` fix (#26) is approved but not merged.
-- #24–#28 and #26 have merged since, and `benchmark_rates` builds. Table 1 has 15 failing replication
-  tests: 10 for OIS, which has no data without Bloomberg, and 5 for LIBOR, which is the OptionMetrics zero
-  curve, not LIBOR quotes.
+- On `main`: `pull_zerocd`, `pull_gsw`, `pull_fred` and `calc_benchmarks` (#24–#28, #26); the report
+  (#44, with domain A's text from #48); Table 2 (#52). `pull_zerocd` has run on real data (for #43).
+- Table 2: the box and GSW rows pass their replication tests; OIS and GC repo are n/a (no Bloomberg).
+- Table 1: the box and GSW rows pass. The 10 OIS tests fail for lack of data, and the 5 LIBOR tests fail
+  because our LIBOR is the OptionMetrics zero curve. Both are deviations in the README and the report.
+- **Bloomberg is not being pulled** (team decision, 2026-12-09). OIS and GC repo are reported as n/a; OIS
+  gets a futures-implied stand-in from 2010. LIBOR (the OptionMetrics zero curve) is a deviation.
+- Validation: GSW against constant-maturity Treasuries is in the PR from `adamsun09/gsw-vs-cmt`. `ZQ`
+  against Bloomberg OIS is dropped (no Bloomberg). `GE` against `zerocd` is not started.
 
 **Remaining:**
 
-- [ ] Get #24–#28 reviewed and merged.
-- [ ] Run `pull_zerocd` on WRDS. It sends a Duo push, so ask the human first.
-- **Bloomberg is not being pulled** (team decision, 2026-12-09). OIS and GC repo are reported as n/a; OIS
-  gets a futures-implied stand-in from 2010. LIBOR (the OptionMetrics zero curve) is reported as a deviation.
-- [ ] Table 1 (handed over from A on 2026-12-09; the box and GSW rows pass):
-  - the futures-implied OIS stand-in (`zq_implied`, after #39). Show it in Table 1 as its own labelled
-    row, untested, since the paper's numbers start in 2004;
-  - the LIBOR deviation in the README's deviations section (the report already has it);
-  - the team's decision on how failing replication tests affect `doit`; then `calc_tables:table_1` joins
-    `default_tasks`.
-- [ ] In `calc_tables`: Table 2.
-- [ ] The validation exhibits above.
-- [ ] The LaTeX report (#20):
-  - every number comes in through `\input`;
-  - a deviations section that matches the README;
-  - the update narrative: the 2020 dash for cash, the 2022–23 hikes, and the 2023 debt ceiling.
+- [x] Get #24–#28 reviewed and merged.
+- [x] Run `pull_zerocd` on real data.
+- [x] In `calc_tables`: Table 2 (#52).
+- [x] The README's LIBOR and OIS/GC repo deviations (#44).
+- [x] The LaTeX report (#20, #44): every number through `\input`; deviations matching the README; the
+      update narrative (the 2020 dash for cash, the 2022–23 hikes, the 2023 debt ceiling).
+- [ ] The GSW against constant-maturity validation exhibit (PR from `adamsun09/gsw-vs-cmt`).
+- [ ] Table 1's futures-implied OIS row (`zq_implied`, from `futures_daily`): its own labelled row, from
+      2010, untested, since the paper's numbers start in 2004. In progress.
+- [ ] The team's decision on how failing replication tests affect `doit`; then `calc_tables:table_1` and
+      `calc_tables:table_2` join `default_tasks`.
+- [ ] If there's time: `GE` against `zerocd`.
 
 ## C. Treasuries and monetary policy (Lamiya)
 
