@@ -69,13 +69,19 @@ SAMPLES = {
 
 ## A row name in paper_values.py -> where its series comes from.
 BOX_SERIES = {"box_spx": "SPX", "box_djx": "DJX"}
-BENCHMARK_SERIES = {"libor": "libor_om", "gsw": "gsw", "ois": "ois_bbg"}
+BENCHMARK_SERIES = {
+    "libor": "libor_om",
+    "gsw": "gsw",
+    "ois": "ois_bbg",
+    "gc_repo": "gc_repo",
+}
 LABELS = {
     "box_spx": "Option implied SPX",
     "box_djx": "Option implied DJX",
     "libor": "LIBOR implied",
     "gsw": "Government bond",
     "ois": "OIS",
+    "gc_repo": "GC repo",
 }
 STAT_LABELS = {"mean": "Mean", "std": "St. dev.", "ar1": "AR(1), daily"}
 TABLE_COLUMNS = ["row", "tenor_m", "stat", "value"]
@@ -286,6 +292,20 @@ def read_benchmarks(data_dir=DATA_DIR):
 def build_table_1(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
     """Table 1: SPX box rates against LIBOR, government bonds and OIS."""
     write_paper_table(1, read_box(data_dir), read_benchmarks(data_dir), 4, tables_dir)
+
+
+def build_table_2(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
+    """Table 2: 3-month SPX box rates against government bonds, OIS and GC repo.
+
+    OIS and GC repo come only from Bloomberg, which the pipeline doesn't pull, so
+    without a manual export their rows are absent and print n/a.
+    """
+    if 2 not in pv.TABLES:
+        raise RuntimeError(
+            "Table 2's paper values aren't typed in yet: fill in TABLE_2 in "
+            "paper_values.py by hand from the PDF, then add it to TABLES"
+        )
+    write_paper_table(2, read_box(data_dir), read_benchmarks(data_dir), 4, tables_dir)
 
 
 def build_table_3(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
@@ -647,6 +667,7 @@ def build_gsw_vs_cmt(data_dir=DATA_DIR, tables_dir=TABLES_DIR):
 
 BUILDERS = {
     "table_1": build_table_1,
+    "table_2": build_table_2,
     "table_3": build_table_3,
     "table_4": build_table_4,
     "filter_funnel": build_filter_funnel,
