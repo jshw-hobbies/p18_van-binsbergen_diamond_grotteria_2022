@@ -2,10 +2,13 @@
 
 FINM 32800 final project P18, University of Chicago.
 
-> **Status (November 2026): setting up.** The pipeline's modules in `src/` are
-> documented stubs that the team is filling in. For now, `doit` runs the tests and
-> builds the template report and site. Each module's task joins `doit` once the
-> module is implemented.
+> **Status (10 December 2026): final version for the course.** With WRDS and
+> Databento credentials (see [Prerequisites](#prerequisites)), `uv run doit` builds
+> everything from a fresh clone: the data pulls, the cleaned option panel, the box
+> rates, the benchmarks, the tables, the LaTeX report (`reports/report.pdf`) and the
+> ChartBook site. Some replication tests fail by design, where our data differ from
+> the paper's. They are reported, not hidden (see [Run](#run) and
+> [Deviations from the paper](#deviations-from-the-paper)).
 
 ## Summary
 
@@ -115,7 +118,7 @@ every machine. `.env` holds only credentials and, optionally, `DATA_DIR`.
 | FRED | SOFR, BGCR, TGCR, T-bill and constant-maturity Treasury yields | Free | Benchmarks, especially after 2018 |
 | CRSP Treasury (WRDS) | Daily Treasury quotes and issue information | WRDS | Table 11 |
 | Databento, CME Globex | Fed funds (`ZQ`), SOFR (`SR1`, `SR3`) and Eurodollar (`GE`) futures; `ZQ` trades around FOMC announcements | Course key, free | Futures-implied rates; FOMC surprises from 2010 |
-| Bloomberg (manual export) | OIS; GC repo before 2018; fed funds futures before 2010 | Lab terminal | Benchmarks and surprises where no free source exists |
+| Bloomberg (manual export) | OIS; GC repo before 2018 | Lab terminal | Benchmarks where no free source exists |
 | `data_manual/fomc_announcements.csv` | FOMC announcement dates and times | Hand-built | FOMC surprises (Table 9 is not built) |
 
 Raw Bloomberg data is copyrighted and never goes into git. The exports go to
