@@ -43,6 +43,10 @@ The change is measured:
   announcement day's bar. Databento's daily bars are UTC days, so the announcement
   day's bar runs to 8 pm ET (7 pm in winter). Bloomberg's ``FF1`` is the current
   month and ``FF2`` the next.
+  These are generic series that roll to the next contract at the month end, so for
+  an announcement on the first trading day of a month the previous bar of ``FF1``
+  is still last month's contract and the change mixes two contracts. This path
+  does not correct for that; it matters only if the Bloomberg export exists.
 
 Each event uses the intraday value if it has one, else the daily Databento value,
 else the Bloomberg value for the events before 2010-06. An event with none is left
