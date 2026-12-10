@@ -28,8 +28,16 @@ the pair pays W = K_hi - K_lo at expiry, and costs today:
 Buying pays the ask on the two legs bought (C_lo, P_hi) and receives the bid on
 the two legs sold (P_lo, C_hi), so it is the dearest price and gives the lowest
 rate. Each price converts to a rate r = ln(W / price) / ttm, continuously
-compounded on ACT/365. With the mid prices, the median of these rates is the
-paper's Theil-Sen estimate (the median pairwise discount factor, converted).
+compounded on ACT/365. A pair whose price is not positive gets r = +inf, as in
+``calc_box_rates``: the rate falls as the price rises, so +inf keeps the pair at
+the right end of the ordering, and dropping it instead would bias the median
+down. A median that is itself infinite is stored as missing.
+
+``rate_mid`` is the median over all pairs at mid prices. Over every pair it
+would equal ``calc_box_rates``' Theil-Sen estimate; with the width filter below
+it is the Theil-Sen estimate over wide pairs only, so it can differ from
+``box_rates_by_expiry``'s ``rate_ts``. It is the benchmark the lending and
+borrowing rates are compared with, on the same pairs.
 
 Box width matters once costs enter: the four legs' spreads cost about the same
 whatever W is, so narrow boxes carry a large cost per dollar and real traders
@@ -67,7 +75,7 @@ def pair_box_rates(chain, ttm):
     ``chain`` has one row per strike, with ``strike`` and the bid, ask and mid of
     the call and put. Returns one row per pair K_lo < K_hi, with ``rel_width``,
     ``rate_mid``, ``rate_lend`` and ``rate_borrow``. A pair whose box price is
-    not positive gets NaN for that rate.
+    not positive gets +inf for that rate (see the module docstring).
     """
     chain = chain.sort_values("strike")
     k = chain["strike"].to_numpy()
@@ -87,9 +95,15 @@ def pair_box_rates(chain, ttm):
     for name, price in prices.items():
         with np.errstate(divide="ignore", invalid="ignore"):
             out[f"rate_{name}"] = np.where(
-                price > 0, np.log(width / price) / ttm, np.nan
+                price > 0, np.log(width / price) / ttm, np.inf
             )
     return pd.DataFrame(out)
+
+
+def finite_median(rates):
+    """The median rate, with +inf pairs counted; missing if the median is infinite."""
+    median = rates.median()
+    return median if np.isfinite(median) else np.nan
 
 
 def executable_rates(pairs, min_rel_widths=MIN_REL_WIDTHS, min_pairs=MIN_PAIRS):
@@ -115,9 +129,9 @@ def executable_rates(pairs, min_rel_widths=MIN_REL_WIDTHS, min_pairs=MIN_PAIRS):
                     "min_rel_width": min_rel_width,
                     "days": days,
                     "ttm": ttm,
-                    "rate_mid": wide["rate_mid"].median(),
-                    "rate_lend": wide["rate_lend"].median(),
-                    "rate_borrow": wide["rate_borrow"].median(),
+                    "rate_mid": finite_median(wide["rate_mid"]),
+                    "rate_lend": finite_median(wide["rate_lend"]),
+                    "rate_borrow": finite_median(wide["rate_borrow"]),
                     "n_pairs": len(wide),
                 }
             )
