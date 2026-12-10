@@ -11,6 +11,10 @@ build = "doit"
 
 [notebooks]
 
+[notebooks.pipeline_tour]
+description = "A tour of the pipeline: from option quotes to box rates, the convenience yield, Table 7 and the extension"
+path = "./_output/01_pipeline_tour.ipynb"
+
 
 [dataframes]
 
@@ -124,6 +128,61 @@ yet; STRIPS are not in CRSP.
 """
 
 [charts]
+
+[charts.extension_band_12m]
+name = "Executable box rates, 12 months (extension)"
+description = "SPX and DJX 12-month box rates at the asks (lending), mids and bids (borrowing)"
+dataframe = "box_executable_by_expiry"
+tags = ["Box spreads", "Interest rates", "Bid-ask spreads", "Extension"]
+frequency = "Daily"
+units = "Percent, continuously compounded"
+series = ["borrow", "mid", "lend"]
+path = "./_output/extension_band_12m.html"
+docs = """
+The extension. The paper prices box spreads at mid quotes, which nobody trades
+at. Here each box is also priced at executable quotes: a lender buys it at the
+asks, a borrower sells it at the bids. Each rate is the median over strike pairs
+at least 20% wide (about Cboe's 1000-point SPX boxes), interpolated to 12 months
+as the mid rates are. The shaded band is the cost of trading; if the Treasury
+yield sits below even the lending rate, the convenience yield survives trading
+costs. The table of mean spreads by sample and width threshold is
+`extension.tex`.
+"""
+
+[dataframes.bidask_daily]
+name = "Daily bid-ask spreads"
+description = "Daily median relative bid-ask spread of SPX and DJX options, by calls and puts"
+sources = ["OptionMetrics IvyDB US (WRDS)"]
+pull_method = "src/pull_optionmetrics.py; computed by src/calc_bidask.py"
+tags = ["Options", "SPX", "DJX", "Bid-ask spreads", "Liquidity"]
+date_col = "date"
+path = "./_data/bidask_daily.parquet"
+docs = """
+One row per date x index x option type (`cp` is `C` or `P`): `med_rel_spread`, the
+median of (ask - bid) / mid over every strike and expiry in `clean_option_pairs`.
+A fraction, so 0.04 is a 4% spread. These are the regressors of Table 7. They come
+from end-of-day quotes after the cleaning filters, so they sit below the paper's
+spreads, which use all quotes.
+"""
+
+[dataframes.box_executable_by_expiry]
+name = "Executable box rates (extension)"
+description = "SPX and DJX box rates at executable quotes: lending at the asks, borrowing at the bids"
+sources = ["OptionMetrics IvyDB US (WRDS)"]
+pull_method = "src/pull_optionmetrics.py; computed by src/calc_box_executable.py"
+tags = ["Options", "SPX", "DJX", "Box spreads", "Interest rates", "Extension"]
+date_col = "date"
+path = "./_data/box_executable_by_expiry.parquet"
+docs = """
+One row per date x index x expiry x `min_rel_width` (0.10, 0.20 or 0.30; 0.20 is
+the main threshold). `rate_lend` is the rate from buying the box at the asks,
+`rate_borrow` from selling it at the bids, and `rate_mid` from the mids, each the
+median over strike pairs at least `min_rel_width` wide relative to their strike
+level, so `rate_lend <= rate_mid <= rate_borrow` on a normal day. A pair whose
+price is not positive counts as +inf; a median that is infinite is missing.
+Continuously compounded, ACT/365. The method is in the
+`src/calc_box_executable.py` docstring.
+"""
 
 [dataframes.futures_daily]
 name = "Futures daily bars"
