@@ -64,22 +64,24 @@ Branch protection applies to everyone, admins included:
 - **Feeds** every other domain. `clean_option_pairs` feeds D, and `box_rates_fixed_tenor` feeds the tables
   of B, C and D.
 
-**Status, as of 2026-12-09, 2pm:**
+**Status, as of 2026-12-09, 5:30pm:**
 
-- On `main`: `pull_optionmetrics` (#29), the paper values and tolerances (#33), `clean_options` (#34),
-  `calc_box_rates` (#36) and the synthetic test (#30).
-- In `calc_tables` (in a PR):
-  - Table 4, the filter-funnel table and the R² and coverage exhibit are built, and Table 4 passes its
-    replication tests.
-  - Tables 1 and 3 are coded against `benchmark_rates`, and they run once B's #24 merges.
+- On `main`:
+  - `pull_optionmetrics` (#29), the paper values and tolerances (#33), `clean_options` (#34),
+    `calc_box_rates` (#36) and the synthetic test (#30);
+  - in `calc_tables`, Tables 1, 3 and 4, the filter funnel, the R² and coverage exhibit, the quote-rule
+    robustness table and the box against zero-curve check (#40, #43, #47).
+- Results: Tables 3 and 4 pass every replication test. In Table 1, the box and GSW rows pass.
+- Domain A's report text is in #48, which goes into #44.
 
 **Remaining:**
 
 - [x] Get #33, #34 and #36 merged, with #30.
-- [x] In `calc_tables`: Table 4, the filter-funnel table, and the code for Tables 1 and 3.
-- [x] The R² and coverage exhibit.
-- [ ] Build Tables 1 and 3 once `benchmark_rates` exists, and add them to `default_tasks`.
-- [ ] The report section on the options data, the filters and the estimator; the README deviations.
+- [x] In `calc_tables`: Tables 1, 3 and 4, the filter funnel, the R² exhibit, the quote rule and the
+      zero-curve check.
+- [x] Table 3 in `default_tasks`.
+- [ ] Domain A's report text (#48).
+- [ ] Table 1's OIS and LIBOR rows are benchmark rows, so they're now B's (see below).
 
 ## B. Benchmark rates and the report (Adam)
 
@@ -101,15 +103,23 @@ Branch protection applies to everyone, admins included:
   - #24 contains #25, #27 and #28, so close either #24 or the other three.
   - `pull_zerocd` hasn't been run against WRDS yet.
 - The `settings.config` fix (#26) is approved but not merged.
-- Domain A's Tables 1 and 3 wait on `benchmark_rates`, from #24.
+- #24–#28 and #26 have merged since, and `benchmark_rates` builds. Table 1 has 15 failing replication
+  tests: 10 for OIS, which has no data without Bloomberg, and 5 for LIBOR, which is the OptionMetrics zero
+  curve, not LIBOR quotes.
 
 **Remaining:**
 
 - [ ] Get #24–#28 reviewed and merged.
 - [ ] Run `pull_zerocd` on WRDS. It sends a Duo push, so ask the human first.
-- [ ] Export OIS and GC repo from a Bloomberg terminal in the lab into `DATA_DIR/manual/`. Table 1's OIS
-      rows and Table 2 need them.
-- [ ] In `calc_tables`: Table 2, and the benchmark rows of Tables 1 and 3.
+- **Bloomberg is not being pulled** (team decision, 2026-12-09). OIS and GC repo are reported as n/a; OIS
+  gets a futures-implied stand-in from 2010. LIBOR (the OptionMetrics zero curve) is reported as a deviation.
+- [ ] Table 1 (handed over from A on 2026-12-09; the box and GSW rows pass):
+  - the futures-implied OIS stand-in (`zq_implied`, after #39). Show it in Table 1 as its own labelled
+    row, untested, since the paper's numbers start in 2004;
+  - the LIBOR deviation in the README's deviations section (the report already has it);
+  - the team's decision on how failing replication tests affect `doit`; then `calc_tables:table_1` joins
+    `default_tasks`.
+- [ ] In `calc_tables`: Table 2.
 - [ ] The validation exhibits above.
 - [ ] The LaTeX report (#20):
   - every number comes in through `\input`;
